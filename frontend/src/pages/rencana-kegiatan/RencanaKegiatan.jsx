@@ -23,7 +23,7 @@ import tableIcon from '../../assets/kanban/table-line.svg'
 import kanbanIcon from '../../assets/kanban/layout-column-line.svg'
 import filterIcon from '../../assets/kanban/filter-3-fill.svg'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 10
 
 function IndikatorTerkait({ kegiatan, detail }) {
   const [hasil, setHasil] = useState(null)

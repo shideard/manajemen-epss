@@ -5,7 +5,7 @@ import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/
 import { buktiKey, includesText, paginate } from '../../lib/epss'
 import { Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 10
 const FILTER = [
   { label: 'Semua', status: null },
   { label: 'Belum Unggah', status: 'draft' },
