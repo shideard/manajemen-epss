@@ -47,7 +47,7 @@ function KartuKegiatan({ kartu, warna, href }) {
         )}
       </div>
       <p className="font-semibold">{k.nama}</p>
-      {k.deskripsi && <p className="text-small font-light text-grey-200">{k.deskripsi}</p>}
+      {k.deskripsi && <p title={k.deskripsi} className="truncate text-small font-light text-grey-200">{k.deskripsi}</p>}
       <p className="flex items-center gap-1.5 text-small text-grey-200">
         <img src={calendarIcon} alt="" width={14} height={14} />
         {formatTanggal(k.mulai, 'short')} – {formatTanggal(k.selesai, 'short')}
