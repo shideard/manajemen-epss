@@ -9,8 +9,7 @@ import arrowBlack from '../assets/icons/arrow-long-black.svg'
 import addIcon from '../assets/rencana/add-circle-fill.svg'
 import emptyIcon from '../assets/icons/file-3-fill.svg'
 import calendarIcon from '../assets/rencana/calendar-2-fill-header.svg'
-import tuguKujang from '../assets/periode/tugu-kujang.svg'
-import istanaBogor from '../assets/periode/istana-bogor.svg'
+import SiluetBogor from '../components/SiluetBogor'
 
 const PAGE_SIZE = 6
 
@@ -133,10 +132,7 @@ function PilihPeriode() {
       )}
 
       {/* Siluet khas Bogor, samar di kiri & kanan bawah; elemen terakhir supaya urutan animasi kartu tidak bergeser */}
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 hidden items-end justify-between opacity-10 md:flex">
-        <img src={tuguKujang} alt="" className="h-[75vh] w-auto" />
-        <img src={istanaBogor} alt="" className="h-[75vh] w-auto" />
-      </div>
+      <SiluetBogor />
     </div>
   )
 }
