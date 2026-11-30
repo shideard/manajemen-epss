@@ -102,6 +102,7 @@
   --animate-reveal-x: reveal-x 1100ms var(--ease-out-quint) backwards;
   --animate-drop: drop 280ms var(--ease-out-quint) backwards;
   --animate-settle: settle 2400ms var(--ease-out-quint) backwards;
+  --animate-slide-in: slide-in 320ms var(--ease-out-quint) backwards;
 
   @keyframes rise {
     from {
@@ -125,6 +126,11 @@
     from {
       opacity: 0;
       translate: 0 -6px;
+    }
+  }
+  @keyframes slide-in {
+    from {
+      translate: 100% 0;
     }
   }
   @keyframes settle {
