@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, Eye, EyeOff, X } from 'lucide-react'
 import { animate, AnimatePresence, motion } from 'motion/react'
 import { unduhBerkas } from '../lib/api'
-import { SYARAT_PASSWORD } from '../lib/epss'
+import { KEKUATAN_PASSWORD, kekuatanPassword, SYARAT_PASSWORD } from '../lib/epss'
 import closeIcon from '../assets/rencana/close-line.svg'
 import triangle from '../assets/rencana/dropdown-triangle.svg'
 import arrowDown from '../assets/rencana/arrow-down-s-line.svg'
@@ -110,6 +110,26 @@ export function PasswordInput({ className = '', ...props }) {
   )
 }
 
+// Meter 4 ruas di bawah field password baru; warna ikut tingkat kekuatannya
+const WARNA_KEKUATAN = ['', 'bg-red-300', 'bg-yellow-300', 'bg-green-400', 'bg-green-500']
+const TEKS_KEKUATAN = ['', 'text-red-400', 'text-yellow-500', 'text-green-500', 'text-green-500']
+function MeterKekuatan({ password }) {
+  const tingkat = kekuatanPassword(password)
+  return (
+    <div className="flex items-center gap-3" aria-live="polite">
+      <div className="flex flex-1 gap-1" aria-hidden="true">
+        {[1, 2, 3, 4].map((ruas) => (
+          <span key={ruas} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${ruas <= tingkat ? WARNA_KEKUATAN[tingkat] : 'bg-grey-50'}`} />
+        ))}
+      </div>
+      <span className={`w-24 text-right text-small font-medium ${tingkat ? TEKS_KEKUATAN[tingkat] : 'text-grey-75'}`}>
+        <span className="sr-only">Kekuatan password: </span>
+        {KEKUATAN_PASSWORD[tingkat] || 'Belum diisi'}
+      </span>
+    </div>
+  )
+}
+
 // Field password baru + daftar syarat yang diperbarui saat mengetik.
 // Abu = belum diisi, merah = belum terpenuhi, hijau = terpenuhi
 export function PasswordBaru({ label = 'Password baru', name = 'password', ...props }) {
@@ -119,6 +139,7 @@ export function PasswordBaru({ label = 'Password baru', name = 'password', ...pr
       <Field label={label}>
         <PasswordInput name={name} required minLength={8} autoComplete="new-password" aria-describedby={`${name}-syarat`} value={password} onChange={(e) => setPassword(e.target.value)} {...props} />
       </Field>
+      <MeterKekuatan password={password} />
       <p id={`${name}-syarat-judul`} className="text-small font-medium text-grey-500">Password harus:</p>
       <ul id={`${name}-syarat`} aria-labelledby={`${name}-syarat-judul`} className="-mt-1.5 flex flex-col gap-1 text-small">
         {SYARAT_PASSWORD.map(([teks, cek]) => {

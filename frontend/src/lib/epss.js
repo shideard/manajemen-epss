@@ -50,6 +50,16 @@ export const SYARAT_PASSWORD = [
   ['Mengandung simbol (contoh: ! @ # ?)', (p) => /[\p{P}\p{S}]/u.test(p)],
 ]
 
+// Kekuatan password untuk meter di form: 0 = kosong, 1 lemah, 2 sedang, 3 kuat, 4 sangat kuat.
+// Kuat = semua syarat terpenuhi; sangat kuat = itu ditambah panjang minimal 12 karakter.
+export const KEKUATAN_PASSWORD = ['', 'Lemah', 'Sedang', 'Kuat', 'Sangat kuat']
+export function kekuatanPassword(p) {
+  if (!p) return 0
+  const terpenuhi = SYARAT_PASSWORD.filter(([, cek]) => cek(p)).length
+  if (terpenuhi === SYARAT_PASSWORD.length) return p.length >= 12 ? 4 : 3
+  return terpenuhi >= 3 ? 2 : 1
+}
+
 // Output yang ditargetkan dikelompokkan per indikator tertaut (urutan indikator dipertahankan).
 // Satu output bisa berlaku untuk beberapa indikator (o.indikatorIds), jadi muncul di setiap grupnya.
 // Output yang tidak punya satu pun indikator tertaut masuk grup terakhir { indikator: null }, yang hanya muncul bila ada isinya.

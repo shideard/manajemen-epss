@@ -1,6 +1,6 @@
 // Jalankan: node src/lib/epss.check.js
 import assert from 'node:assert/strict'
-import { agendaTerdekat, statusOf, geserHari, hitungIps, INDIKATOR, levelIndikator, riwayatIps, notifikasi, paginate, halamanTerlihat, predikat, selisihHari, statusKegiatan, validasiPeriode, lkeCsv, isPic, sinkronPemetaan, petaRelasi, PETA, DOMAINS, terhubung, contohKegiatan, pilihTingkat, arsipBerkas, formatUkuran, SEED_PERIODE, wajibGantiPassword, SYARAT_PASSWORD, kelompokOutput, ajuanBerkas } from './epss.js'
+import { agendaTerdekat, statusOf, geserHari, hitungIps, INDIKATOR, levelIndikator, riwayatIps, notifikasi, paginate, halamanTerlihat, predikat, selisihHari, statusKegiatan, validasiPeriode, lkeCsv, isPic, sinkronPemetaan, petaRelasi, PETA, DOMAINS, terhubung, contohKegiatan, pilihTingkat, arsipBerkas, formatUkuran, SEED_PERIODE, wajibGantiPassword, SYARAT_PASSWORD, kekuatanPassword, kelompokOutput, ajuanBerkas } from './epss.js'
 
 const dua = [
   { id: 'a', bobot: 1 },
@@ -168,6 +168,8 @@ assert.equal(gantiSaat({ must_change_password: false, password_changed_at: '2026
 console.log('epss.check (akses): OK')
 
 // Syarat password: urutan panjang, besar, kecil, angka, simbol
+// Meter kekuatan: kosong, lemah, sedang, kuat (semua syarat), sangat kuat (+ panjang 12)
+assert.deepEqual(['', 'abc', 'abcDEF12', 'Abcdef1!', 'Abcdefgh123!'].map(kekuatanPassword), [0, 1, 2, 3, 4])
 const lolos = (p) => SYARAT_PASSWORD.map(([, cek]) => cek(p))
 assert.deepEqual(lolos(''), [false, false, false, false, false])
 assert.deepEqual(lolos('abcdefgh'), [true, false, true, false, false])
