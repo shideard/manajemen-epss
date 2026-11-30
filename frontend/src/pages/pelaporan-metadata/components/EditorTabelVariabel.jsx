@@ -1,12 +1,17 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, Check, Eraser, Save } from 'lucide-react'
 import IstilahTooltip from './IstilahTooltip'
+import BantuanKolom from './BantuanKolom'
 import {
   OPSI_AKSES_UMUM,
   OPSI_TIPE_DATA,
   buatKolomVariabel,
   barisDipakai,
 } from '../data/variabelData'
+import { polaVariabel, slotAwal, susunTeks, teksLengkap } from '../data/templateVariabel'
+
+// Helper pola redaksi untuk kolom MS-Var, dikirim ke BantuanKolom.
+const HELPER_TEMPLATE = { susunTeks, slotAwal, teksLengkap }
 
 // Kolom tambahan yang hanya ditampilkan di editor MS-Var (bukan bagian MS-Keg).
 const KOLOM_WAJIB = [
@@ -336,6 +341,16 @@ function EditorTabelVariabel({
                           value={kolom.kalimatPertanyaan}
                           onChange={(e) => handleChange(variabel.id, 'kalimatPertanyaan', e.target.value)}
                           className={inputKelas('kalimatPertanyaan')}
+                        />
+                        <BantuanKolom
+                          label="Kalimat Pertanyaan"
+                          daftarPola={polaVariabel('kalimatPertanyaan')}
+                          konteks={{ nama: variabel.nama }}
+                          nilai={kolom.kalimatPertanyaan}
+                          onGanti={(teks) =>
+                            handleChange(variabel.id, 'kalimatPertanyaan', teks)
+                          }
+                          helper={HELPER_TEMPLATE}
                         />
                       </td>
                       <td className="py-2 px-3">

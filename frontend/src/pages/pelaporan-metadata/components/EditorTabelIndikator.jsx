@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, Check, Plus, Save, Trash2, X } from 'lucide-react'
 import IstilahTooltip from './IstilahTooltip'
+import BantuanKolom from './BantuanKolom'
 import {
   OPSI_AKSES_UMUM,
   OPSI_KOMPOSIT,
@@ -8,6 +9,14 @@ import {
   barisDipakai,
   indikatorKomposit,
 } from '../data/indikatorData'
+import { polaIndikator, slotAwal, susunTeks, teksLengkap } from '../data/templateIndikator'
+
+// Helper pola redaksi untuk kolom MS-Ind. Dikirim ke BantuanKolom supaya
+// modul data tetap murni (tanpa impor React).
+const HELPER_TEMPLATE = { susunTeks, slotAwal, teksLengkap }
+
+// Kolom yang punya pola redaksi dari katalog panduan.
+const KOLOM_BANTUAN = { definisi: 'Definisi', interpretasi: 'Interpretasi', metodeRumus: 'Metode/Rumus Penghitungan' }
 
 // Definisi kolom tabel MS-Ind. Urutan di sini = urutan kolom (2)-(17) pada
 // formulir; kolom (1) nomor urut dirakit otomatis.
@@ -161,14 +170,31 @@ function EditorTabelIndikator({
     }
 
     if (kolom.panjang) {
+      const tombolBantuan = KOLOM_BANTUAN[kolom.key]
       return (
-        <textarea
-          rows={2}
-          aria-label={aria}
-          value={indikator[kolom.key]}
-          onChange={(e) => handleChange(indikator.id, kolom.key, e.target.value)}
-          className={kelas}
-        />
+        <>
+          <textarea
+            rows={2}
+            aria-label={aria}
+            value={indikator[kolom.key]}
+            onChange={(e) => handleChange(indikator.id, kolom.key, e.target.value)}
+            className={kelas}
+          />
+          {tombolBantuan && (
+            <BantuanKolom
+              label={tombolBantuan}
+              daftarPola={polaIndikator(kolom.key)}
+              konteks={{
+                nama: indikator.nama,
+                ukuran: indikator.ukuran,
+                satuan: indikator.satuan,
+              }}
+              nilai={indikator[kolom.key]}
+              onGanti={(teks) => handleChange(indikator.id, kolom.key, teks)}
+              helper={HELPER_TEMPLATE}
+            />
+          )}
+        </>
       )
     }
 
