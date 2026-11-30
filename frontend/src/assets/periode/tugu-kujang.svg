@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 600" fill="#3E3F43">
+  <!-- Tugu Kujang, Bogor: undakan, tiang, dan bilah kujang di puncak -->
+  <rect x="10" y="570" width="200" height="30"/>
+  <rect x="35" y="540" width="150" height="30"/>
+  <rect x="58" y="512" width="104" height="28"/>
+  <polygon points="84,512 136,512 128,200 92,200"/>
+  <rect x="82" y="186" width="56" height="16" rx="3"/>
+  <rect x="90" y="172" width="40" height="14" rx="3"/>
+  <path d="M96 172 C74 138 72 100 92 70 C104 52 116 34 132 12 C128 40 136 58 126 80 L118 76 C121 94 126 110 118 126 L111 121 C114 140 122 156 122 172 Z"/>
+</svg>
