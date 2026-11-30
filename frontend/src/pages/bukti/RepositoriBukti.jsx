@@ -4,6 +4,8 @@ import DomainBukti from './DomainBukti'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/store'
 import { buktiKey, includesText, paginate } from '../../lib/epss'
 import { Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
+import checkOn from '../../assets/icons/check-fill.svg'
+import checkOff from '../../assets/icons/check-fill-off.svg'
 
 const PAGE_SIZE = 10
 const FILTER = [
@@ -80,7 +82,8 @@ function RepositoriBukti() {
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-h3">{semua ? 'Semua Kegiatan' : 'Kegiatan Anda'}</h2>
-          <label className="flex items-center gap-2">
+          {/* Kotak centang bertema, sama seperti ChecklistItem */}
+          <label className="flex cursor-pointer items-center gap-2.5 font-medium">
             <input
               type="checkbox"
               checked={semua}
@@ -88,8 +91,11 @@ function RepositoriBukti() {
                 setSemua(e.target.checked)
                 setPage(1)
               }}
-              className="size-[18px] accent-grey-500"
+              className="peer sr-only"
             />
+            <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${semua ? 'bg-grey-300' : 'bg-grey-75'}`}>
+              <img src={semua ? checkOn : checkOff} alt="" width={24} height={24} />
+            </span>
             Tampilkan kegiatan operator lain
           </label>
         </div>
