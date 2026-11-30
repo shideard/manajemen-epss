@@ -71,7 +71,8 @@ export const EMPTY_LIST = []
 export const periodeLabel = (p) => `${p.tahun1} - ${p.tahun2} (${p.terkunci ? 'Terkunci' : 'Aktif'})`
 
 export const LEVELS = ['Rintisan', 'Terkelola', 'Terstandarisasi', 'Terpadu', 'Optimum']
-export const levelLabel = (level) => (level ? `Level ${level} (${LEVELS[level - 1]})` : 'Belum terverifikasi')
+// Tanpa level terverifikasi = Level 1, dasar yang otomatis dipenuhi semua indikator
+export const levelLabel = (level = 1) => `Level ${level} (${LEVELS[level - 1]})`
 
 // Kriteria & checklist bawaan tiap level; indikator boleh menimpa lewat `levels`
 const DEFAULT_LEVELS = [
@@ -271,7 +272,7 @@ export function terhubung(edges, id) {
   return hasil
 }
 
-// Indikator yang belum diverifikasi dihitung level 1 (Rintisan)
+// Indikator tanpa level terverifikasi dihitung level 1 (Rintisan)
 export function hitungIps(indikator, levels) {
   let total = 0
   let bobot = 0
@@ -310,8 +311,9 @@ export const PREDIKAT_BATAS = [
 export const predikat = (ips) => PREDIKAT_BATAS.find(([batas]) => ips >= batas)?.[1] ?? 'Kurang'
 
 // Level indikator dari ajuan terverifikasi: tiap ajuan memenuhi satu level (level target kegiatannya).
-// Berjenjang dari level 1 tanpa celah: level 1, 2, dan 4 terpenuhi → level 2; setelah level 3 terpenuhi → level 4.
-// Indikator tanpa level 1 tidak masuk hasil (hitungIps tetap menghitungnya level 1)
+// Level 1 otomatis terpenuhi, verifikasi mulai dari level 2 dan berjenjang tanpa celah:
+// level 2 dan 4 terpenuhi → level 2; setelah level 3 terpenuhi → level 4.
+// Hanya indikator di atas level 1 yang masuk hasil (pemakai memperlakukan yang tidak ada sebagai level 1)
 export function levelIndikator(ajuan) {
   const terpenuhi = {}
   for (const b of ajuan) {
@@ -319,9 +321,9 @@ export function levelIndikator(ajuan) {
   }
   const hasil = {}
   for (const [id, set] of Object.entries(terpenuhi)) {
-    let level = 0
+    let level = 1
     while (set.has(level + 1)) level++
-    if (level > 0) hasil[id] = level
+    if (level > 1) hasil[id] = level
   }
   return hasil
 }
@@ -483,8 +485,8 @@ export function lkeCsv(levels, bukti, berkas, namaKegiatan, indikatorList = INDI
       `Domain ${i.domainNomor} - ${i.domain.nama}`,
       i.nama,
       i.bobot,
-      levels[i.id] ?? '',
-      levels[i.id] ? LEVELS[levels[i.id] - 1] : 'Belum terverifikasi',
+      levels[i.id] ?? 1,
+      LEVELS[(levels[i.id] ?? 1) - 1],
       jumlahBukti(bukti, berkas, i.id),
       daftar.map((b) => namaKegiatan[b.kegiatanId]).filter(Boolean).join(', '),
       daftar.map((b) => b.catatan).filter(Boolean).join(' | '),

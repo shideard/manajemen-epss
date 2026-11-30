@@ -101,7 +101,7 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
           <p className="font-light">
             Level {level} ({LEVELS[level - 1]})
           </p>
-          <p className="text-small font-light">Level indikator saat ini: {levelTerverifikasi ? `Level ${levelTerverifikasi}` : 'belum terverifikasi'}</p>
+          <p className="text-small font-light">Level indikator saat ini: Level {levelTerverifikasi ?? 1}</p>
         </div>
       </header>
 
