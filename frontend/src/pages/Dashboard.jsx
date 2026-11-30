@@ -319,7 +319,7 @@ function Dashboard() {
 
         <section className="flex flex-col gap-6">
           <div>
-            <PageHeader as="h2" title="Simulasi Perubahan Level & Gap Analysis">
+            <PageHeader as="h2" title="Simulasi Perubahan Level & Analisis Kesenjangan">
               <button
                 type="button"
                 onClick={() => setInfoSimulasi((buka) => !buka)}
@@ -356,7 +356,7 @@ function Dashboard() {
                 </div>
                 <div className="flex flex-col gap-2 border-t border-blue-500/30 pt-4">
                   <p><strong>Rumus IPS</strong> = jumlah (bobot × level) semua indikator ÷ jumlah bobot. Indikator yang belum terverifikasi dihitung level 1.</p>
-                  <p>Simulasi hanya perkiraan. Skor yang sebenarnya tidak disimpan atau diubah. Klik <strong>Reset</strong> untuk mengulang.</p>
+                  <p>Simulasi hanya perkiraan. Skor yang sebenarnya tidak disimpan atau diubah. Klik <strong>Atur Ulang</strong> untuk mengulang.</p>
                 </div>
               </div>
             </Collapse>
@@ -396,7 +396,7 @@ function Dashboard() {
             <div className="flex flex-wrap justify-end gap-3">
               {simulasi.some((r) => r.indikatorId) && (
                 <button type="button" onClick={() => setSimulasi([{ indikatorId: '', level: 1 }])} className={buttonClass('outline')}>
-                  Reset
+                  Atur Ulang
                 </button>
               )}
               <button type="button" onClick={() => setSimulasi((rows) => [{ indikatorId: '', level: 1 }, ...rows])} className={buttonClass()}>

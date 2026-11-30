@@ -202,7 +202,7 @@ function PengaturanPeriode() {
                       tone={p.status === 'AKTIF' ? 'green' : p.status === 'TERKUNCI' ? 'red' : 'yellow'}
                       className="text-small"
                     >
-                      {p.status === 'AKTIF' ? 'Aktif' : p.status === 'TERKUNCI' ? 'Terkunci' : 'Draft'}
+                      {p.status === 'AKTIF' ? 'Aktif' : p.status === 'TERKUNCI' ? 'Terkunci' : 'Draf'}
                     </Badge>
                   </td>                  
                   <td className="py-3.5">{p.target?.toFixed(2) ?? '-'}</td>

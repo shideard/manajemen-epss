@@ -99,8 +99,8 @@ function TambahOutput({ onTambah, lainnya = [] }) {
           placeholder="Tulis Contoh Judul Bukti Dukung yang Ditargetkan"
           className="sm:flex-3"
         />
-        <Select value={jenis} onChange={(e) => setJenis(e.target.value)} aria-label="Jenis file" className="sm:flex-1">
-          <option value="">Pilih Jenis File</option>
+        <Select value={jenis} onChange={(e) => setJenis(e.target.value)} aria-label="Jenis berkas" className="sm:flex-1">
+          <option value="">Pilih Jenis Berkas</option>
           {Object.keys(JENIS_FILE).map((j) => (
             <option key={j}>{j}</option>
           ))}
@@ -125,7 +125,7 @@ function TambahOutput({ onTambah, lainnya = [] }) {
           </p>
         ) : (
           <p>
-            <span className="block font-semibold">Unggah File Contoh</span>
+            <span className="block font-semibold">Unggah Berkas Contoh</span>
             <span className="block text-small">Unggah atau seret dan lepas ke dalam kotak ini</span>
           </p>
         )}
@@ -140,10 +140,10 @@ function TambahOutput({ onTambah, lainnya = [] }) {
           className="hidden"
         />
         <button type="button" onClick={() => fileContoh.current.click()} className={`${buttonClass('outline', 'sm')} max-sm:h-10`}>
-          {file ? 'Ganti File' : 'Pilih File'}
+          {file ? 'Ganti Berkas' : 'Pilih Berkas'}
         </button>
       </div>
-      <p className="text-small text-grey-200">File contoh opsional: PDF, Word, Excel, JPG, atau PNG, maksimal 10 MB.</p>
+      <p className="text-small text-grey-200">Berkas contoh opsional: PDF, Word, Excel, JPG, atau PNG, maksimal 10 MB.</p>
 
       {/* Output yang sama untuk indikator lain: cukup dibuat sekali, operator cukup unggah sekali */}
       {lainnya.length > 0 && (
@@ -292,7 +292,7 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
           daftarIndikator ? 'xl:w-[min(833px,calc(100vw-2rem-519px))]' : ''
         }`}
       >
-        <DialogHeader title={`${kegiatan.id ? 'Edit' : 'Tambah'} Rencana Kegiatan`} onClose={close} className="sticky top-0 z-10" />
+        <DialogHeader title={`${kegiatan.id ? 'Ubah' : 'Tambah'} Rencana Kegiatan`} onClose={close} className="sticky top-0 z-10" />
 
         <div className="flex flex-col gap-6 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8">
           <Field label="Nama Kegiatan">

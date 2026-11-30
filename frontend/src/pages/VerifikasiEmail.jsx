@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/store'
 import { wajibGantiPassword } from '../lib/epss'
-import { Field, FormError, Input, Memuat, Notice, Spinner } from '../components/ui'
+import { Field, FormError, HakCipta, Input, Memuat, Notice, Spinner } from '../components/ui'
 import { buttonClass } from '../components/classes'
 
 const JALUR_VERIFIKASI = '/api/email/verify/'
 
 function Kartu({ judul, children }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-grey2-100 p-4 font-sans">
+    <div className="relative flex min-h-screen items-center justify-center bg-grey2-100 p-4 pb-14 font-sans">
+      <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
       <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-10 sm:py-16 motion-safe:animate-rise">
         <div className="flex w-full max-w-[414px] flex-col gap-10">
           <h1 className="text-center text-h1">{judul}</h1>
@@ -109,7 +110,8 @@ function KirimTautan() {
   if (user.email_verified_at) return <Navigate to={wajibGantiPassword(user) ? '/ganti-password' : '/pilih-periode'} replace />
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-grey2-100 p-4 font-sans">
+    <div className="relative flex min-h-screen items-center justify-center bg-grey2-100 p-4 pb-14 font-sans">
+      <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
       <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-10 sm:py-16 motion-safe:animate-rise">
         <form onSubmit={kirim} className="flex w-full max-w-[414px] flex-col gap-10">
           <div className="flex flex-col gap-3 text-center">

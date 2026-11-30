@@ -2,14 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { api } from '../lib/api'
 import { ROLE_LABELS } from '../config/menu'
+import { formatWaktuLog } from '../lib/epss'
 import { FormError, Memuat, PageHeader } from '../components/ui'
 import { buttonClass } from '../components/classes'
 
-const fmtTanggal = (value) => new Intl.DateTimeFormat('id-ID', {
-  dateStyle: 'medium',
-  timeStyle: 'medium',
-  timeZone: 'Asia/Jakarta',
-}).format(new Date(value))
 
 // Nama aktivitas yang mudah dibaca. Kunci = event_type dengan pemisah (. -) disamakan jadi _
 const AKTIVITAS = {
@@ -20,14 +16,14 @@ const AKTIVITAS = {
   auth_login_challenge_failed: 'Verifikasi masuk gagal',
   email_verify: 'Verifikasi email',
   verification_verify: 'Verifikasi email',
-  password_reset: 'Atur ulang password',
-  password_email: 'Minta tautan atur ulang password',
-  password_update: 'Atur ulang password',
-  user_password_update: 'Ganti password',
+  password_reset: 'Atur ulang kata sandi',
+  password_email: 'Minta tautan atur ulang kata sandi',
+  password_update: 'Atur ulang kata sandi',
+  user_password_update: 'Ganti kata sandi',
   user_recovery_email_update: 'Ubah email pemulihan',
   user_notifikasi_update: 'Ubah pengaturan notifikasi',
   users_save: 'Simpan data pengguna',
-  users_password_reset: 'Atur ulang password pengguna',
+  users_password_reset: 'Atur ulang kata sandi pengguna',
   users_status_update: 'Ubah status pengguna',
   periode_evaluasi_store: 'Tambah periode',
   periode_evaluasi_update: 'Ubah periode',
@@ -222,7 +218,7 @@ function LogAktivitas() {
                 {logs.length === 0 && <tr><td colSpan={7} className="py-10 text-center text-grey-200">{state.logs.length ? 'Tidak ada aktivitas yang cocok dengan filter.' : 'Belum ada aktivitas tercatat.'}</td></tr>}
                 {logs.map((log) => (
                   <tr key={log.id} className="border-b border-grey-75/60 last:border-0">
-                    <td className="whitespace-nowrap px-3 py-3">{fmtTanggal(log.created_at)}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{formatWaktuLog(log.created_at)}</td>
                     <td className="px-3 py-3">{kolomPengguna.nilai(log)}<span className="block text-small text-grey-200">{log.actor_username ?? log.context?.login_username ?? KOSONG}{log.actor_role ? ` · ${ROLE_LABELS[log.actor_role] ?? log.actor_role}` : ''}</span></td>
                     <td className="px-3 py-3">{kolomAktivitas.nilai(log)}</td>
                     <td className="max-w-[200px] truncate px-3 py-3">{kolomData.nilai(log)}{log.object_id && <span className="text-grey-200"> #{log.object_id}</span>}</td>

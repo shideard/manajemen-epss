@@ -37,13 +37,13 @@ function AkunForm({ onSave, onClose }) {
     <Modal title="Buat Akun Baru" width={723} onClose={onClose}>
       <form onSubmit={handleSubmit} className="px-4 pt-6 pb-6 sm:px-9 sm:pt-7 sm:pb-8">
         {/* fieldset disabled = semua input & tombol terkunci selama dikirim */}
-        <fieldset disabled={mengirim} aria-busy={mengirim} className="flex min-w-0 flex-col gap-5.5">
-          {/* Dua kolom: Nama | Username, lalu Email | Peran; satu kolom di layar kecil */}
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
+        <fieldset disabled={mengirim} aria-busy={mengirim} className="flex flex-col gap-5.5">
+          {/* Dua kolom: Nama | Nama Pengguna, lalu Email | Peran; satu kolom di layar kecil */}
+          <div className="grid gap-5.5 sm:grid-cols-2">
             <Field label="Nama">
               <Input name="name" required maxLength={255} placeholder="Contoh: Ani Lestari" />
             </Field>
-            <Field label="Username">
+            <Field label="Nama Pengguna">
               <Input
                 name="username"
                 required
@@ -71,8 +71,8 @@ function AkunForm({ onSave, onClose }) {
               </Select>
             </Field>
           </div>
-          <PasswordBaru label="Password" />
-          <Field label="Ulangi password">
+          <PasswordBaru label="Kata Sandi" />
+          <Field label="Ulangi kata sandi">
             <PasswordInput name="password_confirmation" required minLength={8} autoComplete="new-password" />
           </Field>
           <p className="text-small text-grey-300">
@@ -116,9 +116,9 @@ function Users() {
     setError('')
     setResetResult(null)
     konfirmasi({
-      title: 'Reset password pengguna',
-      message: `Buat password sementara untuk ${user.username}? Pengguna harus menggantinya saat masuk kembali.`,
-      confirmLabel: 'Reset password',
+      title: 'Atur ulang kata sandi pengguna',
+      message: `Buat kata sandi sementara untuk ${user.username}? Pengguna harus menggantinya saat masuk kembali.`,
+      confirmLabel: 'Atur ulang kata sandi',
       onConfirm: async () => {
         try {
           const response = await resetPasswordApi(user.id)
@@ -147,7 +147,7 @@ function Users() {
       )}
       {resetResult && (
         <Notice tone="green" role="status">
-          Password sementara untuk {resetResult.username}: <strong className="select-all">{resetResult.password}</strong>. Salin dan sampaikan lewat kanal aman; password hanya ditampilkan kali ini.
+          Kata sandi sementara untuk {resetResult.username}: <strong className="select-all">{resetResult.password}</strong>. Salin dan sampaikan lewat kanal aman; kata sandi hanya ditampilkan kali ini.
         </Notice>
       )}
 
@@ -161,7 +161,7 @@ function Users() {
             <thead>
               <tr className="border-b border-grey-75 font-semibold">
                 <th className="pb-3">Nama</th>
-                <th className="pb-3">Username</th>
+                <th className="pb-3">Nama Pengguna</th>
                 <th className="pb-3">Email</th>
                 <th className="w-[120px] pb-3">Verifikasi Email</th>
                 <th className="pb-3">Peran</th>
@@ -217,7 +217,7 @@ function Users() {
                     <div className="flex justify-center gap-2">
                       {/* Backend hanya mengizinkan reset untuk operator/verifikator */}
                       {PERAN.includes(u.role) && (
-                        <button type="button" onClick={() => resetPassword(u)} title="Reset password" aria-label={`Reset password ${u.username}`} className={`${ikonClass} border-grey-500 text-grey-500 hover:bg-grey-500/5`}>
+                        <button type="button" onClick={() => resetPassword(u)} title="Atur ulang kata sandi" aria-label={`Atur ulang kata sandi ${u.username}`} className={`${ikonClass} border-grey-500 text-grey-500 hover:bg-grey-500/5`}>
                           <KeyRound size={16} aria-hidden="true" />
                         </button>
                       )}

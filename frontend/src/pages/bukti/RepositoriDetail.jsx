@@ -79,7 +79,7 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
     if (!lengkap) return setError(`Centang seluruh persyaratan Level ${level} sebelum mengajukan verifikasi.`)
     konfirmasi({
       title: 'Ajukan Verifikasi',
-      message: `Ajukan bukti dukung Indikator ${indikator.nomor} untuk Level ${level} (${LEVELS[level - 1]}) ke verifikator? Checklist tidak bisa diubah selama menunggu verifikasi.`,
+      message: `Ajukan bukti dukung Indikator ${indikator.nomor} untuk Level ${level} (${LEVELS[level - 1]}) ke verifikator? Daftar periksa tidak bisa diubah selama menunggu verifikasi.`,
       confirmLabel: 'Ajukan',
       onConfirm: () => onSave({ checked: { [level]: baris }, ajukan: true }).catch((err) => setError(err.message)),
     })
@@ -107,7 +107,7 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
 
       <div className="flex flex-col gap-3 rounded-lg bg-white px-7 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-semibold">Checklist Persyaratan Bukti Dukung (Level {level}) :</p>
+          <p className="font-semibold">Daftar Periksa Persyaratan Bukti Dukung (Level {level}) :</p>
           <StatusBukti status={bukti.status} className="text-small" />
         </div>
         {bukti.status === 'perbaikan' && bukti.catatan && (
@@ -147,7 +147,7 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
         {!terkunci && (
           <div className="flex flex-wrap items-center justify-end gap-4">
             <p role="status" className="text-small text-grey-200">
-              Draft tersimpan otomatis.
+              Draf tersimpan otomatis.
             </p>
             <button type="button" onClick={ajukan} className={buttonClass()}>
               Ajukan Verifikasi
@@ -335,7 +335,7 @@ function RepositoriDetail() {
                               <span className="flex min-w-0 flex-col gap-1">
                                 <span className="font-semibold">{o.judul}</span>
                                 <span className="text-grey-200">
-                                  {o.jenis || 'Jenis file bebas'} · {berkasOutput.length ? `${berkasOutput.length} berkas terunggah` : 'belum ada berkas'}
+                                  {o.jenis || 'Jenis berkas bebas'} · {berkasOutput.length ? `${berkasOutput.length} berkas terunggah` : 'belum ada berkas'}
                                 </span>
                                 {/* Output bersama: berkas yang diunggah di sini juga berlaku untuk indikator lain */}
                                 {ind && o.indikatorIds.length > 1 && (
