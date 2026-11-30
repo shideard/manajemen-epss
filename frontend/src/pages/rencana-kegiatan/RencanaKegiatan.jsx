@@ -105,7 +105,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
           <p className="font-semibold">Filter</p>
           {children}
           <button type="button" onClick={onReset} disabled={!jumlahAktif} className={buttonClass(jumlahAktif ? 'primary' : 'outline')}>
-            Reset Filter
+            Atur Ulang Filter
           </button>
         </div>
       )}
@@ -402,7 +402,7 @@ function RencanaKegiatan() {
                           >
                             <img src={eyeIcon} alt="" width={15} height={15} />
                           </Link>
-                          <button type="button" onClick={() => buka(k)} aria-label={`Edit ${k.nama}`} className="rounded-xs bg-lime-300">
+                          <button type="button" onClick={() => buka(k)} aria-label={`Ubah ${k.nama}`} className="rounded-xs bg-lime-300">
                             <img src={editIcon} alt="" width={24} height={24} />
                           </button>
                           <button type="button" onClick={() => hapus(k)} aria-label={`Hapus ${k.nama}`} className="grid size-6 place-items-center rounded-xs bg-red-200">

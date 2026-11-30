@@ -48,7 +48,7 @@ function RepositoriBukti() {
   return (
     <div className="flex w-full flex-col gap-8">
       <Memuat dari={muat} bentuk="daftar" />
-      <PageHeader title="Upload Bukti Dukung" />
+      <PageHeader title="Unggah Bukti Dukung" />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter status">

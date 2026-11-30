@@ -27,7 +27,7 @@ export const menuSections = [
   {
     title: 'Menu Utama',
     items: [
-      { label: 'Dashboard', path: '/dashboard', icon: dashboardIcon, roles: [OPERATOR, VERIFIKATOR] },
+      { label: 'Dasbor', path: '/dashboard', icon: dashboardIcon, roles: [OPERATOR, VERIFIKATOR] },
       { label: 'Pedoman Indikator', path: '/pedoman-indikator', icon: bookIcon, roles: [OPERATOR, VERIFIKATOR] },
       {
         label: 'Rencana Kegiatan',
@@ -44,7 +44,7 @@ export const menuSections = [
         icon: folderIcon,
         roles: [OPERATOR],
         children: [
-          { label: 'Upload Bukti Dukung', path: '/repositori-bukti-dukung' },
+          { label: 'Unggah Bukti Dukung', path: '/repositori-bukti-dukung' },
           { label: 'Repositori Bukti Dukung', path: '/repositori-bukti-dukung/arsip' },
         ],
       },
@@ -56,7 +56,7 @@ export const menuSections = [
   {
     title: 'Tata Kelola',
     items: [
-      { label: 'Export LKE & Bukti', path: '/export-lke', icon: downloadIcon, roles: [OPERATOR] },
+      { label: 'Ekspor LKE & Bukti', path: '/export-lke', icon: downloadIcon, roles: [OPERATOR] },
       { label: 'Pengaturan Periode', path: '/pengaturan-periode', icon: folderSettingsIcon, roles: [VERIFIKATOR] },
     ],
   },

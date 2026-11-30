@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import background from '../assets/login/login-bg.png'
 import logoLine from '../assets/login/logo-line.svg'
 import logo from '../assets/sidebar/logo-kota-bogor.png'
-import { Field, FormError, Input, PasswordInput, Spinner } from '../components/ui'
+import { Field, FormError, HakCipta, Input, PasswordInput, Spinner } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import SiluetBogor from '../components/SiluetBogor'
 
@@ -104,7 +104,8 @@ function Login() {
   }
 
   return (
-    <div className="relative isolate flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 font-sans">
+    <div className="relative isolate flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 pb-14 font-sans">
+      <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
       <SiluetBogor />
       {/* Panel foto; disembunyikan di layar kecil */}
       <div className="relative hidden h-[774px] w-[688px] shrink-0 overflow-hidden rounded-xl bg-grey-500 motion-safe:animate-rise lg:block">
@@ -126,14 +127,14 @@ function Login() {
           <h1 className="text-h1">Masuk</h1>
           <div className="flex w-full flex-col gap-12.5">
             <div className="flex flex-col gap-3.5">
-              <Field label="Username">
+              <Field label="Nama Pengguna">
                 <Input name="username" required autoComplete="username" placeholder="Contoh: operator.dinsos" />
               </Field>
-              <Field label="Password">
-                <PasswordInput name="password" required autoComplete="current-password" placeholder="Masukkan password" />
+              <Field label="Kata Sandi">
+                <PasswordInput name="password" required autoComplete="current-password" placeholder="Masukkan kata sandi" />
               </Field>
               <div className="text-end">
-                <Link to="/lupa-password" className="text-small text-grey-300 underline hover:text-grey-500">Lupa password?</Link>
+                <Link to="/lupa-password" className="text-small text-grey-300 underline hover:text-grey-500">Lupa kata sandi?</Link>
               </div>
               <div ref={turnstileContainer} aria-label="Verifikasi Cloudflare Turnstile" className="flex justify-center" />
               {captchaError && (

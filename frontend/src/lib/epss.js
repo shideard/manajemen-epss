@@ -6,6 +6,15 @@ export const WARNA = ['#b57fd4', '#d47f81', '#7fa7d4', '#eef281']
 // Tanggal lokal 'YYYY-MM-DD' (format sv-SE = ISO); string ISO aman dibandingkan dengan < dan >
 export const toISODate = (date) => date.toLocaleDateString('sv-SE')
 
+// Waktu log dd/mm/yyyy hh:mm:ss WIB (standar aplikasi Pemkot Bogor), apa pun zona waktu perangkatnya
+const BAGIAN_WAKTU = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta',
+})
+export function formatWaktuLog(value) {
+  const b = Object.fromEntries(BAGIAN_WAKTU.formatToParts(new Date(value)).map((p) => [p.type, p.value]))
+  return `${b.day}/${b.month}/${b.year} ${b.hour}:${b.minute}:${b.second}`
+}
+
 export function statusOf(kegiatan, today = toISODate(new Date())) {
   if (today < kegiatan.mulai) return 'Belum Mulai'
   if (today > kegiatan.selesai) return 'Selesai'
@@ -49,6 +58,16 @@ export const SYARAT_PASSWORD = [
   ['Mengandung angka (0-9)', (p) => /\p{N}/u.test(p)],
   ['Mengandung simbol (contoh: ! @ # ?)', (p) => /[\p{P}\p{S}]/u.test(p)],
 ]
+
+// Kekuatan password untuk meter di form: 0 = kosong, 1 lemah, 2 sedang, 3 kuat, 4 sangat kuat.
+// Kuat = semua syarat terpenuhi; sangat kuat = itu ditambah panjang minimal 12 karakter.
+export const KEKUATAN_PASSWORD = ['', 'Lemah', 'Sedang', 'Kuat', 'Sangat kuat']
+export function kekuatanPassword(p) {
+  if (!p) return 0
+  const terpenuhi = SYARAT_PASSWORD.filter(([, cek]) => cek(p)).length
+  if (terpenuhi === SYARAT_PASSWORD.length) return p.length >= 12 ? 4 : 3
+  return terpenuhi >= 3 ? 2 : 1
+}
 
 // Output yang ditargetkan dikelompokkan per indikator tertaut (urutan indikator dipertahankan).
 // Satu output bisa berlaku untuk beberapa indikator (o.indikatorIds), jadi muncul di setiap grupnya.
