@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Building2, CalendarDays, Clock3, File, FileImage, FileSpreadsheet, FileText, FileType, UserRound } from 'lucide-react'
-import { Link, Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode, useRencanaKegiatan, useSemuaKegiatan, useSkor } from '../../lib/store'
+import { Link, Navigate, useLocation, useOutletContext, useParams } from 'react-router-dom'
+import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../../lib/store'
 import { ajuanBerkas, buktiKey, formatTanggal, kelompokOutput, LEVELS, metaBerkas } from '../../lib/epss'
 import { bukaBerkas } from '../../lib/api'
 import { bolehUbah } from '../../config/menu'
@@ -10,7 +10,6 @@ import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
 import PedomanModal from '../../components/PedomanModal'
 import PilihIndikatorModal from './PilihIndikatorModal'
-import searchIcon from '../../assets/rencana/search-2-line.svg'
 import arrowUpRight from '../../assets/rencana/arrow-right-up-line.svg'
 import bookIcon from '../../assets/icons/book-mark-fill-sm.svg'
 import eyeIcon from '../../assets/icons/eye-line.svg'
@@ -167,12 +166,9 @@ function RepositoriDetail() {
   const { kegiatanId } = useParams()
   const { pathname } = useLocation()
   const { user } = useOutletContext()
-  const navigate = useNavigate()
   const dariRencana = pathname.startsWith('/rencana-kegiatan/')
   const daftarKegiatanPath = dariRencana ? '/rencana-kegiatan' : '/repositori-bukti-dukung'
-  const detailKegiatanPath = daftarKegiatanPath
   const { aktif } = usePeriode()
-  const { kegiatan } = useRencanaKegiatan(aktif?.id)
   const semuaKegiatan = useSemuaKegiatan(aktif?.id)
   const detail = useDetailKegiatan(kegiatanId)
   const dokumen = useDokumenBukti(kegiatanId)
@@ -182,7 +178,6 @@ function RepositoriDetail() {
   const muat = [buktiData, skorData, dokumen, instrumenData, semuaKegiatan]
   const { bukti: semuaBukti, simpan: simpanAjuan } = buktiData
   const { levels } = skorData
-  const [cari, setCari] = useState('')
   const [mengunggah, setMengunggah] = useState(false)
   const [errorBerkas, setErrorBerkas] = useState('')
   const [errorOutput, setErrorOutput] = useState('')
@@ -282,31 +277,7 @@ function RepositoriDetail() {
       )}
 
       <section className="flex flex-col gap-5 rounded-lg border-5 border-dashed border-lime-500 bg-lime-300 px-2.5 py-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4.5">
-          {/* Input dengan datalist bawaan browser untuk pindah ke kegiatan lain */}
-          <label className="relative flex h-[45px] w-[330px] max-w-full items-center">
-            <span className="sr-only">Cari rencana kegiatan</span>
-            <img src={searchIcon} alt="" width={31} height={31} className="pointer-events-none absolute left-2 rounded-sm bg-grey-300" />
-            <input
-              list="daftar-kegiatan"
-              value={cari}
-              onChange={(e) => {
-                setCari(e.target.value)
-                const tujuan = kegiatan.find((item) => item.nama === e.target.value)
-                if (tujuan) {
-                  setCari('')
-                  navigate(`${detailKegiatanPath}/${tujuan.id}`)
-                }
-              }}
-              placeholder="Cari Rencana Kegiatan..."
-              className="size-full rounded-md bg-grey2-75 pr-4 pl-13 placeholder:font-light placeholder:text-grey-75 placeholder:italic focus:outline-2 focus:outline-grey-300"
-            />
-            <datalist id="daftar-kegiatan">
-              {kegiatan.map((item) => (
-                <option key={item.id} value={item.nama} />
-              ))}
-            </datalist>
-          </label>
+        <div className="flex flex-wrap items-center justify-end gap-3 px-4.5">
           <Link to="/rencana-kegiatan" className={`gap-4! ${buttonClass('outline')}`}>
             Lihat Daftar Rencana Kegiatan
             <img src={arrowUpRight} alt="" width={24} height={24} />
