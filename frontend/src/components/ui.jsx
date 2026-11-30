@@ -110,6 +110,12 @@ export function PasswordInput({ className = '', ...props }) {
   )
 }
 
+// Hak cipta di setiap halaman (standar aplikasi Pemkot Bogor): atas nama Pemerintah Kota Bogor + tahun pembangunan
+export const TAHUN_PEMBANGUNAN = 2026
+export function HakCipta({ className = '' }) {
+  return <p className={`text-small text-grey-100 ${className}`}>Hak Cipta © {TAHUN_PEMBANGUNAN} Pemerintah Kota Bogor</p>
+}
+
 // Meter 4 ruas di bawah field password baru; warna ikut tingkat kekuatannya
 const WARNA_KEKUATAN = ['', 'bg-red-300', 'bg-yellow-300', 'bg-green-400', 'bg-green-500']
 const TEKS_KEKUATAN = ['', 'text-red-400', 'text-yellow-500', 'text-green-500', 'text-green-500']

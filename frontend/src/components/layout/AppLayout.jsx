@@ -6,7 +6,7 @@ import Topbar from './Topbar'
 import { menuPathsForRole, ROLES } from '../../config/menu'
 import { useAuth } from '../../lib/store'
 import { wajibGantiPassword } from '../../lib/epss'
-import { Memuat } from '../ui'
+import { HakCipta, Memuat } from '../ui'
 import { useConfirm } from '../useConfirm'
 import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
 
@@ -84,6 +84,7 @@ function AppLayout({ bare = false }) {
         <div className="stagger relative">
           <Outlet context={{ user, home: menuPaths[0] }} />
         </div>
+        <HakCipta className="relative mt-16 text-center" />
         <button type="button" onClick={logout} title="Keluar" aria-label="Keluar" className="fixed bottom-[34px] left-[19px]">
           <img src={accountIcon} alt="" width={53} height={53} className="brightness-0" />
         </button>
@@ -119,6 +120,7 @@ function AppLayout({ bare = false }) {
         <div key={location.pathname} className="stagger relative mt-7">
           <Outlet context={{ user, setPanelKanan }} />
         </div>
+        <HakCipta className="mt-16 text-center" />
       </main>
       {dialogKonfirmasi}
     </div>

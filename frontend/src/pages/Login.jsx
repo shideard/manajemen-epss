@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import background from '../assets/login/login-bg.png'
 import logoLine from '../assets/login/logo-line.svg'
 import logo from '../assets/sidebar/logo-kota-bogor.png'
-import { Field, FormError, Input, PasswordInput, Spinner } from '../components/ui'
+import { Field, FormError, HakCipta, Input, PasswordInput, Spinner } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import SiluetBogor from '../components/SiluetBogor'
 
@@ -104,7 +104,8 @@ function Login() {
   }
 
   return (
-    <div className="relative isolate flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 font-sans">
+    <div className="relative isolate flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 pb-14 font-sans">
+      <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
       <SiluetBogor />
       {/* Panel foto; disembunyikan di layar kecil */}
       <div className="relative hidden h-[774px] w-[688px] shrink-0 overflow-hidden rounded-xl bg-grey-500 motion-safe:animate-rise lg:block">

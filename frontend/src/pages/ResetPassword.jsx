@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
-import { Field, FormError, Notice, PasswordBaru, PasswordInput, Spinner } from '../components/ui'
+import { Field, FormError, HakCipta, Notice, PasswordBaru, PasswordInput, Spinner } from '../components/ui'
 import { buttonClass } from '../components/classes'
 
 function ResetPassword() {
@@ -30,7 +30,8 @@ function ResetPassword() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-grey2-100 p-4 font-sans">
+    <div className="relative flex min-h-screen items-center justify-center bg-grey2-100 p-4 pb-14 font-sans">
+      <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
       <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-16 motion-safe:animate-rise">
         <form onSubmit={submit} className="flex w-full max-w-[414px] flex-col gap-10">
           <div className="flex flex-col gap-3 text-center">
