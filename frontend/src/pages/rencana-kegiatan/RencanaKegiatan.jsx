@@ -367,7 +367,7 @@ function RencanaKegiatan() {
                     <td className="py-5 text-center font-medium">{(currentPage - 1) * PAGE_SIZE + rows.indexOf(k) + 1}</td>
                     <td className="py-5 pr-4">
                       <p className="text-body font-semibold">{k.nama}</p>
-                      {k.deskripsi && <p title={k.deskripsi} className="mt-2 truncate font-light">{k.deskripsi}</p>}
+                      {k.deskripsi && <p title={k.deskripsi} className="mt-2 line-clamp-3 font-light">{k.deskripsi}</p>}
                     </td>
                     <td className="py-5 pr-4">
                       <IndikatorTerkait kegiatan={k} detail={rencana.detail} />
