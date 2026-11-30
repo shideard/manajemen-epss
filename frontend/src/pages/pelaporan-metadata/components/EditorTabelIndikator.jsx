@@ -10,6 +10,7 @@ import {
   indikatorKomposit,
 } from '../data/indikatorData'
 import { polaIndikator, slotAwal, susunTeks, teksLengkap } from '../data/templateIndikator'
+import { CONTOH_INDIKATOR } from '../data/contohIndikator'
 
 // Helper pola redaksi untuk kolom MS-Ind. Dikirim ke BantuanKolom supaya
 // modul data tetap murni (tanpa impor React).
@@ -17,6 +18,14 @@ const HELPER_TEMPLATE = { susunTeks, slotAwal, teksLengkap }
 
 // Kolom yang punya pola redaksi dari katalog panduan.
 const KOLOM_BANTUAN = { definisi: 'Definisi', interpretasi: 'Interpretasi', metodeRumus: 'Metode/Rumus Penghitungan' }
+
+// Kolom yang punya contoh korpus berstatus "Layak".
+const KOLOM_CONTOH = {
+  definisi:
+    'Contoh dari formulir MS-Indikator lama yang lolos kurasi. Yang dinilai layak umumnya hanya nama indikator, bukan kalimat definisi utuh.',
+  interpretasi:
+    'Contoh dari formulir MS-Indikator lama yang lolos kurasi. Kebanyakan masih berupa nama indikator, bukan uraian makna — ubah sendiri sesuai kegiatannya.',
+}
 
 // Definisi kolom tabel MS-Ind. Urutan di sini = urutan kolom (2)-(17) pada
 // formulir; kolom (1) nomor urut dirakit otomatis.
@@ -184,6 +193,8 @@ function EditorTabelIndikator({
             <BantuanKolom
               label={tombolBantuan}
               daftarPola={polaIndikator(kolom.key)}
+              daftarContoh={CONTOH_INDIKATOR[kolom.key] || []}
+              catatanContoh={KOLOM_CONTOH[kolom.key] || ''}
               konteks={{
                 nama: indikator.nama,
                 ukuran: indikator.ukuran,

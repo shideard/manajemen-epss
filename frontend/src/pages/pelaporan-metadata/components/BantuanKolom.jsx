@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, ChevronUp, Sparkles, X } from 'lucide-react'
+import { kataKunciCocok, peringkatContoh } from '../lib/narasiHelper'
 
 /**
  * Bantuan penulisan satu kolom naratif pada editor tabel MS-Ind dan MS-Var.
@@ -17,12 +18,23 @@ import { ChevronDown, ChevronUp, Sparkles, X } from 'lucide-react'
  * Props:
  * - label      : nama kolom untuk teks antarmuka, mis. "Definisi"
  * - daftarPola : hasil polaIndikator / polaVariabel untuk kolom ini
+ * - daftarContoh: contoh formulir lama berstatus "Layak" (opsional)
+ * - catatanContoh: catatan tampilan untuk tab contoh (opsional)
  * - konteks    : { nama, ukuran, satuan } dari baris yang disunting
  * - nilai      : isi textarea saat ini
  * - onGanti    : (teksBaru) => void — mengganti seluruh isi textarea
  * - helper     : { susunTeks, slotAwal, teksLengkap } dari file data terkait
  */
-function BantuanKolom({ label, daftarPola, konteks, nilai, onGanti, helper }) {
+function BantuanKolom({
+  label,
+  daftarPola,
+  daftarContoh = [],
+  catatanContoh = '',
+  konteks,
+  nilai,
+  onGanti,
+  helper,
+}) {
   const [terbuka, setTerbuka] = useState(false)
   const [polaAktif, setPolaAktif] = useState(null)
   const [nilaiSlot, setNilaiSlot] = useState({})
@@ -38,6 +50,18 @@ function BantuanKolom({ label, daftarPola, konteks, nilai, onGanti, helper }) {
   )
   const kalimat = template ? helper.susunTeks(template, nilaiSlot) : ''
   const sudahLengkap = template ? helper.teksLengkap(template, nilaiSlot) : false
+
+  // Tab contoh: urutkan contoh formulir lama sesuai nama indikator/variabel
+  // yang sedang disunting. `polaAktif === null` = tab contoh yang dipilih.
+  const contohUrut = useMemo(
+    () => peringkatContoh(daftarContoh, konteks?.nama),
+    [daftarContoh, konteks?.nama],
+  )
+  const kataCocok = useMemo(
+    () => kataKunciCocok(daftarContoh, konteks?.nama),
+    [daftarContoh, konteks?.nama],
+  )
+  const tampilContoh = polaAktif === null && daftarContoh.length > 0
 
   function bukaPola(id) {
     if (polaAktif === id) {
@@ -61,8 +85,8 @@ function BantuanKolom({ label, daftarPola, konteks, nilai, onGanti, helper }) {
     if (isiSekarang !== teks.trim()) setTeksMenunggu(teks)
   }
 
-  // Tidak ada pola untuk kolom ini: jangan tampilkan apa pun.
-  if (daftarPola.length === 0) return null
+  // Tidak ada pola dan tidak ada contoh untuk kolom ini: jangan tampilkan apa pun.
+  if (daftarPola.length === 0 && daftarContoh.length === 0) return null
 
   const labelKecil = label.toLowerCase()
 
@@ -124,7 +148,57 @@ function BantuanKolom({ label, daftarPola, konteks, nilai, onGanti, helper }) {
                     </button>
                   )
                 })}
+                {daftarContoh.length > 0 && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tampilContoh}
+                    onClick={() => setPolaAktif(null)}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      tampilContoh
+                        ? 'border-lime-400 bg-lime-300 text-grey-300'
+                        : 'border-grey-75 bg-white text-grey-200 hover:border-lime-400 hover:text-grey-300'
+                    }`}
+                  >
+                    Contoh dari OPD lain ({daftarContoh.length})
+                  </button>
+                )}
               </div>
+
+              {tampilContoh && (
+                <div className="mt-2 flex flex-col gap-1.5">
+                  {kataCocok.length > 0 && (
+                    <p className="text-[11px] text-grey-100">
+                      Kata yang mirip dengan indikator Anda:{' '}
+                      <span className="font-semibold text-grey-200">{kataCocok.join(', ')}</span>
+                    </p>
+                  )}
+                  <p className="text-[11px] leading-snug text-grey-100">{catatanContoh}</p>
+                  {contohUrut.map((contoh) => (
+                    <div key={contoh.id} className="rounded-lg border border-grey-50 bg-white p-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-grey-200">
+                          {contoh.opd}
+                          {contoh.jumlahOpd > 1 && (
+                            <span className="ml-1 font-normal text-grey-100">
+                              ({contoh.jumlahOpd} OPD memakai isian serupa)
+                            </span>
+                          )}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => ajukanTeks(contoh.teks)}
+                          className="shrink-0 rounded-md border border-lime-400 px-2 py-0.5 text-[10.5px] font-bold text-lime-500 transition hover:bg-lime-75"
+                          aria-label={`Salin contoh dari ${contoh.opd} ke isian ${labelKecil}`}
+                        >
+                          Salin
+                        </button>
+                      </div>
+                      <p className="mt-1 text-[12px] leading-relaxed text-grey-300">{contoh.teks}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {template && (
                 <div className="mt-2 rounded-lg border border-grey-50 bg-white p-2.5">
