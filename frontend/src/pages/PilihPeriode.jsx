@@ -133,9 +133,9 @@ function PilihPeriode() {
       )}
 
       {/* Siluet khas Bogor, samar di kiri & kanan bawah; elemen terakhir supaya urutan animasi kartu tidak bergeser */}
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 hidden justify-between opacity-10 md:flex">
-        <img src={tuguKujang} alt="" className="h-[55vh] w-auto" />
-        <img src={istanaBogor} alt="" className="h-[30vh] w-auto self-end" />
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 hidden items-end justify-between opacity-10 md:flex">
+        <img src={tuguKujang} alt="" className="h-[75vh] w-auto" />
+        <img src={istanaBogor} alt="" className="h-[75vh] w-auto" />
       </div>
     </div>
   )
