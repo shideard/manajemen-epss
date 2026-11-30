@@ -52,10 +52,12 @@ function PilihPeriode() {
 
   return (
     <div className="flex w-full flex-col gap-8">
-      <PageHeader
-        title="Pilih Periode Penilaian"
-        subtitle="Pilih periode penilaian yang akan digunakan untuk mengelola dan melakukan evaluasi penyelenggaraan statistik sektoral."
-      />
+      <div className="rounded-lg bg-white p-6">
+        <PageHeader
+          title="Pilih Periode Penilaian"
+          subtitle="Pilih periode penilaian yang akan digunakan untuk mengelola dan melakukan evaluasi penyelenggaraan statistik sektoral."
+        />
+      </div>
 
       {loading ? (
         <Memuat dari={[{ loading }]} bentuk="kartu" />
