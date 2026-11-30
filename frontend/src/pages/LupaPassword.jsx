@@ -27,7 +27,7 @@ function LupaPassword() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-grey2-100 p-4 font-sans">
-      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-16 motion-safe:animate-rise">
+      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-10 sm:py-16 motion-safe:animate-rise">
         <form onSubmit={submit} className="flex w-full max-w-[414px] flex-col gap-10">
           <div className="flex flex-col gap-3 text-center">
             <h1 className="text-h1">Lupa Password</h1>

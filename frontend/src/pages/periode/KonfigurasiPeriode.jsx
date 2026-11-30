@@ -89,9 +89,9 @@ function KonfigurasiPeriode() {
         subtitle="Konfigurasi siklus 2 tahunan year-agnostic dan penetapan target IPS."
       />
 
-      <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
         {/* key: form di-reset saat pindah periode */}
-        <form key={p.id} onSubmit={handleSubmit} className="flex flex-col gap-6 rounded-lg bg-white p-6">
+        <form key={p.id} onSubmit={handleSubmit} className="flex flex-col gap-6 rounded-lg bg-white p-4 sm:p-6">
           <PeriodeFields
             periode={p}
             versiInstrumen={versiInstrumen}

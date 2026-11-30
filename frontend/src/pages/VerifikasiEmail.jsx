@@ -10,7 +10,7 @@ const JALUR_VERIFIKASI = '/api/email/verify/'
 function Kartu({ judul, children }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-grey2-100 p-4 font-sans">
-      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-16 motion-safe:animate-rise">
+      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-10 sm:py-16 motion-safe:animate-rise">
         <div className="flex w-full max-w-[414px] flex-col gap-10">
           <h1 className="text-center text-h1">{judul}</h1>
           {children}
@@ -110,7 +110,7 @@ function KirimTautan() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-grey2-100 p-4 font-sans">
-      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-16 motion-safe:animate-rise">
+      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-10 sm:py-16 motion-safe:animate-rise">
         <form onSubmit={kirim} className="flex w-full max-w-[414px] flex-col gap-10">
           <div className="flex flex-col gap-3 text-center">
             <h1 className="text-h1">Verifikasi Email</h1>
@@ -124,7 +124,7 @@ function KirimTautan() {
             </Field>
             {terkirim && (
               <Notice tone="green">
-                Tautan verifikasi dikirim ke <strong>{terkirim}</strong>. Buka email Anda dan klik tautannya, lalu kembali ke
+                Tautan verifikasi dikirim ke <strong className="wrap-anywhere">{terkirim}</strong>. Buka email Anda dan klik tautannya, lalu kembali ke
                 sini dan tekan "Saya sudah verifikasi" atau masuk kembali.
               </Notice>
             )}

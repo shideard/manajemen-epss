@@ -97,7 +97,7 @@ function DetailBerkas({ f, keluarga, user, aktif, kegiatan, terverifikasi, onKai
   return (
     <aside aria-label="Detail berkas" className="fixed inset-y-0 right-0 z-40 flex w-[420px] max-w-full flex-col bg-white shadow-lg motion-safe:animate-slide-in">
       <DialogHeader title={<span className="break-all">{f.nama}</span>} onClose={onClose} closeLabel="Tutup detail berkas" />
-      <div role="tablist" aria-label="Bagian detail berkas" className="flex shrink-0 gap-1 border-b border-grey-75 px-6 pt-4">
+      <div role="tablist" aria-label="Bagian detail berkas" className="flex shrink-0 gap-1 border-b border-grey-75 px-4 pt-4 sm:px-6">
         {TAB_DETAIL.map((t) => (
           <button
             key={t.value}
@@ -114,7 +114,7 @@ function DetailBerkas({ f, keluarga, user, aktif, kegiatan, terverifikasi, onKai
         ))}
       </div>
 
-      <div role="tabpanel" className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
+      <div role="tabpanel" className="flex flex-1 flex-col gap-6 overflow-y-auto p-4 sm:p-6">
         {tab === 'detail' ? (
           <>
             <div className="flex h-40 shrink-0 flex-col items-center justify-center gap-4 rounded-md bg-grey2-75">

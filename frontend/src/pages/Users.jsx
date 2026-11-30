@@ -35,11 +35,11 @@ function AkunForm({ onSave, onClose }) {
 
   return (
     <Modal title="Buat Akun Baru" width={723} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="px-9 pt-7 pb-8">
+      <form onSubmit={handleSubmit} className="px-4 pt-6 pb-6 sm:px-9 sm:pt-7 sm:pb-8">
         {/* fieldset disabled = semua input & tombol terkunci selama dikirim */}
-        <fieldset disabled={mengirim} aria-busy={mengirim} className="flex flex-col gap-5.5">
+        <fieldset disabled={mengirim} aria-busy={mengirim} className="flex min-w-0 flex-col gap-5.5">
           {/* Dua kolom: Nama | Username, lalu Email | Peran; satu kolom di layar kecil */}
-          <div className="grid gap-5.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2">
             <Field label="Nama">
               <Input name="name" required maxLength={255} placeholder="Contoh: Ani Lestari" />
             </Field>
