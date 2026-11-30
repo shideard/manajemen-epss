@@ -65,6 +65,7 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
         const indikator = indikatorList.filter((i) => i.domain === domain && includesText([i.nama, `indikator ${i.kode}`], query) && cocokFilter(i))
         if ((query || filterIndikator !== 'semua') && indikator.length === 0) return null
         const open = domainTerbukaSet.has(domain.id) || Boolean(query)
+        const toggleDomain = () => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))
         return (
           <DomainPanel
             key={domain.id}
@@ -72,13 +73,24 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
             aside={
               <p className="flex items-center gap-2.5 font-light text-lime-300">
                 Indikator Terverifikasi : {indikator.filter((i) => levels[i.id]).length} Indikator
-                <Toggle open={open} onClick={() => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))} label={`Domain ${d + 1}`} icon={arrowLime} className="bg-grey-300" />
+                <Toggle open={open} onClick={toggleDomain} label={`Domain ${d + 1}`} icon={arrowLime} className="bg-grey-300" />
               </p>
             }
-            onHeaderClick={() => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))}
+            onHeaderClick={toggleDomain}
             expanded={open}
           >
-            <div className="min-h-[25px] rounded-lg bg-white">
+            <div className="rounded-lg bg-white">
+              {/* Saat diminimize, bagian putih jadi ajakan membuka */}
+              {!open && (
+                <button
+                  type="button"
+                  onClick={toggleDomain}
+                  className="flex w-full items-center justify-center gap-2 py-1.5 text-small font-medium text-grey-200 transition-colors hover:text-grey-500"
+                >
+                  Lihat {indikator.length} indikator
+                  <img src={arrowDark} alt="" width={18} height={18} />
+                </button>
+              )}
               <Collapse open={open}>
                 <ul className="py-2">
                   {indikator.map((i) => {
