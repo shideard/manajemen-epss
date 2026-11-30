@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
+import { TidakDitemukan } from './components/HalamanGalat'
 import Dashboard from './pages/Dashboard'
 import Users from './pages/Users'
 import LogAktivitas from './pages/LogAktivitas'
@@ -52,7 +53,8 @@ function App() {
         <Route path="/users" element={<Users />} />
         <Route path="/log-aktivitas" element={<LogAktivitas />} />
       </Route>
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<TidakDitemukan />} />
     </Routes>
   )
 }

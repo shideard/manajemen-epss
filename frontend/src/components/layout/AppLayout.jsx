@@ -7,6 +7,7 @@ import { menuPathsForRole, ROLES } from '../../config/menu'
 import { useAuth } from '../../lib/store'
 import { wajibGantiPassword } from '../../lib/epss'
 import { HakCipta, Memuat } from '../ui'
+import { BatasGalat } from '../HalamanGalat'
 import { useConfirm } from '../useConfirm'
 import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
 
@@ -82,7 +83,9 @@ function AppLayout({ bare = false }) {
     return (
       <main className="relative min-h-screen bg-grey2-100 px-4 py-25.5 font-sans sm:px-10 xl:px-15">
         <div className="stagger relative">
-          <Outlet context={{ user, home: menuPaths[0] }} />
+          <BatasGalat>
+            <Outlet context={{ user, home: menuPaths[0] }} />
+          </BatasGalat>
         </div>
         <HakCipta className="relative mt-16 text-center" />
         <button type="button" onClick={logout} title="Keluar" aria-label="Keluar" className="fixed bottom-[34px] left-[19px]">
@@ -118,7 +121,10 @@ function AppLayout({ bare = false }) {
         </div>
         {/* key berubah tiap pindah halaman, jadi animasinya diputar ulang */}
         <div key={location.pathname} className="stagger relative mt-7">
-          <Outlet context={{ user, setPanelKanan }} />
+          {/* Galat satu halaman tidak menghilangkan sidebar; pindah halaman (key berubah) memulihkannya */}
+          <BatasGalat>
+            <Outlet context={{ user, setPanelKanan }} />
+          </BatasGalat>
         </div>
         <HakCipta className="mt-16 text-center" />
       </main>
