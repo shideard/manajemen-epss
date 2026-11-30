@@ -41,7 +41,14 @@ function IndikatorTerkait({ kegiatan, detail }) {
   if (!hasil.indikator.length) return <span className="text-grey-200">Belum ada indikator terkait.</span>
   return (
     <ul className="flex flex-col gap-2">
-      {hasil.indikator.map((indikator) => <li key={indikator.id}>{indikator.kode} — {indikator.nama}</li>)}
+      {hasil.indikator.map((indikator) => {
+        const label = `${indikator.kode} — ${indikator.nama}`
+        return (
+          <li key={indikator.id} title={label} className="truncate rounded-sm bg-lime-300 px-2.5 py-1 font-medium">
+            {label}
+          </li>
+        )
+      })}
     </ul>
   )
 }
