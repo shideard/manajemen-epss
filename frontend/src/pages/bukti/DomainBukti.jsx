@@ -80,17 +80,16 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
             expanded={open}
           >
             <div className="rounded-lg bg-white">
-              {/* Saat diminimize, bagian putih jadi ajakan membuka */}
-              {!open && (
+              {/* Saat diminimize, bagian putih jadi ajakan membuka; ikut beranimasi supaya tidak melompat */}
+              <Collapse open={!open}>
                 <button
                   type="button"
                   onClick={toggleDomain}
-                  className="flex w-full items-center justify-center gap-2 py-1.5 text-small font-medium text-grey-200 transition-colors hover:text-grey-500"
+                  className="w-full py-1.5 text-small font-medium text-grey-200 transition-colors hover:text-grey-500"
                 >
                   Lihat {indikator.length} indikator
-                  <img src={arrowDark} alt="" width={18} height={18} />
                 </button>
-              )}
+              </Collapse>
               <Collapse open={open}>
                 <ul className="py-2">
                   {indikator.map((i) => {
