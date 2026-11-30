@@ -331,6 +331,68 @@ export const KAMUS_ISTILAH = [
     definisi:
       'Kemampuan data hasil kegiatan statistik untuk menyajikan data/informasi karakteristik unit sampel/observasi dalam mewakili tingkat daerah tertentu.',
   },
+
+  // ------------------------------------------------ MS-Var (Metadata Variabel)
+  {
+    id: 'mv-alias',
+    istilah: 'Alias',
+    definisi:
+      'Sebutan lain yang dapat digunakan untuk menunjukkan nama variabel terkait. Alias dapat berupa kode khusus (mis. kode blok dan rincian pertanyaan di kuesioner seperti B1R12) atau istilah yang lebih singkat dan standar untuk nama variabel yang terlalu panjang.',
+  },
+  {
+    id: 'mv-konsep',
+    istilah: 'Konsep',
+    definisi:
+      'Menurut Perpres SDI, konsep adalah ide yang mendasari data dan tujuan data tersebut diproduksi.',
+  },
+  {
+    id: 'mv-definisi',
+    istilah: 'Definisi',
+    definisi:
+      'Menurut Perpres SDI, definisi adalah penjelasan tentang data yang memberi batas atau membedakan secara jelas arti dan cakupan data tertentu dengan data yang lain.',
+  },
+  {
+    id: 'mv-referensi-pemilihan',
+    istilah: 'Referensi Pemilihan',
+    definisi:
+      'Sumber rujukan yang digunakan sebagai acuan dalam melakukan penentuan dan penggunaan variabel terkait.',
+  },
+  {
+    id: 'mv-referensi-waktu',
+    istilah: 'Referensi Waktu',
+    definisi:
+      'Batasan waktu yang menggambarkan nilai variabel yang dikumpulkan. Dapat berupa saat pengumpulan data, seminggu terakhir, sebulan terakhir, dalam satu tahun terakhir, dan sebagainya.',
+  },
+  {
+    id: 'mv-tipe-data',
+    istilah: 'Tipe Data',
+    definisi:
+      'Jenis tipe data yang biasa dikenal dalam bahasa pemrograman sebagai bentuk klasifikasi data, seperti Integer, Float, Character, String, dan Array.',
+  },
+  {
+    id: 'mv-klasifikasi-isian',
+    istilah: 'Klasifikasi Isian',
+    definisi:
+      'Daftar kode atau domain nilai yang berlaku pada variabel jika nilai yang dimaksud merupakan suatu kategori. Contoh: jenis kelamin laki-laki diberi kode 1 dan perempuan diberi kode 2.',
+  },
+  {
+    id: 'mv-aturan-validasi',
+    istilah: 'Aturan Validasi',
+    definisi:
+      'Aturan syarat isian variabel maupun batasan besaran nilai isian variabel, misalnya variabel hanya diisi jika variabel lain terisi, atau nilai minimal/maksimal dari isian.',
+  },
+  {
+    id: 'mv-kalimat-pertanyaan',
+    istilah: 'Kalimat Pertanyaan',
+    definisi:
+      'Kalimat pertanyaan atau pernyataan dan isian yang digunakan dalam instrumen penelitian untuk mengumpulkan informasi terkait variabel.',
+  },
+  {
+    id: 'mv-akses-umum',
+    istilah: 'Akses Umum',
+    definisi:
+      'Status akses terhadap variabel terkait, apakah dapat dipublikasikan untuk umum atau tidak. Status ini berkaitan dengan kemudahan akses dan prinsip interoperabilitas data.',
+  },
 ]
 
 // Peta id -> entri, untuk pencarian cepat di komponen.

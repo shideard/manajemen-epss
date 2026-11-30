@@ -1,12 +1,19 @@
 import { useState, useEffect } from 'react'
 import DaftarMetadata from './DaftarMetadata'
 import FormMetadataWizard from './FormMetadataWizard'
+import EditorTabelVariabel from './components/EditorTabelVariabel'
 import {
   MOCK_METADATA_SUBMISSIONS,
   STORAGE_METADATA_KEY,
   INITIAL_METADATA_FORM,
   normalisasiJadwal,
 } from './metadataData'
+import {
+  muatSemuaVariabel,
+  muatVariabel,
+  simpanVariabel,
+  buatKolomVariabel,
+} from './data/variabelData'
 
 function loadSavedSubmissions() {
   try {
@@ -20,8 +27,22 @@ function loadSavedSubmissions() {
 
 function PelaporanMetadata() {
   const [submissions, setSubmissions] = useState(loadSavedSubmissions)
-  const [viewMode, setViewMode] = useState('list') // 'list' | 'wizard'
+  const [viewMode, setViewMode] = useState('list') // 'list' | 'wizard' | 'variabel'
   const [currentEditData, setCurrentEditData] = useState(null)
+  // Kegiatan yang sedang dibuka di editor MS-Var. Disimpan lengkap (bentuk
+  // daftar, bukan form) karena baris variabelnya dibaca dari Blok 3 MS-Keg.
+  const [currentVariabelKegiatan, setCurrentVariabelKegiatan] = useState(null)
+  // Kolom tambahan MS-Var untuk kegiatan tersebut, di-join per `vId`.
+  const [kolomVariabel, setKolomVariabel] = useState([])
+  const [semuaVariabel, setSemuaVariabel] = useState(muatSemuaVariabel)
+
+  // Jumlah variabel terisi per kegiatan, untuk ditampilkan di daftar.
+  const jumlahVariabelTerisi = (kegiatanId) =>
+    (semuaVariabel[kegiatanId] || []).filter((k) =>
+      Object.entries(k)
+        .filter(([key]) => key !== 'vId')
+        .some(([, nilai]) => String(nilai ?? '').trim() !== '')
+    ).length
 
   useEffect(() => {
     try {
@@ -82,6 +103,34 @@ function PelaporanMetadata() {
     setViewMode('wizard')
   }
 
+  // Baris variabel MS-Keg untuk kegiatan yang sedang dibuka di editor MS-Var.
+  const daftarVariabelKegiatan = currentVariabelKegiatan?.blok3?.variabel ?? []
+
+  const handleOpenVariabel = (submission) => {
+    setCurrentVariabelKegiatan(submission)
+    setKolomVariabel(muatVariabel(submission.id))
+    setViewMode('variabel')
+  }
+
+  // Satu kolom berubah: gabungkan dengan baris lain untuk kegiatan ini, lalu
+  // simpan. Baris yang belum punya entri dibuatkan kerangka di sini.
+  const handleUbahKolomVariabel = (vId, field, value) => {
+    setKolomVariabel((prev) => {
+      const ada = prev.some((k) => k.vId === vId)
+      const berikut = ada
+        ? prev.map((k) => (k.vId === vId ? { ...k, [field]: value } : k))
+        : [...prev, buatKolomVariabel(vId, { [field]: value })]
+      simpanVariabel(currentVariabelKegiatan.id, berikut)
+      return berikut
+    })
+  }
+
+  const handleSimpanVariabel = () => {
+    simpanVariabel(currentVariabelKegiatan.id, kolomVariabel)
+    setSemuaVariabel(muatSemuaVariabel())
+    setViewMode('list')
+  }
+
   const handleSaveSuccess = (savedForm) => {
     setSubmissions((prev) => {
       const idx = prev.findIndex((s) => s.id === savedForm.id)
@@ -123,17 +172,44 @@ function PelaporanMetadata() {
         </p>
       </div>
 
-      {viewMode === 'list' ? (
+      {viewMode === 'list' && (
         <DaftarMetadata
           submissions={submissions}
           onOpenCreate={handleOpenCreate}
           onOpenEdit={handleOpenEdit}
+          onOpenVariabel={handleOpenVariabel}
+          jumlahVariabelTerisi={jumlahVariabelTerisi}
         />
-      ) : (
+      )}
+      {viewMode === 'wizard' && (
         <FormMetadataWizard
           initialData={currentEditData}
           onBack={() => setViewMode('list')}
           onSaveSuccess={handleSaveSuccess}
+        />
+      )}
+      {viewMode === 'variabel' && currentVariabelKegiatan && (
+        <EditorTabelVariabel
+          identitas={{
+            namaKegiatan:
+              currentVariabelKegiatan.halamanAwal?.judulKegiatan ||
+              currentVariabelKegiatan.judulKegiatan ||
+              '',
+            penyelenggara:
+              currentVariabelKegiatan.blok1?.instansiPenyelenggara ||
+              currentVariabelKegiatan.instansi ||
+              '',
+            unitKerja: currentVariabelKegiatan.blok2?.eselon2 || '',
+            caraPengumpulan:
+              currentVariabelKegiatan.halamanAwal?.caraPengumpulan ||
+              currentVariabelKegiatan.caraPengumpulan ||
+              '',
+          }}
+          daftarVariabel={daftarVariabelKegiatan}
+          kolomTambahan={kolomVariabel}
+          onUbahKolom={handleUbahKolomVariabel}
+          onSimpan={handleSimpanVariabel}
+          onBack={() => setViewMode('list')}
         />
       )}
     </div>

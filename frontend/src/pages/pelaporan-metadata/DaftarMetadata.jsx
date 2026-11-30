@@ -26,7 +26,7 @@ function MetricCard({ title, value, subtitle, icon: Icon, colorClass }) {
   )
 }
 
-function DaftarMetadata({ submissions, onOpenCreate, onOpenEdit }) {
+function DaftarMetadata({ submissions, onOpenCreate, onOpenEdit, onOpenVariabel, jumlahVariabelTerisi }) {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('Semua')
 
@@ -182,14 +182,30 @@ function DaftarMetadata({ submissions, onOpenCreate, onOpenEdit }) {
                       )}
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      <button
-                        type="button"
-                        onClick={() => onOpenEdit(item)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-grey-75/60 px-3 py-1 text-[12px] font-semibold text-grey-300 hover:border-grey-300 hover:bg-white transition"
-                      >
-                        <span>Buka Form</span>
-                        <ChevronRight size={14} />
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onOpenVariabel(item)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-grey-75/60 px-3 py-1 text-[12px] font-semibold text-grey-300 hover:border-grey-300 hover:bg-white transition"
+                          title="Buka Metadata Statistik Variabel untuk kegiatan ini"
+                        >
+                          <Database size={13} />
+                          <span>Variabel</span>
+                          {jumlahVariabelTerisi && jumlahVariabelTerisi(item.id) > 0 && (
+                            <span className="rounded-full bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700 border border-emerald-300">
+                              {jumlahVariabelTerisi(item.id)}
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenEdit(item)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-grey-75/60 px-3 py-1 text-[12px] font-semibold text-grey-300 hover:border-grey-300 hover:bg-white transition"
+                        >
+                          <span>Buka Form</span>
+                          <ChevronRight size={14} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
