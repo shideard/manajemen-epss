@@ -96,6 +96,8 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
                     const daftar = buktiIndikator(i.id)
                     const valid = daftar.filter((b) => b.status === 'terverifikasi')
                     const semuaValid = daftar.length > 0 && valid.length === daftar.length
+                    // Level naik berjenjang: ajuan level di atas celah sudah disetujui tapi belum dihitung
+                    const tertahan = Math.max(0, ...valid.map((b) => b.level ?? 0)) > (levels[i.id] ?? 0)
                     const terbuka = indikatorTerbuka.has(i.id)
                     return (
                       <li key={i.id} className="border-b border-grey-75/50 py-2 last:border-0">
@@ -117,7 +119,10 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
                               Indikator {i.nomor}: {i.nama}
                             </p>
                             <p className="flex flex-wrap gap-x-4 text-small font-light text-grey-200">
-                              <span>Level Terverifikasi: {levelLabel(levels[i.id])}</span>
+                              <span>
+                                Level Terverifikasi: {levelLabel(levels[i.id])}
+                                {tertahan && <span className="text-yellow-500"> · menunggu Level {(levels[i.id] ?? 0) + 1} terverifikasi</span>}
+                              </span>
                               <span aria-hidden className="text-grey-75">
                                 |
                               </span>
