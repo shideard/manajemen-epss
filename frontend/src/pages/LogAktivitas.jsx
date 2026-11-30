@@ -97,6 +97,7 @@ function JudulFilter({ label, pilihan, semua, value, onChange }) {
   useEffect(() => {
     if (!posisi) return
     const tutup = () => setPosisi(null)
+    // Gulir di dalam daftar pilihan sendiri tidak menutupnya
     const tutupLuar = (e) => !ref.current.contains(e.target) && tutup()
     const tutupEsc = (e) => {
       if (e.key !== 'Escape') return
@@ -105,12 +106,12 @@ function JudulFilter({ label, pilihan, semua, value, onChange }) {
     }
     document.addEventListener('pointerdown', tutupLuar)
     document.addEventListener('keydown', tutupEsc)
-    window.addEventListener('scroll', tutup, true)
+    window.addEventListener('scroll', tutupLuar, true)
     window.addEventListener('resize', tutup)
     return () => {
       document.removeEventListener('pointerdown', tutupLuar)
       document.removeEventListener('keydown', tutupEsc)
-      window.removeEventListener('scroll', tutup, true)
+      window.removeEventListener('scroll', tutupLuar, true)
       window.removeEventListener('resize', tutup)
     }
   }, [posisi])
