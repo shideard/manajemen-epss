@@ -246,7 +246,7 @@ function DetailBerkas({ f, keluarga, user, aktif, kegiatan, terverifikasi, onKai
 }
 
 function ArsipBukti() {
-  const { user } = useOutletContext()
+  const { user, setPanelKanan } = useOutletContext()
   const periodeData = usePeriode()
   const { periode, aktif } = periodeData
   const daftarKegiatan = useSemuaKegiatan(aktif?.id)
@@ -276,6 +276,12 @@ function ArsipBukti() {
   )
   const dipilih = isiFolder.find((f) => f.id === dipilihId)
   const keluarga = dipilih ? arsip.filter((f) => idAsli(f) === idAsli(dipilih)) : []
+  // Panel detail lebarnya 420px di kanan layar; layout memberi ruang selama panel terbuka
+  const panelTerbuka = Boolean(dipilih)
+  useEffect(() => {
+    setPanelKanan(panelTerbuka)
+    return () => setPanelKanan(false)
+  }, [panelTerbuka, setPanelKanan])
 
   function bukaKegiatan(id, berkasId = null) {
     setKegiatanId(id)

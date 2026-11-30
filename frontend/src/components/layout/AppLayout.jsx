@@ -31,6 +31,8 @@ function AppLayout({ bare = false }) {
   const { user } = auth
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
   const [menuMobile, setMenuMobile] = useState(false)
+  // Panel samping kanan (detail berkas) terbuka → isi halaman menyempit, tidak tertimpa
+  const [panelKanan, setPanelKanan] = useState(false)
   // Sidebar ringkas (hanya logo + ikon) di layar besar secara default, pilihannya diingat per browser
   const [ringkas, setRingkas] = useState(() => {
     try {
@@ -95,7 +97,7 @@ function AppLayout({ bare = false }) {
     // Motion di sidebar (fixed) tidak mengira menunya ikut berpindah sejauh guliran lalu meluncur naik
     <div className="flex min-h-screen bg-grey2-100" onClickCapture={(e) => e.target.closest('a[href^="/"]') && window.scrollTo(0, 0)}>
       <Sidebar user={user} onLogout={logout} ringkas={ringkas} open={menuMobile} onClose={() => setMenuMobile(false)} />
-      <main className="min-w-0 flex-1 px-4 pt-6.5 pb-24 font-sans sm:px-6 lg:px-10">
+      <main className={`min-w-0 flex-1 px-4 pt-6.5 pb-24 font-sans transition-[padding] duration-300 ease-out-quint sm:px-6 lg:px-10 ${panelKanan ? 'lg:pr-115' : ''}`}>
         <div className="flex items-start gap-2">
           {/* Di bawah lg sidebar disembunyikan dan dibuka sebagai laci lewat tombol ini */}
           <button
@@ -115,7 +117,7 @@ function AppLayout({ bare = false }) {
         </div>
         {/* key berubah tiap pindah halaman, jadi animasinya diputar ulang */}
         <div key={location.pathname} className="stagger relative mt-7">
-          <Outlet context={{ user }} />
+          <Outlet context={{ user, setPanelKanan }} />
         </div>
       </main>
       {dialogKonfirmasi}
