@@ -29,12 +29,12 @@ const ikonJenis = (output) => IKON_JENIS.find(([pola]) => pola.test(`${output.je
 // Satu berkas bukti (baris ringkas): nama, info, tombol lihat/hapus; children = keterangan tambahan (mis. indikator tertaut)
 function BerkasBaris({ f, onLihat, onHapus, children }) {
   return (
-    <li className="flex items-center justify-between gap-4 rounded-sm bg-grey2-75 px-4 py-2.5">
+    <li className="flex items-center justify-between gap-4 rounded-sm bg-grey2-75 px-4 py-3">
       <div className="flex min-w-0 items-start gap-3">
-        <FileText size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-grey-300" />
+        <FileText size={24} aria-hidden="true" className="shrink-0 text-grey-300" />
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="truncate text-small font-medium">{f.nama}</span>
-          <span className="text-caption text-grey-200">
+          <span className="truncate font-medium">{f.nama}</span>
+          <span className="text-small text-grey-200">
             {metaBerkas(f)}
             {f.sumber && ` · Pintasan dari ${f.sumber.kegiatanNama}`}
           </span>
@@ -388,7 +388,7 @@ function RepositoriDetail() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <h3 className="text-h3">Dokumen Bukti Umum</h3>
-                <p className="text-small text-grey-200">Berkas pendukung di luar output, ditautkan ke indikator yang didukungnya.</p>
+                <p className="text-grey-200">Berkas pendukung di luar output, ditautkan ke indikator yang didukungnya.</p>
               </div>
               {bolehEdit && (
                 <button type="button" onClick={() => setModalIndikator({ mode: 'unggah' })} disabled={k.indikator.length === 0} className={buttonClass()}>
@@ -399,7 +399,7 @@ function RepositoriDetail() {
             </div>
             <div className="rounded-md border border-grey-75 bg-white p-3">
               {berkasUmum.length === 0 ? (
-                <p className="py-6 text-center text-small text-grey-200">
+                <p className="py-6 text-center text-grey-200">
                   {k.indikator.length === 0 ? 'Belum ada indikator tertaut, berkas umum belum dapat diunggah.' : 'Belum ada berkas umum.'}
                 </p>
               ) : (
@@ -408,16 +408,16 @@ function RepositoriDetail() {
                     <BerkasBaris key={f.id} f={f} onLihat={lihat} onHapus={bolehHapus(f) ? hapus : null}>
                       <span className="flex flex-wrap items-center gap-1.5">
                         {f.indikatorIds.length === 0 ? (
-                          <Badge tone="red" className="px-3! py-0.5! text-caption">Belum ditautkan, belum terlihat oleh verifikator</Badge>
+                          <Badge tone="red" className="px-3! py-0.5! text-small">Belum ditautkan, belum terlihat oleh verifikator</Badge>
                         ) : (
                           f.indikatorIds.map((id) => (
-                            <span key={id} className="rounded-full border border-grey-500 bg-lime-75 px-3 py-0.5 text-caption">
+                            <span key={id} className="rounded-full border border-grey-500 bg-lime-75 px-3 py-0.5 text-small">
                               Indikator {namaIndikator(id)?.kode ?? '?'}
                             </span>
                           ))
                         )}
                         {bolehEdit && f.isCurrent && k.indikator.length > 0 && (
-                          <button type="button" onClick={() => setModalIndikator({ mode: 'atur', berkas: f })} className="text-caption font-semibold underline">
+                          <button type="button" onClick={() => setModalIndikator({ mode: 'atur', berkas: f })} className="text-small font-semibold underline">
                             Atur indikator
                           </button>
                         )}
