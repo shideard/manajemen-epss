@@ -43,7 +43,6 @@ function PilihPeriode() {
 
   // Periode aktif di depan, terkunci di belakang
   const urut = [...periode].sort((a, b) => a.terkunci - b.terkunci)
-  const jumlahTerkunci = periode.filter((p) => p.terkunci).length
   const { rows, page: currentPage, pageCount } = paginate(urut, page, PAGE_SIZE)
 
   function pilih(id) {
@@ -82,12 +81,6 @@ function PilihPeriode() {
         </section>
       ) : (
         <section className="flex flex-col gap-6 rounded-lg bg-white p-6">
-          <PageHeader
-            as="h2"
-            title="Daftar Periode"
-            subtitle={`${periode.length} periode tersedia · ${periode.length - jumlahTerkunci} aktif · ${jumlahTerkunci} terkunci`}
-          />
-
           <div className="grid w-full gap-6 md:grid-cols-2 2xl:grid-cols-3">
             {rows.map((p) => (
               <article
