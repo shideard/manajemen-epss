@@ -366,7 +366,7 @@ function RencanaKegiatan() {
                       <IndikatorTerkait kegiatan={k} detail={rencana.detail} />
                     </td>
                     <td className="py-5 pr-4">
-                      <span className="inline-block max-w-full rounded-sm bg-grey-200 px-2.5 py-1 whitespace-normal font-medium text-white">{k.opd}</span>
+                      <span title={k.opd} className="inline-block max-w-full truncate rounded-sm bg-grey-200 px-2.5 py-1 align-middle font-medium text-white">{k.opd}</span>
                     </td>
                     <td className="py-5 pr-4">
                       <p className="flex items-center gap-1">
