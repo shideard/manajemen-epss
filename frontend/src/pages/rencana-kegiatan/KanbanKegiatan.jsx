@@ -37,7 +37,7 @@ function KartuKegiatan({ kartu, warna, href }) {
       className="flex flex-col gap-2.5 rounded-md border border-grey2-300 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-grey-500"
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        {k.opd && <span className="rounded-xs bg-grey-200 px-2 py-0.5 text-caption font-medium text-white">{k.opd}</span>}
+        {k.opd && <span title={k.opd} className="max-w-full truncate rounded-xs bg-grey-200 px-2 py-0.5 text-caption font-medium text-white">{k.opd}</span>}
         {jumlah > 0 && (
           <span className="flex items-center gap-1 rounded-sm border border-grey-300 bg-lime-300 py-0.5 pr-2 pl-1.5 text-caption">
             <img src={focusIcon} alt="" width={12} height={12} />
@@ -47,7 +47,7 @@ function KartuKegiatan({ kartu, warna, href }) {
         )}
       </div>
       <p className="font-semibold">{k.nama}</p>
-      {k.deskripsi && <p className="text-small font-light text-grey-200">{k.deskripsi}</p>}
+      {k.deskripsi && <p title={k.deskripsi} className="line-clamp-2 text-small font-light text-grey-200">{k.deskripsi}</p>}
       <p className="flex items-center gap-1.5 text-small text-grey-200">
         <img src={calendarIcon} alt="" width={14} height={14} />
         {formatTanggal(k.mulai, 'short')} – {formatTanggal(k.selesai, 'short')}

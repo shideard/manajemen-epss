@@ -186,7 +186,7 @@ Panel gelap (`rounded-lg bg-grey-500`) dengan judul `text-h3 text-lime-300`, isi
 
 Satu kurva untuk semua gerak: `ease-out-quint`. Animasi yang tersedia: `animate-rise` (blok halaman muncul berurutan
 lewat class `stagger` di layout), `animate-pop` (dialog), `animate-drop`, `animate-reveal-x` (bar skor),
-`animate-settle` (gambar login). Tombol mengecil 3% saat ditekan dan warnanya berganti halus saat hover (global di
+`animate-settle` (gambar login), `animate-slide-in` (panel samping dari kanan). Tombol mengecil 3% saat ditekan dan warnanya berganti halus saat hover (global di
 `index.css`). Semua animasi mati jika pengguna memilih *kurangi gerak* (`prefers-reduced-motion`).
 
 ## 8. Larangan

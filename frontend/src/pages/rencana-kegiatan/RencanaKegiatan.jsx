@@ -23,7 +23,7 @@ import tableIcon from '../../assets/kanban/table-line.svg'
 import kanbanIcon from '../../assets/kanban/layout-column-line.svg'
 import filterIcon from '../../assets/kanban/filter-3-fill.svg'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 10
 
 function IndikatorTerkait({ kegiatan, detail }) {
   const [hasil, setHasil] = useState(null)
@@ -41,7 +41,14 @@ function IndikatorTerkait({ kegiatan, detail }) {
   if (!hasil.indikator.length) return <span className="text-grey-200">Belum ada indikator terkait.</span>
   return (
     <ul className="flex flex-col gap-2">
-      {hasil.indikator.map((indikator) => <li key={indikator.id}>{indikator.kode} — {indikator.nama}</li>)}
+      {hasil.indikator.map((indikator) => {
+        const label = `${indikator.kode} — ${indikator.nama}`
+        return (
+          <li key={indikator.id} title={label} className="truncate rounded-sm bg-lime-300 px-2.5 py-1 font-medium">
+            {label}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -360,13 +367,13 @@ function RencanaKegiatan() {
                     <td className="py-5 text-center font-medium">{(currentPage - 1) * PAGE_SIZE + rows.indexOf(k) + 1}</td>
                     <td className="py-5 pr-4">
                       <p className="text-body font-semibold">{k.nama}</p>
-                      {k.deskripsi && <p className="mt-2 font-light">{k.deskripsi}</p>}
+                      {k.deskripsi && <p title={k.deskripsi} className="mt-2 line-clamp-3 font-light">{k.deskripsi}</p>}
                     </td>
                     <td className="py-5 pr-4">
                       <IndikatorTerkait kegiatan={k} detail={rencana.detail} />
                     </td>
                     <td className="py-5 pr-4">
-                      <span className="inline-block max-w-full rounded-sm bg-grey-200 px-2.5 py-1 whitespace-normal font-medium text-white">{k.opd}</span>
+                      <span title={k.opd} className="inline-block max-w-full truncate rounded-sm bg-grey-200 px-2.5 py-1 align-middle font-medium text-white">{k.opd}</span>
                     </td>
                     <td className="py-5 pr-4">
                       <p className="flex items-center gap-1">

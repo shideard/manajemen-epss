@@ -7,6 +7,7 @@ import logoLine from '../assets/login/logo-line.svg'
 import logo from '../assets/sidebar/logo-kota-bogor.png'
 import { Field, FormError, Input, PasswordInput, Spinner } from '../components/ui'
 import { buttonClass } from '../components/classes'
+import SiluetBogor from '../components/SiluetBogor'
 
 function Login() {
   const navigate = useNavigate()
@@ -103,7 +104,8 @@ function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 font-sans">
+    <div className="relative isolate flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 font-sans">
+      <SiluetBogor />
       {/* Panel foto; disembunyikan di layar kecil */}
       <div className="relative hidden h-[774px] w-[688px] shrink-0 overflow-hidden rounded-xl bg-grey-500 motion-safe:animate-rise lg:block">
         <img src={background} alt="" className="absolute top-0 -left-[53px] size-[806px] max-w-none object-cover opacity-21 motion-safe:animate-settle" />

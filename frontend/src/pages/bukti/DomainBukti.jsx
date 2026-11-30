@@ -65,6 +65,7 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
         const indikator = indikatorList.filter((i) => i.domain === domain && includesText([i.nama, `indikator ${i.kode}`], query) && cocokFilter(i))
         if ((query || filterIndikator !== 'semua') && indikator.length === 0) return null
         const open = domainTerbukaSet.has(domain.id) || Boolean(query)
+        const toggleDomain = () => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))
         return (
           <DomainPanel
             key={domain.id}
@@ -72,19 +73,31 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
             aside={
               <p className="flex items-center gap-2.5 font-light text-lime-300">
                 Indikator Terverifikasi : {indikator.filter((i) => levels[i.id]).length} Indikator
-                <Toggle open={open} onClick={() => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))} label={`Domain ${d + 1}`} icon={arrowLime} className="bg-grey-300" />
+                <Toggle open={open} onClick={toggleDomain} label={`Domain ${d + 1}`} icon={arrowLime} className="bg-grey-300" />
               </p>
             }
-            onHeaderClick={() => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))}
+            onHeaderClick={toggleDomain}
             expanded={open}
           >
-            <div className="min-h-[25px] rounded-lg bg-white">
+            <div className="rounded-lg bg-white">
+              {/* Saat diminimize, bagian putih jadi ajakan membuka; ikut beranimasi supaya tidak melompat */}
+              <Collapse open={!open}>
+                <button
+                  type="button"
+                  onClick={toggleDomain}
+                  className="w-full py-1.5 text-small font-medium text-grey-200 transition-colors hover:text-grey-500"
+                >
+                  Lihat {indikator.length} indikator
+                </button>
+              </Collapse>
               <Collapse open={open}>
                 <ul className="py-2">
                   {indikator.map((i) => {
                     const daftar = buktiIndikator(i.id)
                     const valid = daftar.filter((b) => b.status === 'terverifikasi')
                     const semuaValid = daftar.length > 0 && valid.length === daftar.length
+                    // Level naik berjenjang: ajuan level di atas celah sudah disetujui tapi belum dihitung
+                    const tertahan = Math.max(0, ...valid.map((b) => b.level ?? 0)) > (levels[i.id] ?? 1)
                     const terbuka = indikatorTerbuka.has(i.id)
                     return (
                       <li key={i.id} className="border-b border-grey-75/50 py-2 last:border-0">
@@ -106,7 +119,10 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
                               Indikator {i.nomor}: {i.nama}
                             </p>
                             <p className="flex flex-wrap gap-x-4 text-small font-light text-grey-200">
-                              <span>Level Terverifikasi: {levelLabel(levels[i.id])}</span>
+                              <span>
+                                Level Terverifikasi: {levelLabel(levels[i.id])}
+                                {tertahan && <span className="text-yellow-500"> · menunggu Level {(levels[i.id] ?? 1) + 1} terverifikasi</span>}
+                              </span>
                               <span aria-hidden className="text-grey-75">
                                 |
                               </span>

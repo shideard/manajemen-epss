@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, Files, FolderTree, Link2 } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { useBukti, useDokumenBukti, usePeriode, useSemuaDokumen, useSemuaKegiatan } from '../../lib/store'
@@ -64,8 +64,15 @@ function Ikon({ src, besar = false, pintasan = false }) {
 // Berkas asli + semua pintasannya di kegiatan lain berbagi id asli yang sama
 const idAsli = (f) => f.sumber?.id ?? f.id
 
-// Panel detail di kanan tabel (referensi: panel detail berkas ala Google Drive)
+const TAB_DETAIL = [
+  { value: 'detail', label: 'Detail' },
+  { value: 'aktivitas', label: 'Aktivitas' },
+]
+
+// Panel samping penuh di kanan layar (referensi: panel detail berkas Google Drive).
+// Tab Detail = info berkas; tab Aktivitas = kaitkan ke bukti dukung lain dan hapus berkas
 function DetailBerkas({ f, keluarga, user, aktif, kegiatan, terverifikasi, onKaitkan, onHapus, onBukaAsli, onClose }) {
+  const [tab, setTab] = useState('detail')
   const [target, setTarget] = useState('')
   const [error, setError] = useState('')
   const dokumen = useDokumenBukti(f.kegiatan[0].id)
@@ -77,124 +84,159 @@ function DetailBerkas({ f, keluarga, user, aktif, kegiatan, terverifikasi, onKai
   // Aturan backend: hanya PIC, periode berjalan yang belum dikunci, dan belum ada ajuan terverifikasi
   const bolehHapus = boleh && f.periodeId === aktif?.id && isPic(f.kegiatan[0], user) && !terverifikasi
 
+  // Esc menutup panel, kecuali sedang ada dropdown/dialog terbuka yang menangani Esc sendiri
+  useEffect(() => {
+    const tutupEsc = (e) => {
+      if (e.key !== 'Escape' || document.querySelector('[aria-expanded="true"][aria-haspopup], dialog[open]')) return
+      onClose()
+    }
+    document.addEventListener('keydown', tutupEsc)
+    return () => document.removeEventListener('keydown', tutupEsc)
+  }, [onClose])
+
   return (
-    // Sticky agar panel ikut layar saat tabel panjang; isinya bergulir sendiri bila lebih tinggi dari layar
-    // (dropdown "Kaitkan" yang melewati bawah panel tinggal digulir, tidak terpotong mati)
-    <aside className="sticky top-6 flex max-h-[calc(100vh-3rem)] w-[360px] max-w-full flex-col overflow-y-auto rounded-lg bg-white">
-      {/* className rounded-t-lg: sudut atas header ikut membulat */}
-      <DialogHeader title={<span className="break-all">{f.nama}</span>} onClose={onClose} closeLabel="Tutup detail berkas" className="rounded-t-lg" />
-      <div className="flex flex-col gap-6 p-6">
-        <div className="flex h-40 flex-col items-center justify-center gap-4 rounded-md bg-grey2-75">
-          <Ikon src={fileText} besar pintasan={Boolean(f.sumber)} />
-          {f.id ? (
-            <button type="button" onClick={() => dokumen.buka(f).catch((err) => setError(err.message))} className={buttonClass('outline', 'sm')}>
-              <img src={eyeIcon} alt="" width={15} height={15} />
-              Lihat Berkas
-            </button>
-          ) : (
-            <p className="px-6 text-center text-small text-grey-200">Berkas tidak tersedia.</p>
-          )}
-          {error && <Notice tone="red" role="alert">{error}</Notice>}
-        </div>
+    <aside aria-label="Detail berkas" className="fixed inset-y-0 right-0 z-40 flex w-[420px] max-w-full flex-col bg-white shadow-lg motion-safe:animate-slide-in">
+      <DialogHeader title={<span className="break-all">{f.nama}</span>} onClose={onClose} closeLabel="Tutup detail berkas" />
+      <div role="tablist" aria-label="Bagian detail berkas" className="flex shrink-0 gap-1 border-b border-grey-75 px-6 pt-4">
+        {TAB_DETAIL.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.value}
+            onClick={() => setTab(t.value)}
+            className={`-mb-px flex-1 border-b-2 px-4 pb-3 font-semibold transition-colors ${
+              tab === t.value ? 'border-grey-500 text-grey-500' : 'border-transparent text-grey-200 hover:text-grey-500'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-        {f.sumber && (
-          <Notice tone="blue">
-            <span className="flex flex-col items-start gap-2">
-              Pintasan ke berkas asli di kegiatan {f.sumber.kegiatanNama}.
-              <button type="button" onClick={onBukaAsli} className="font-semibold underline">
-                Buka berkas asli
-              </button>
-            </span>
-          </Notice>
-        )}
-
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-          {[
-            ['Tipe', ekstensi ? ekstensi.slice(1).toUpperCase() : '-'],
-            ['Ukuran', formatUkuran(f.ukuran)],
-            ['Diunggah', formatTanggal(f.tanggal)],
-            ['Oleh', f.oleh],
-          ].map(([label, nilai]) => (
-            <div key={label} className="flex flex-col gap-1">
-              <dt className="font-semibold">{label}</dt>
-              <dd className="text-grey-200">{nilai}</dd>
-            </div>
-          ))}
-        </dl>
-        <hr className="border-grey-75" />
-
-        <section className="flex flex-col gap-3">
-          <h3 className="font-semibold">Mendukung {f.indikator.length} Indikator</h3>
-          {f.indikator.length === 0 && <p className="text-small text-grey-200">Kegiatan tertaut belum dipetakan ke indikator.</p>}
-          <ul className="flex flex-col gap-2">
-            {f.indikator.map((i) => (
-              <li key={i.id} className="flex items-start gap-2.5 rounded-sm bg-grey2-75 px-3.5 py-2 text-small">
-                <TagIndikator indikator={i} />
-                <span>{i.nama}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <hr className="border-grey-75" />
-
-        <section className="flex flex-col gap-3">
-          <h3 className="font-semibold">Tertaut ke {keluarga.length} Bukti Dukung</h3>
-          <ul className="flex flex-col gap-2">
-            {keluarga.map((x) => (
-              <li key={x.id}>
-                <Link to={`/repositori-bukti-dukung/${x.kegiatan[0].id}`} className="flex items-center justify-between gap-2 rounded-sm bg-grey2-75 px-3.5 py-2 text-small font-medium hover:underline">
-                  {x.kegiatan[0].nama}
-                  <span className="shrink-0 font-light text-grey-200">{x.sumber ? 'Pintasan' : 'Asli'}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <hr className="border-grey-75" />
-
-        <section className="flex flex-col gap-3">
-          <h3 className="font-semibold">Kaitkan ke Bukti Dukung Lain</h3>
-          {!boleh ? (
-            <p className="text-small text-grey-200">{aktif?.terkunci ? 'Periode berjalan sudah dikunci.' : 'Hanya operator yang bisa mengaitkan berkas.'}</p>
-          ) : pilihan.length === 0 ? (
-            <p className="text-small text-grey-200">Tidak ada kegiatan lain dengan Anda sebagai PIC.</p>
-          ) : (
-            <>
-              <p className="text-small text-grey-200">
-                Pakai ulang berkas ini tanpa mengunggah lagi. Folder kegiatan tujuan mendapat pintasan yang menunjuk ke berkas asli, bukan salinan.
-              </p>
-              <Dropdown
-                label="Kegiatan tujuan"
-                value={target}
-                onChange={setTarget}
-                options={[{ value: '', label: 'Pilih kegiatan...' }, ...pilihan.map((k) => ({ value: k.id, label: k.nama }))]}
-              />
-              <button
-                type="button"
-                disabled={!target}
-                onClick={() => {
-                  onKaitkan(target)
-                  setTarget('')
-                }}
-                className={buttonClass()}
-              >
-                Kaitkan Berkas
-              </button>
-            </>
-          )}
-        </section>
-
-        {bolehHapus && (
+      <div role="tabpanel" className="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
+        {tab === 'detail' ? (
           <>
+            <div className="flex h-40 shrink-0 flex-col items-center justify-center gap-4 rounded-md bg-grey2-75">
+              <Ikon src={fileText} besar pintasan={Boolean(f.sumber)} />
+              {f.id ? (
+                <button type="button" onClick={() => dokumen.buka(f).catch((err) => setError(err.message))} className={buttonClass('outline', 'sm')}>
+                  <img src={eyeIcon} alt="" width={15} height={15} />
+                  Lihat Berkas
+                </button>
+              ) : (
+                <p className="px-6 text-center text-small text-grey-200">Berkas tidak tersedia.</p>
+              )}
+            </div>
+            {error && <Notice tone="red" role="alert">{error}</Notice>}
+
+            {f.sumber && (
+              <Notice tone="blue">
+                <span className="flex flex-col items-start gap-2">
+                  Pintasan ke berkas asli di kegiatan {f.sumber.kegiatanNama}.
+                  <button type="button" onClick={onBukaAsli} className="font-semibold underline">
+                    Buka berkas asli
+                  </button>
+                </span>
+              </Notice>
+            )}
+
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+              {[
+                ['Tipe', ekstensi ? ekstensi.slice(1).toUpperCase() : '-'],
+                ['Ukuran', formatUkuran(f.ukuran)],
+                ['Diunggah', formatTanggal(f.tanggal)],
+                ['Oleh', f.oleh],
+              ].map(([label, nilai]) => (
+                <div key={label} className="flex flex-col gap-1">
+                  <dt className="font-semibold">{label}</dt>
+                  <dd className="text-grey-200">{nilai}</dd>
+                </div>
+              ))}
+            </dl>
             <hr className="border-grey-75" />
+
+            <section className="flex flex-col gap-3">
+              <h3 className="font-semibold">Mendukung {f.indikator.length} Indikator</h3>
+              {f.indikator.length === 0 && <p className="text-small text-grey-200">Kegiatan tertaut belum dipetakan ke indikator.</p>}
+              <ul className="flex flex-col gap-2">
+                {f.indikator.map((i) => (
+                  <li key={i.id} className="flex items-start gap-2.5 rounded-sm bg-grey2-75 px-3.5 py-2 text-small">
+                    <TagIndikator indikator={i} />
+                    <span>{i.nama}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <hr className="border-grey-75" />
+
+            <section className="flex flex-col gap-3">
+              <h3 className="font-semibold">Tertaut ke {keluarga.length} Bukti Dukung</h3>
+              <ul className="flex flex-col gap-2">
+                {keluarga.map((x) => (
+                  <li key={x.id}>
+                    <Link to={`/repositori-bukti-dukung/${x.kegiatan[0].id}`} className="flex items-center justify-between gap-2 rounded-sm bg-grey2-75 px-3.5 py-2 text-small font-medium hover:underline">
+                      {x.kegiatan[0].nama}
+                      <span className="shrink-0 font-light text-grey-200">{x.sumber ? 'Pintasan' : 'Asli'}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </>
+        ) : (
+          <>
+            <section className="flex flex-col gap-3">
+              <h3 className="font-semibold">Kaitkan ke Bukti Dukung Lain</h3>
+              {!boleh ? (
+                <p className="text-small text-grey-200">{aktif?.terkunci ? 'Periode berjalan sudah dikunci.' : 'Hanya operator yang bisa mengaitkan berkas.'}</p>
+              ) : pilihan.length === 0 ? (
+                <p className="text-small text-grey-200">Tidak ada kegiatan lain dengan Anda sebagai PIC.</p>
+              ) : (
+                <>
+                  <p className="text-small text-grey-200">
+                    Pakai ulang berkas ini tanpa mengunggah lagi. Folder kegiatan tujuan mendapat pintasan yang menunjuk ke berkas asli, bukan salinan.
+                  </p>
+                  <Dropdown
+                    label="Kegiatan tujuan"
+                    value={target}
+                    onChange={setTarget}
+                    options={[{ value: '', label: 'Pilih kegiatan...' }, ...pilihan.map((k) => ({ value: k.id, label: k.nama }))]}
+                  />
+                  <button
+                    type="button"
+                    disabled={!target}
+                    onClick={() => {
+                      onKaitkan(target)
+                      setTarget('')
+                    }}
+                    className={buttonClass()}
+                  >
+                    Kaitkan Berkas
+                  </button>
+                </>
+              )}
+            </section>
+            <hr className="border-grey-75" />
+
             <section className="flex flex-col gap-3">
               <h3 className="font-semibold">Hapus Berkas</h3>
-              <button type="button" onClick={() => onHapus(false)} className={buttonClass('outline')}>
-                Lepas dari Kegiatan Ini
-              </button>
-              <button type="button" onClick={() => onHapus(true)} className={buttonClass('danger')}>
-                Hapus dari Semua Kegiatan
-              </button>
+              {bolehHapus ? (
+                <>
+                  <button type="button" onClick={() => onHapus(false)} className={buttonClass('outline')}>
+                    Lepas dari Kegiatan Ini
+                  </button>
+                  <button type="button" onClick={() => onHapus(true)} className={buttonClass('danger')}>
+                    Hapus dari Semua Kegiatan
+                  </button>
+                </>
+              ) : (
+                <p className="text-small text-grey-200">
+                  {terverifikasi
+                    ? 'Berkas tidak dapat dihapus karena ajuannya sudah terverifikasi.'
+                    : 'Hanya PIC kegiatan pada periode berjalan yang belum dikunci yang dapat menghapus berkas ini.'}
+                </p>
+              )}
             </section>
           </>
         )}
@@ -204,7 +246,7 @@ function DetailBerkas({ f, keluarga, user, aktif, kegiatan, terverifikasi, onKai
 }
 
 function ArsipBukti() {
-  const { user } = useOutletContext()
+  const { user, setPanelKanan } = useOutletContext()
   const periodeData = usePeriode()
   const { periode, aktif } = periodeData
   const daftarKegiatan = useSemuaKegiatan(aktif?.id)
@@ -234,6 +276,12 @@ function ArsipBukti() {
   )
   const dipilih = isiFolder.find((f) => f.id === dipilihId)
   const keluarga = dipilih ? arsip.filter((f) => idAsli(f) === idAsli(dipilih)) : []
+  // Panel detail lebarnya 420px di kanan layar; layout memberi ruang selama panel terbuka
+  const panelTerbuka = Boolean(dipilih)
+  useEffect(() => {
+    setPanelKanan(panelTerbuka)
+    return () => setPanelKanan(false)
+  }, [panelTerbuka, setPanelKanan])
 
   function bukaKegiatan(id, berkasId = null) {
     setKegiatanId(id)

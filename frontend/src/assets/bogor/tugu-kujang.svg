@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" fill="#3E3F43">
+  <!-- Tugu Kujang, Bogor: undakan, tiang, bilah kujang di puncak, pepohonan di kaki -->
+  <circle cx="34" cy="560" r="34"/>
+  <circle cx="66" cy="572" r="24"/>
+  <circle cx="266" cy="560" r="34"/>
+  <circle cx="234" cy="572" r="24"/>
+  <rect x="50" y="570" width="200" height="30"/>
+  <rect x="75" y="540" width="150" height="30"/>
+  <rect x="98" y="512" width="104" height="28"/>
+  <polygon points="124,512 176,512 168,200 132,200"/>
+  <rect x="122" y="186" width="56" height="16" rx="3"/>
+  <rect x="130" y="172" width="40" height="14" rx="3"/>
+  <path d="M136 172 C114 138 112 100 132 70 C144 52 156 34 172 12 C168 40 176 58 166 80 L158 76 C161 94 166 110 158 126 L151 121 C154 140 162 156 162 172 Z"/>
+  <rect x="0" y="590" width="300" height="10"/>
+</svg>
