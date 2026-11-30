@@ -266,7 +266,12 @@ function RepositoriDetail() {
         back={daftarKegiatanPath}
         title="Pengumpulan Bukti Dukung"
         subtitle="Unggah dan kelola berkas bukti fisik terpusat berdasarkan kegiatan statistik dan indikator EPSS yang telah dipetakan."
-      />
+      >
+        <Link to="/rencana-kegiatan" className={`gap-4! ${buttonClass('outline')}`}>
+          Lihat Daftar Rencana Kegiatan
+          <img src={arrowUpRight} alt="" width={24} height={24} />
+        </Link>
+      </PageHeader>
 
       {!bolehEdit && (
         <Notice tone="yellow">
@@ -277,13 +282,6 @@ function RepositoriDetail() {
       )}
 
       <section className="flex flex-col gap-5 rounded-lg border-5 border-dashed border-lime-500 bg-lime-300 px-2.5 py-5">
-        <div className="flex flex-wrap items-center justify-end gap-3 px-4.5">
-          <Link to="/rencana-kegiatan" className={`gap-4! ${buttonClass('outline')}`}>
-            Lihat Daftar Rencana Kegiatan
-            <img src={arrowUpRight} alt="" width={24} height={24} />
-          </Link>
-        </div>
-
         <div className="flex flex-col items-center gap-12.5 rounded-lg bg-grey2-50 px-4 py-9 md:px-10">
           <div className="flex w-full flex-col items-center gap-4">
             <span className="rounded-md border border-grey-500 px-5 py-1">Rencana Kegiatan</span>
