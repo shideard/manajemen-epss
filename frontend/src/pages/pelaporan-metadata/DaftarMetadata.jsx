@@ -8,6 +8,7 @@ import {
   Sparkles,
   ChevronRight,
   Filter,
+  Gauge,
 } from 'lucide-react'
 import { STATUS_BADGE_STYLE } from './metadataData'
 
@@ -26,7 +27,15 @@ function MetricCard({ title, value, subtitle, icon: Icon, colorClass }) {
   )
 }
 
-function DaftarMetadata({ submissions, onOpenCreate, onOpenEdit, onOpenVariabel, jumlahVariabelTerisi }) {
+function DaftarMetadata({
+  submissions,
+  onOpenCreate,
+  onOpenEdit,
+  onOpenVariabel,
+  onOpenIndikator,
+  jumlahVariabelTerisi,
+  jumlahIndikatorTerisi,
+}) {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('Semua')
 
@@ -194,6 +203,20 @@ function DaftarMetadata({ submissions, onOpenCreate, onOpenEdit, onOpenVariabel,
                           {jumlahVariabelTerisi && jumlahVariabelTerisi(item.id) > 0 && (
                             <span className="rounded-full bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700 border border-emerald-300">
                               {jumlahVariabelTerisi(item.id)}
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenIndikator(item)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-grey-75/60 px-3 py-1 text-[12px] font-semibold text-grey-300 hover:border-grey-300 hover:bg-white transition"
+                          title="Buka Metadata Statistik Indikator untuk kegiatan ini"
+                        >
+                          <Gauge size={13} />
+                          <span>Indikator</span>
+                          {jumlahIndikatorTerisi && jumlahIndikatorTerisi(item.id) > 0 && (
+                            <span className="rounded-full bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700 border border-emerald-300">
+                              {jumlahIndikatorTerisi(item.id)}
                             </span>
                           )}
                         </button>

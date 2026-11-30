@@ -393,6 +393,107 @@ export const KAMUS_ISTILAH = [
     definisi:
       'Status akses terhadap variabel terkait, apakah dapat dipublikasikan untuk umum atau tidak. Status ini berkaitan dengan kemudahan akses dan prinsip interoperabilitas data.',
   },
+  // ---------------------------------------------- MS-Ind (Metadata Indikator)
+  {
+    id: 'mi-kode-kegiatan',
+    istilah: 'Kode Kegiatan',
+    definisi:
+      'Kode unik yang diberikan oleh BPS berdasarkan kegiatan statistik yang diselenggarakan dan telah dilaporkan kepada BPS. Diketahui setelah kegiatan dilaporkan.',
+  },
+  {
+    id: 'mi-nama-indikator',
+    istilah: 'Nama Indikator',
+    definisi:
+      'Indikator yang dihasilkan dari kegiatan statistik terkait. Setiap indikator diisi pada satu baris; indikator dapat berupa jumlah, rata-rata, persentase, indeks, dan sebagainya.',
+  },
+  {
+    id: 'mi-konsep',
+    istilah: 'Konsep',
+    definisi:
+      'Menurut Perpres SDI, konsep adalah ide yang mendasari data dan tujuan data tersebut diproduksi.',
+  },
+  {
+    id: 'mi-definisi',
+    istilah: 'Definisi',
+    definisi:
+      'Menurut Perpres SDI, definisi adalah penjelasan tentang data yang memberi batas atau membedakan secara jelas arti dan cakupan data tertentu dengan data yang lain.',
+  },
+  {
+    id: 'mi-interpretasi',
+    istilah: 'Interpretasi',
+    definisi:
+      'Interpretasi atau manfaat indikator yang dihasilkan dari kegiatan statistik terkait, dituliskan dengan jelas dan rinci.',
+  },
+  {
+    id: 'mi-metode-rumus',
+    istilah: 'Metode/Rumus Penghitungan',
+    definisi: 'Metode atau rumus penghitungan indikator, dituliskan dengan jelas.',
+  },
+  {
+    id: 'mi-ukuran',
+    istilah: 'Ukuran',
+    definisi:
+      'Menurut Perpres Satu Data Indonesia, ukuran adalah unit yang digunakan dalam pengukuran jumlah, kadar, atau cakupan.',
+  },
+  {
+    id: 'mi-satuan',
+    istilah: 'Satuan',
+    definisi:
+      'Menurut Perpres No. 39 Tahun 2019 tentang Satu Data Indonesia, satuan adalah besaran tertentu dalam data yang digunakan untuk mengukur atau menakar sebagai sebuah keseluruhan.',
+  },
+  {
+    id: 'mi-klasifikasi',
+    istilah: 'Klasifikasi',
+    definisi:
+      'Klasifikasi penyajian data, misalnya disajikan berdasarkan klasifikasi wilayah, komoditas, lapangan usaha, atau menurut jenis kelamin, kelompok umur, dan lain-lain.',
+  },
+  {
+    id: 'mi-komposit',
+    istilah: 'Indikator Komposit',
+    definisi:
+      'Indikator yang dihitung dari beberapa indikator pembangun sebagai subkomponennya. Tulis kode 1 bila indikator komposit, kode 2 bila bukan.',
+  },
+  {
+    id: 'mi-publikasi-pembangun',
+    istilah: 'Publikasi Ketersediaan Indikator Pembangun',
+    definisi:
+      'Judul publikasi atau URL yang memuat indikator pembangun, dituliskan dengan jelas dan lengkap.',
+  },
+  {
+    id: 'mi-nama-indikator-pembangun',
+    istilah: 'Nama Indikator Pembangun',
+    definisi:
+      'Indikator pembangun merupakan indikator yang menjadi subkomponen dalam penghitungan indikator komposit.',
+  },
+  {
+    id: 'mi-kegiatan-penghasil',
+    istilah: 'Kegiatan Penghasil Variabel Pembangun',
+    definisi: 'Nama kegiatan statistik yang menghasilkan variabel pembangun.',
+  },
+  {
+    id: 'mi-kode-kegiatan-penghasil',
+    istilah: 'Kode Kegiatan Penghasil Variabel Pembangun',
+    definisi:
+      'Kode kegiatan statistik penghasil variabel pembangun. Kode unik diberikan oleh BPS dan diisi oleh petugas.',
+  },
+  {
+    id: 'mi-nama-variabel-pembangun',
+    istilah: 'Nama Variabel Pembangun',
+    definisi:
+      'Variabel pembangun dari indikator yang dihasilkan, yaitu variabel yang dipakai menyusun indikator komposit.',
+  },
+  {
+    id: 'mi-level-estimasi',
+    istilah: 'Level Estimasi',
+    definisi:
+      'Level estimasi atau level terendah dari penyajian indikator yang dihasilkan. Biasanya disajikan pada tingkat nasional, provinsi, kabupaten/kota, kecamatan, atau desa/kelurahan.',
+  },
+  {
+    id: 'mi-akses-umum',
+    istilah: 'Dapat Diakses Umum',
+    definisi:
+      'Suatu indikator atau kegiatan dapat diakses umum berarti datanya dipublikasikan sehingga informasi indikator ini ditampilkan pada website Metadata Statistik. Kode 1 bila Ya, kode 2 bila Tidak.',
+  },
 ]
 
 // Peta id -> entri, untuk pencarian cepat di komponen.

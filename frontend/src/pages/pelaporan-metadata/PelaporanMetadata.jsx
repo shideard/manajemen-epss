@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import DaftarMetadata from './DaftarMetadata'
 import FormMetadataWizard from './FormMetadataWizard'
 import EditorTabelVariabel from './components/EditorTabelVariabel'
+import EditorTabelIndikator from './components/EditorTabelIndikator'
 import {
   MOCK_METADATA_SUBMISSIONS,
   STORAGE_METADATA_KEY,
@@ -14,6 +15,13 @@ import {
   simpanVariabel,
   buatKolomVariabel,
 } from './data/variabelData'
+import {
+  muatSemuaIndikator,
+  muatIndikator,
+  simpanIndikator,
+  buatIndikator,
+  barisDipakai as indikatorDipakai,
+} from './data/indikatorData'
 
 function loadSavedSubmissions() {
   try {
@@ -84,6 +92,13 @@ function PelaporanMetadata() {
   const [kolomVariabel, setKolomVariabel] = useState([])
   const [semuaVariabel, setSemuaVariabel] = useState(muatSemuaVariabel)
 
+  // Kegiatan & data MS-Ind yang sedang dibuka. Daftar indikator berdiri
+  // sendiri (tidak bersumber dari MS-Keg), jadi kode kegiatan ikut disimpan.
+  const [currentIndikatorKegiatan, setCurrentIndikatorKegiatan] = useState(null)
+  const [kodeKegiatan, setKodeKegiatan] = useState('')
+  const [barisIndikator, setBarisIndikator] = useState([])
+  const [semuaIndikator, setSemuaIndikator] = useState(muatSemuaIndikator)
+
   // Jumlah variabel terisi per kegiatan, untuk ditampilkan di daftar.
   const jumlahVariabelTerisi = (kegiatanId) =>
     (semuaVariabel[kegiatanId] || []).filter((k) =>
@@ -91,6 +106,10 @@ function PelaporanMetadata() {
         .filter(([key]) => key !== 'vId')
         .some(([, nilai]) => String(nilai ?? '').trim() !== '')
     ).length
+
+  // Jumlah indikator terisi per kegiatan.
+  const jumlahIndikatorTerisi = (kegiatanId) =>
+    (semuaIndikator[kegiatanId]?.baris || []).filter((b) => indikatorDipakai(b)).length
 
   useEffect(() => {
     try {
@@ -140,6 +159,36 @@ function PelaporanMetadata() {
   const handleSimpanVariabel = () => {
     simpanVariabel(currentVariabelKegiatan.id, kolomVariabel)
     setSemuaVariabel(muatSemuaVariabel())
+    setViewMode('list')
+  }
+
+  const handleOpenIndikator = (submission) => {
+    const data = muatIndikator(submission.id)
+    setCurrentIndikatorKegiatan({ ...rakitFormLengkap(submission), id: submission.id })
+    setKodeKegiatan(data.kodeKegiatan)
+    // Kegiatan baru belum punya baris: sediakan satu baris kosong agar bisa
+    // langsung diisi tanpa harus klik "Tambah Indikator" dulu.
+    setBarisIndikator(data.baris.length > 0 ? data.baris : [buatIndikator()])
+    setViewMode('indikator')
+  }
+
+  const handleTambahIndikator = () => {
+    setBarisIndikator((prev) => [...prev, buatIndikator()])
+  }
+
+  const handleUbahBarisIndikator = (id, field, value) => {
+    setBarisIndikator((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, [field]: value } : b))
+    )
+  }
+
+  const handleHapusIndikator = (id) => {
+    setBarisIndikator((prev) => prev.filter((b) => b.id !== id))
+  }
+
+  const handleSimpanIndikator = () => {
+    simpanIndikator(currentIndikatorKegiatan.id, { kodeKegiatan, baris: barisIndikator })
+    setSemuaIndikator(muatSemuaIndikator())
     setViewMode('list')
   }
 
@@ -193,7 +242,9 @@ function PelaporanMetadata() {
           onOpenCreate={handleOpenCreate}
           onOpenEdit={handleOpenEdit}
           onOpenVariabel={handleOpenVariabel}
+          onOpenIndikator={handleOpenIndikator}
           jumlahVariabelTerisi={jumlahVariabelTerisi}
+          jumlahIndikatorTerisi={jumlahIndikatorTerisi}
         />
       )}
       {viewMode === 'wizard' && (
@@ -224,6 +275,33 @@ function PelaporanMetadata() {
           kolomTambahan={kolomVariabel}
           onUbahKolom={handleUbahKolomVariabel}
           onSimpan={handleSimpanVariabel}
+          onBack={() => setViewMode('list')}
+        />
+      )}
+      {viewMode === 'indikator' && currentIndikatorKegiatan && (
+        <EditorTabelIndikator
+          identitas={{
+            namaKegiatan:
+              currentIndikatorKegiatan.halamanAwal?.judulKegiatan ||
+              currentIndikatorKegiatan.judulKegiatan ||
+              '',
+            penyelenggara:
+              currentIndikatorKegiatan.blok1?.instansiPenyelenggara ||
+              currentIndikatorKegiatan.instansi ||
+              '',
+            unitKerja: currentIndikatorKegiatan.blok2?.eselon2 || '',
+            caraPengumpulan:
+              currentIndikatorKegiatan.halamanAwal?.caraPengumpulan ||
+              currentIndikatorKegiatan.caraPengumpulan ||
+              '',
+          }}
+          kodeKegiatan={kodeKegiatan}
+          baris={barisIndikator}
+          onUbahKodeKegiatan={setKodeKegiatan}
+          onTambah={handleTambahIndikator}
+          onUbahBaris={handleUbahBarisIndikator}
+          onHapus={handleHapusIndikator}
+          onSimpan={handleSimpanIndikator}
           onBack={() => setViewMode('list')}
         />
       )}
