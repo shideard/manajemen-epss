@@ -25,6 +25,54 @@ function loadSavedSubmissions() {
   return MOCK_METADATA_SUBMISSIONS
 }
 
+// Entri daftar menyimpan isian lengkap di `form`. Entri contoh (mock) tidak
+// punya itu, jadi yang dipakai hanya ringkasannya.
+function ambilSumberForm(submission) {
+  return submission.form || submission
+}
+
+// Rakit ulang data form dari entri daftar di ATAS kerangka kosong, supaya field
+// yang tidak tersimpan tetap kosong, bukan terisi default.
+function rakitFormLengkap(submission) {
+  const sumber = ambilSumberForm(submission)
+  const tanpaForm = { ...sumber }
+  delete tanpaForm.form
+  const { halamanAwal, blok1, ...sisa } = tanpaForm
+
+  return {
+    ...INITIAL_METADATA_FORM,
+    ...sisa,
+    // Status di daftar adalah status pengajuan ("Draft", "Sedang diperiksa",
+    // ...), bukan status form. Jangan ditimpa.
+    status: INITIAL_METADATA_FORM.status,
+    // Penanda "dengan rekomendasi" di daftar bukan riwayat penerapan per
+    // field, jadi tidak dibawa ke form.
+    aiAssisted: undefined,
+    halamanAwal: {
+      ...INITIAL_METADATA_FORM.halamanAwal,
+      ...halamanAwal,
+      rekomendasiBps: halamanAwal?.rekomendasiBps ?? '',
+      judulKegiatan: halamanAwal?.judulKegiatan ?? submission.judulKegiatan ?? '',
+      tahun: halamanAwal?.tahun ?? submission.tahun ?? '',
+      caraPengumpulan: halamanAwal?.caraPengumpulan ?? submission.caraPengumpulan ?? '',
+      sektorKegiatan: halamanAwal?.sektorKegiatan ?? '',
+    },
+    blok3: {
+      ...INITIAL_METADATA_FORM.blok3,
+      ...sisa.blok3,
+      jadwal: normalisasiJadwal(sisa.blok3?.jadwal),
+    },
+    blok1: {
+      ...INITIAL_METADATA_FORM.blok1,
+      ...blok1,
+      instansiPenyelenggara:
+        blok1?.instansiPenyelenggara ??
+        submission.instansi ??
+        INITIAL_METADATA_FORM.blok1.instansiPenyelenggara,
+    },
+  }
+}
+
 function PelaporanMetadata() {
   const [submissions, setSubmissions] = useState(loadSavedSubmissions)
   const [viewMode, setViewMode] = useState('list') // 'list' | 'wizard' | 'variabel'
@@ -63,43 +111,7 @@ function PelaporanMetadata() {
   }
 
   const handleOpenEdit = (submission) => {
-    // Draft lama disimpan sebagai form lengkap; entri contoh (mock) hanya punya
-    // beberapa field ringkas. Keduanya digabung di ATAS kerangka kosong
-    // supaya field yang tidak tersimpan tetap kosong, bukan terisi default.
-    const { halamanAwal, blok1, ...sisa } = submission
-
-    setCurrentEditData({
-      ...INITIAL_METADATA_FORM,
-      ...sisa,
-      // Entri daftar menyimpan status sebagai status pengajuan ("Draft",
-      // "Sedang diperiksa", ...), bukan status form. Jangan ditimpa.
-      status: INITIAL_METADATA_FORM.status,
-      // Penanda "dengan rekomendasi" di daftar bukan riwayat penerapan
-      // per field, jadi tidak dibawa ke form.
-      aiAssisted: undefined,
-      halamanAwal: {
-        ...INITIAL_METADATA_FORM.halamanAwal,
-        ...halamanAwal,
-        rekomendasiBps: halamanAwal?.rekomendasiBps ?? '',
-        judulKegiatan: halamanAwal?.judulKegiatan ?? submission.judulKegiatan ?? '',
-        tahun: halamanAwal?.tahun ?? submission.tahun ?? '',
-        caraPengumpulan: halamanAwal?.caraPengumpulan ?? submission.caraPengumpulan ?? '',
-        sektorKegiatan: halamanAwal?.sektorKegiatan ?? '',
-      },
-      blok3: {
-        ...INITIAL_METADATA_FORM.blok3,
-        ...sisa.blok3,
-        jadwal: normalisasiJadwal(sisa.blok3?.jadwal),
-      },
-      blok1: {
-        ...INITIAL_METADATA_FORM.blok1,
-        ...blok1,
-        instansiPenyelenggara:
-          blok1?.instansiPenyelenggara ??
-          submission.instansi ??
-          INITIAL_METADATA_FORM.blok1.instansiPenyelenggara,
-      },
-    })
+    setCurrentEditData(rakitFormLengkap(submission))
     setViewMode('wizard')
   }
 
@@ -107,7 +119,7 @@ function PelaporanMetadata() {
   const daftarVariabelKegiatan = currentVariabelKegiatan?.blok3?.variabel ?? []
 
   const handleOpenVariabel = (submission) => {
-    setCurrentVariabelKegiatan(submission)
+    setCurrentVariabelKegiatan({ ...rakitFormLengkap(submission), id: submission.id })
     setKolomVariabel(muatVariabel(submission.id))
     setViewMode('variabel')
   }
@@ -148,6 +160,9 @@ function PelaporanMetadata() {
         }),
         skorKelengkapan: '100%',
         aiAssisted: (savedForm.rekomendasiDiterapkan || []).length > 0,
+        // Isian lengkap ikut disimpan supaya "Simpan Sementara" tidak hilang
+        // saat form dibuka lagi, dan Blok 3 (sumber variabel MS-Var) tetap ada.
+        form: savedForm,
       }
 
       if (idx >= 0) {
