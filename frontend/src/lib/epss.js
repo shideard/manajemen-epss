@@ -6,6 +6,15 @@ export const WARNA = ['#b57fd4', '#d47f81', '#7fa7d4', '#eef281']
 // Tanggal lokal 'YYYY-MM-DD' (format sv-SE = ISO); string ISO aman dibandingkan dengan < dan >
 export const toISODate = (date) => date.toLocaleDateString('sv-SE')
 
+// Waktu log dd/mm/yyyy hh:mm:ss WIB (standar aplikasi Pemkot Bogor), apa pun zona waktu perangkatnya
+const BAGIAN_WAKTU = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta',
+})
+export function formatWaktuLog(value) {
+  const b = Object.fromEntries(BAGIAN_WAKTU.formatToParts(new Date(value)).map((p) => [p.type, p.value]))
+  return `${b.day}/${b.month}/${b.year} ${b.hour}:${b.minute}:${b.second}`
+}
+
 export function statusOf(kegiatan, today = toISODate(new Date())) {
   if (today < kegiatan.mulai) return 'Belum Mulai'
   if (today > kegiatan.selesai) return 'Selesai'
