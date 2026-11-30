@@ -127,14 +127,14 @@ function Login() {
           <h1 className="text-h1">Masuk</h1>
           <div className="flex w-full flex-col gap-12.5">
             <div className="flex flex-col gap-3.5">
-              <Field label="Username">
+              <Field label="Nama Pengguna">
                 <Input name="username" required autoComplete="username" placeholder="Contoh: operator.dinsos" />
               </Field>
-              <Field label="Password">
-                <PasswordInput name="password" required autoComplete="current-password" placeholder="Masukkan password" />
+              <Field label="Kata Sandi">
+                <PasswordInput name="password" required autoComplete="current-password" placeholder="Masukkan kata sandi" />
               </Field>
               <div className="text-end">
-                <Link to="/lupa-password" className="text-small text-grey-300 underline hover:text-grey-500">Lupa password?</Link>
+                <Link to="/lupa-password" className="text-small text-grey-300 underline hover:text-grey-500">Lupa kata sandi?</Link>
               </div>
               <div ref={turnstileContainer} aria-label="Verifikasi Cloudflare Turnstile" className="flex justify-center" />
               {captchaError && (

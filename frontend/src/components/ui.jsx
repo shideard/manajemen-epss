@@ -100,7 +100,7 @@ export function PasswordInput({ className = '', ...props }) {
       <button
         type="button"
         onClick={() => setTampil((v) => !v)}
-        aria-label={tampil ? 'Sembunyikan password' : 'Tampilkan password'}
+        aria-label={tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
         aria-pressed={tampil}
         className="absolute inset-y-0 right-3 flex items-center justify-center text-grey-300 hover:text-grey-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grey-500"
       >
@@ -129,7 +129,7 @@ function MeterKekuatan({ password }) {
         ))}
       </div>
       <span className={`w-24 text-right text-small font-medium ${tingkat ? TEKS_KEKUATAN[tingkat] : 'text-grey-75'}`}>
-        <span className="sr-only">Kekuatan password: </span>
+        <span className="sr-only">Kekuatan kata sandi: </span>
         {KEKUATAN_PASSWORD[tingkat] || 'Belum diisi'}
       </span>
     </div>
@@ -138,7 +138,7 @@ function MeterKekuatan({ password }) {
 
 // Field password baru + daftar syarat yang diperbarui saat mengetik.
 // Abu = belum diisi, merah = belum terpenuhi, hijau = terpenuhi
-export function PasswordBaru({ label = 'Password baru', name = 'password', ...props }) {
+export function PasswordBaru({ label = 'Kata sandi baru', name = 'password', ...props }) {
   const [password, setPassword] = useState('')
   return (
     <div className="flex flex-col gap-2.5">
@@ -146,7 +146,7 @@ export function PasswordBaru({ label = 'Password baru', name = 'password', ...pr
         <PasswordInput name={name} required minLength={8} autoComplete="new-password" aria-describedby={`${name}-syarat`} value={password} onChange={(e) => setPassword(e.target.value)} {...props} />
       </Field>
       <MeterKekuatan password={password} />
-      <p id={`${name}-syarat-judul`} className="text-small font-medium text-grey-500">Password harus:</p>
+      <p id={`${name}-syarat-judul`} className="text-small font-medium text-grey-500">Kata sandi harus:</p>
       <ul id={`${name}-syarat`} aria-labelledby={`${name}-syarat-judul`} className="-mt-1.5 flex flex-col gap-1 text-small">
         {SYARAT_PASSWORD.map(([teks, cek]) => {
           const ok = cek(password)

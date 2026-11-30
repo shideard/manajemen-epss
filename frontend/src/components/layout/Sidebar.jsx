@@ -227,7 +227,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
                     onClick={() => { setMenuOpen(false); onClose() }}
                     className="rounded-sm px-3.5 py-3 text-left text-small font-semibold text-grey-50 hover:bg-grey-75/50 hover:text-white"
                   >
-                    Ganti Password
+                    Ganti Kata Sandi
                   </NavLink>
                 )}
                 <button

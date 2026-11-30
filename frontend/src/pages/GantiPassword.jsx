@@ -40,17 +40,17 @@ function GantiPassword() {
       <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-16 motion-safe:animate-rise">
         <form onSubmit={handleSubmit} className="flex w-full max-w-[414px] flex-col gap-10">
           <div className="flex flex-col gap-3 text-center">
-            <h1 className="text-h1">Ganti Password</h1>
+            <h1 className="text-h1">Ganti Kata Sandi</h1>
             {wajibGantiPassword(auth.user) && (
-              <p className="text-grey-300">Password Anda harus diganti sebelum melanjutkan.</p>
+              <p className="text-grey-300">Kata sandi Anda harus diganti sebelum melanjutkan.</p>
             )}
           </div>
           <div className="flex flex-col gap-3.5">
-            <Field label="Password saat ini">
+            <Field label="Kata sandi saat ini">
               <PasswordInput name="current_password" required autoComplete="current-password" />
             </Field>
             <PasswordBaru />
-            <Field label="Ulangi password baru">
+            <Field label="Ulangi kata sandi baru">
               <PasswordInput name="password_confirmation" required autoComplete="new-password" />
             </Field>
             <FormError>{error}</FormError>
@@ -58,7 +58,7 @@ function GantiPassword() {
           <div className="flex flex-col gap-3">
             <button type="submit" disabled={mengirim} aria-busy={mengirim} className={`w-full font-semibold ${buttonClass()}`}>
               {mengirim && <Spinner />}
-              {mengirim ? 'Memproses...' : 'Simpan Password'}
+              {mengirim ? 'Memproses...' : 'Simpan Kata Sandi'}
             </button>
             <button type="button" onClick={keluar} disabled={mengirim} className={`w-full ${buttonClass('outline')}`}>
               Keluar

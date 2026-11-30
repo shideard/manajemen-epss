@@ -167,7 +167,7 @@ function VerifikasiDetail() {
 
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <h3 className="font-semibold">Checklist per Level</h3>
+              <h3 className="font-semibold">Daftar Periksa per Level</h3>
               <p className="text-small text-grey-200">Kegiatan ini diajukan untuk Level {levelAktif}. Level lain tidak dapat dipilih.</p>
             </div>
             <div className="grid grid-cols-5 gap-2">
@@ -195,7 +195,7 @@ function VerifikasiDetail() {
 
           <section className="flex flex-col gap-2.5">
             <div className="flex flex-col gap-1">
-              <h3 className="font-semibold">Checklist Persyaratan Bukti Dukung:</h3>
+              <h3 className="font-semibold">Daftar Periksa Persyaratan Bukti Dukung:</h3>
               <p className="text-small text-grey-200">Setujui jika seluruh persyaratan Level {levelAktif} terpenuhi; jika belum, kirim revisi ke operator.</p>
             </div>
             {syarat.map((item, i) => (

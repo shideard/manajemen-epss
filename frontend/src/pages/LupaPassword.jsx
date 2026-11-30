@@ -31,8 +31,8 @@ function LupaPassword() {
       <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-16 motion-safe:animate-rise">
         <form onSubmit={submit} className="flex w-full max-w-[414px] flex-col gap-10">
           <div className="flex flex-col gap-3 text-center">
-            <h1 className="text-h1">Lupa Password</h1>
-            <p className="text-grey-300">Masukkan email terverifikasi pada akun Anda. Jika cocok, kami akan mengirim tautan reset yang berlaku 60 menit.</p>
+            <h1 className="text-h1">Lupa Kata Sandi</h1>
+            <p className="text-grey-300">Masukkan email terverifikasi pada akun Anda. Jika cocok, kami akan mengirim tautan atur ulang kata sandi yang berlaku 60 menit.</p>
           </div>
           <div className="flex flex-col gap-3.5">
             <Field label="Email">
@@ -44,7 +44,7 @@ function LupaPassword() {
           <div className="flex flex-col gap-3">
             <button type="submit" disabled={mengirim} aria-busy={mengirim} className={`w-full font-semibold ${buttonClass()}`}>
               {mengirim && <Spinner />}
-              {mengirim ? 'Mengirim...' : 'Kirim Tautan Reset'}
+              {mengirim ? 'Mengirim...' : 'Kirim Tautan Atur Ulang'}
             </button>
             <Link to="/login" className={`w-full ${buttonClass('outline')}`}>Kembali ke Halaman Masuk</Link>
           </div>
