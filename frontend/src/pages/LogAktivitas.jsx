@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { api } from '../lib/api'
 import { ROLE_LABELS } from '../config/menu'
-import { FormError, Memuat, PageHeader, Select } from '../components/ui'
+import { FormError, Memuat, PageHeader } from '../components/ui'
 import { buttonClass } from '../components/classes'
 
 const fmtTanggal = (value) => new Intl.DateTimeFormat('id-ID', {
@@ -86,6 +87,79 @@ const TANPA_FILTER = Object.fromEntries(KOLOM.map((k) => [k.id, '']))
 // Pilihan unik dari log yang dimuat; pilihan aktif tetap ada walau tak muncul di halaman ini
 const pilihanKolom = (logs, kolom, aktif) => [...new Set([...logs.map(kolom.nilai), aktif].filter(Boolean))].sort()
 
+// Judul kolom yang bisa diklik: panah di kanan, pilihannya muncul di bawah judul.
+// Daftar memakai posisi fixed supaya tidak terpotong wadah tabel yang bisa digeser.
+function JudulFilter({ label, pilihan, semua, value, onChange }) {
+  const [posisi, setPosisi] = useState(null)
+  const ref = useRef(null)
+  const pemicuRef = useRef(null)
+
+  useEffect(() => {
+    if (!posisi) return
+    const tutup = () => setPosisi(null)
+    const tutupLuar = (e) => !ref.current.contains(e.target) && tutup()
+    const tutupEsc = (e) => {
+      if (e.key !== 'Escape') return
+      tutup()
+      pemicuRef.current.focus()
+    }
+    document.addEventListener('pointerdown', tutupLuar)
+    document.addEventListener('keydown', tutupEsc)
+    window.addEventListener('scroll', tutup, true)
+    window.addEventListener('resize', tutup)
+    return () => {
+      document.removeEventListener('pointerdown', tutupLuar)
+      document.removeEventListener('keydown', tutupEsc)
+      window.removeEventListener('scroll', tutup, true)
+      window.removeEventListener('resize', tutup)
+    }
+  }, [posisi])
+
+  function buka() {
+    if (posisi) return setPosisi(null)
+    const { left, bottom } = pemicuRef.current.getBoundingClientRect()
+    setPosisi({ left, top: bottom + 8 })
+  }
+
+  function pilih(v) {
+    onChange(v)
+    setPosisi(null)
+    pemicuRef.current.focus()
+  }
+
+  return (
+    <div ref={ref}>
+      <button
+        type="button"
+        ref={pemicuRef}
+        onClick={buka}
+        aria-haspopup="true"
+        aria-expanded={Boolean(posisi)}
+        className={`inline-flex items-center gap-1 rounded-xs hover:text-grey-300 focus-visible:outline-2 focus-visible:outline-grey-300 ${value ? 'text-grey-300 underline underline-offset-4' : ''}`}
+      >
+        {label}
+        <ChevronDown aria-hidden size={16} className={`transition-transform duration-300 ease-out-quint ${posisi ? 'rotate-180' : ''}`} />
+      </button>
+      {posisi && (
+        <ul style={posisi} className="fixed z-30 flex max-h-80 w-[240px] flex-col gap-1 overflow-y-auto rounded-lg bg-white p-2 font-normal shadow-lg">
+          {[['', semua], ...pilihan.map((v) => [v, v])].map(([v, teks]) => (
+            <li key={v}>
+              <button
+                type="button"
+                onClick={() => pilih(v)}
+                aria-current={v === value}
+                className={`w-full rounded-sm px-3 py-2 text-left text-small text-grey-500 ${v === value ? 'bg-lime-300 font-semibold' : 'hover:bg-grey2-100'}`}
+              >
+                {teks}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function LogAktivitas() {
   const [page, setPage] = useState(1)
   const [state, setState] = useState({ loading: true, error: '', logs: [], meta: null })
@@ -110,21 +184,18 @@ function LogAktivitas() {
   const difilter = KOLOM.some((k) => filter[k.id])
   const logs = state.logs.filter((log) => KOLOM.every((k) => !filter[k.id] || k.nilai(log) === filter[k.id]))
 
-  // Judul kolom; kolom yang bisa difilter mendapat pilihan di bawah judulnya
+  // Judul kolom; kolom yang bisa difilter jadi tombol dengan panah
   const judul = (label, kolom) => (
-    <th className="px-3 py-3 align-top">
-      <span className="block">{label}</span>
-      {kolom && (
-        <Select
-          aria-label={`Saring ${kolom.label.toLowerCase()}`}
+    <th className="px-3 py-3">
+      {kolom ? (
+        <JudulFilter
+          label={label}
+          semua={kolom.semua}
+          pilihan={pilihanKolom(state.logs, kolom, filter[kolom.id])}
           value={filter[kolom.id]}
-          onChange={(e) => setFilter((f) => ({ ...f, [kolom.id]: e.target.value }))}
-          className="mt-2 min-w-[170px] font-normal"
-        >
-          <option value="">{kolom.semua}</option>
-          {pilihanKolom(state.logs, kolom, filter[kolom.id]).map((v) => <option key={v} value={v}>{v}</option>)}
-        </Select>
-      )}
+          onChange={(v) => setFilter((f) => ({ ...f, [kolom.id]: v }))}
+        />
+      ) : label}
     </th>
   )
 
