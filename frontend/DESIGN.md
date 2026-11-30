@@ -82,7 +82,7 @@ Skala Tailwind (1 = 4px) dengan langkah setengah (2px): `gap-2`, `px-2.5`, `py-3
 | Jarak antar field form | `gap-6` |
 | Label → field | `gap-2` (di `Field`) |
 | Padding kartu | `p-6` (kartu besar `px-6 py-8`) |
-| Padding modal | `px-8.5 pt-7 pb-8` |
+| Padding modal | `px-8.5 pt-7 pb-8` (mobile: `px-4 pt-6 pb-6`) |
 | Item list/tabel | `px-7 py-4` (baris), `py-2.5`–`py-3.5` (sel tabel) |
 | Antar tombol | `gap-4` (aksi modal), `gap-2` (ikon aksi di tabel) |
 

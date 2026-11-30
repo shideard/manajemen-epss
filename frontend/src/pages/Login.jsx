@@ -49,6 +49,8 @@ function Login() {
         sitekey: turnstileSiteKey,
         action: 'login',
         theme: 'light',
+        // Widget biasa lebarnya tetap 300px; di layar yang lebih sempit pakai versi ringkas
+        size: turnstileContainer.current.clientWidth < 300 ? 'compact' : 'normal',
         callback: (token) => {
           setTurnstileToken(token)
           setCaptchaError('')
@@ -122,10 +124,10 @@ function Login() {
         </div>
       </div>
 
-      <div className="flex h-[774px] w-full max-w-[694px] items-center justify-center rounded-xl bg-white px-6 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
-        <form onSubmit={handleSubmit} className="flex w-full max-w-[414px] flex-col items-center gap-18">
+      <div className="flex h-[774px] w-full max-w-[694px] items-center justify-center rounded-xl bg-white px-3 max-sm:h-auto max-sm:py-10 sm:px-6 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
+        <form onSubmit={handleSubmit} className="flex w-full max-w-[414px] flex-col items-center gap-10 sm:gap-18">
           <h1 className="text-h1">Masuk</h1>
-          <div className="flex w-full flex-col gap-12.5">
+          <div className="flex w-full flex-col gap-8 sm:gap-12.5">
             <div className="flex flex-col gap-3.5">
               <Field label="Nama Pengguna">
                 <Input name="username" required autoComplete="username" placeholder="Contoh: operator.dinsos" />

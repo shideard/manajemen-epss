@@ -10,7 +10,7 @@ function PedomanModal({ indikator, level: levelAwal = 1, onClose }) {
 
   return (
     <Modal title={`Indikator ${indikator.nomor}: ${indikator.nama}`} onClose={onClose}>
-      <div className="flex flex-col gap-13 px-8.5 pt-8 pb-8">
+      <div className="flex flex-col gap-8 px-4 pt-6 pb-6 sm:gap-13 sm:px-8.5 sm:pt-8 sm:pb-8">
         <div role="tablist" aria-label="Level" className="flex justify-between gap-1 overflow-x-auto rounded-md bg-lime-75 px-2.5 py-1">
           {LEVELS.map((_, i) => (
             <button
@@ -30,7 +30,7 @@ function PedomanModal({ indikator, level: levelAwal = 1, onClose }) {
           <h3 className="text-center text-h3 text-grey-500">
             Level {level}: {LEVELS[level - 1]}
           </h3>
-          <div className="flex flex-col gap-6 rounded-md bg-lime-50 p-6 text-body text-grey-500">
+          <div className="flex flex-col gap-6 rounded-md bg-lime-50 p-4 text-body sm:p-6 text-grey-500">
             <div className="flex flex-col gap-1">
               <p className="font-semibold">Kriteria Level</p>
               <p className="font-light">{kriteria}</p>

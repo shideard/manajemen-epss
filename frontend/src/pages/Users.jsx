@@ -35,7 +35,7 @@ function AkunForm({ onSave, onClose }) {
 
   return (
     <Modal title="Buat Akun Baru" width={723} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="px-9 pt-7 pb-8">
+      <form onSubmit={handleSubmit} className="px-4 pt-6 pb-6 sm:px-9 sm:pt-7 sm:pb-8">
         {/* fieldset disabled = semua input & tombol terkunci selama dikirim */}
         <fieldset disabled={mengirim} aria-busy={mengirim} className="flex flex-col gap-5.5">
           {/* Dua kolom: Nama | Nama Pengguna, lalu Email | Peran; satu kolom di layar kecil */}

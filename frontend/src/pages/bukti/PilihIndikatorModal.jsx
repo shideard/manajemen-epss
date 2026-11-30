@@ -46,8 +46,8 @@ function PilihIndikatorModal({ title, indikator, awal = [], denganBerkas = false
 
   return (
     <Modal title={title} width={640} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="px-8.5 pt-7 pb-8">
-        <fieldset disabled={mengirim} aria-busy={mengirim} className="flex flex-col gap-6">
+      <form onSubmit={handleSubmit} className="px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8">
+        <fieldset disabled={mengirim} aria-busy={mengirim} className="flex min-w-0 flex-col gap-6">
           <div className="flex flex-col gap-2">
             <div className="flex items-end justify-between gap-3">
               <div className="flex flex-col gap-1">
@@ -65,7 +65,7 @@ function PilihIndikatorModal({ title, indikator, awal = [], denganBerkas = false
             <ul className="overflow-hidden rounded-md border border-grey-75">
               {indikator.map((i) => (
                 <li key={i.id} className="border-b border-grey-75/50 last:border-0">
-                  <label className={`flex cursor-pointer items-start gap-3.5 px-5 py-3.5 ${dipilih.has(i.id) ? 'bg-lime-75' : 'hover:bg-grey2-75'}`}>
+                  <label className={`flex cursor-pointer items-start gap-3.5 px-4 py-3.5 sm:px-5 ${dipilih.has(i.id) ? 'bg-lime-75' : 'hover:bg-grey2-75'}`}>
                     <input
                       type="checkbox"
                       checked={dipilih.has(i.id)}
@@ -110,7 +110,7 @@ function PilihIndikatorModal({ title, indikator, awal = [], denganBerkas = false
                   }}
                   className="hidden"
                 />
-                <button type="button" onClick={() => fileInput.current.click()} className={buttonClass('outline', 'sm')}>
+                <button type="button" onClick={() => fileInput.current.click()} className={`${buttonClass('outline', 'sm')} max-sm:h-10`}>
                   Pilih Berkas
                 </button>
               </div>

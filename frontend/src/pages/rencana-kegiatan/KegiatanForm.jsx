@@ -12,10 +12,20 @@ import uploadIcon from '../../assets/icons/upload-cloud-2-fill.svg'
 // Jenis file output bukti dukung → atribut accept untuk berkas contoh (server menerima PDF, Word, Excel, JPG, PNG)
 const JENIS_FILE = { PDF: '.pdf', 'Gambar (JPG/PNG)': '.jpg,.jpeg,.png', Word: '.doc,.docx', Excel: '.xls,.xlsx', Lainnya: '.pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png' }
 
+// Sama dengan breakpoint xl: form & daftar indikator berdampingan
+const layarLebar = () => window.matchMedia('(min-width: 80rem)').matches
+
 // Modal pakai <dialog> bawaan browser: Esc, fokus, dan backdrop sudah ditangani
 // indikator = record bukti kegiatan ini; yang sudah diajukan/diverifikasi tidak bisa dilepas
 // Panel samping "Daftar Indikator": semua indikator per domain beserta bobotnya
 function DaftarIndikator({ indikatorPilihan = [], onClose }) {
+  const panelRef = useRef(null)
+
+  // Di bawah xl panel ini ada di bawah form; tanpa digulir, tombol pembukanya terasa tidak bereaksi
+  useEffect(() => {
+    if (!layarLebar()) panelRef.current.scrollIntoView({ block: 'start' })
+  }, [])
+
   const domains = new Map()
   for (const item of indikatorPilihan) {
     const source = item.domain
@@ -24,9 +34,9 @@ function DaftarIndikator({ indikatorPilihan = [], onClose }) {
   }
 
   return (
-    <aside className="flex w-[min(476px,calc(100vw-2rem))] shrink-0 flex-col overflow-hidden rounded-lg bg-white shadow-lg xl:max-h-[calc(100vh-2rem)]">
+    <aside ref={panelRef} className="flex w-[min(476px,calc(100vw-2rem))] shrink-0 flex-col overflow-hidden rounded-lg bg-white shadow-lg xl:max-h-[calc(100vh-2rem)]">
       <DialogHeader title="Daftar Indikator" onClose={onClose} closeLabel="Tutup daftar indikator" />
-      <div className="flex flex-col gap-6 overflow-y-auto px-5 py-6">
+      <div className="flex flex-col gap-6 overflow-y-auto px-4 py-6 sm:px-5">
         {[...domains.values()].map((domain) => (
           <section key={domain.id} className="flex flex-col gap-3">
             <p className="flex flex-wrap items-center gap-3 text-small font-semibold">
@@ -129,7 +139,7 @@ function TambahOutput({ onTambah, lainnya = [] }) {
           }}
           className="hidden"
         />
-        <button type="button" onClick={() => fileContoh.current.click()} className={buttonClass('outline', 'sm')}>
+        <button type="button" onClick={() => fileContoh.current.click()} className={`${buttonClass('outline', 'sm')} max-sm:h-10`}>
           {file ? 'Ganti Berkas' : 'Pilih Berkas'}
         </button>
       </div>
@@ -161,7 +171,7 @@ function TambahOutput({ onTambah, lainnya = [] }) {
         </div>
       )}
 
-      <button type="button" onClick={tambah} disabled={!bisaTambah} className={`self-start ${buttonClass()}`}>
+      <button type="button" onClick={tambah} disabled={!bisaTambah} className={`self-start max-sm:self-stretch ${buttonClass()}`}>
         Tambah Output
       </button>
     </div>
@@ -223,6 +233,12 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
     contoh: item.contoh?.nama ?? '',
   })))
   const [daftarIndikator, setDaftarIndikator] = useState(false)
+  const tombolPedoman = useRef(null)
+  const tutupDaftar = () => {
+    setDaftarIndikator(false)
+    // Kembali ke bagian form tempat daftar dibuka
+    if (!layarLebar()) tombolPedoman.current.scrollIntoView({ block: 'center' })
+  }
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
 
   // Melepas indikator tidak menghapus output-nya. Output yang tidak punya indikator lain pindah ke "Output tanpa indikator"
@@ -266,7 +282,7 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      className="m-auto max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto bg-transparent font-sans backdrop:bg-grey-500/40 xl:overflow-visible"
+      className="m-auto max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg bg-transparent font-sans backdrop:bg-grey-500/40 xl:overflow-visible"
     >
       {/* Layar lebar: form & daftar indikator berdampingan, masing-masing bergulir sendiri; layar kecil: bertumpuk */}
       <div className="flex flex-col items-start gap-6 xl:flex-row xl:gap-11">
@@ -278,12 +294,12 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
       >
         <DialogHeader title={`${kegiatan.id ? 'Ubah' : 'Tambah'} Rencana Kegiatan`} onClose={close} className="sticky top-0 z-10" />
 
-        <div className="flex flex-col gap-6 px-8.5 pt-7 pb-8">
+        <div className="flex flex-col gap-6 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8">
           <Field label="Nama Kegiatan">
             <Input name="nama" required defaultValue={kegiatan.nama} placeholder="Contoh: Survei Kepuasan Masyarakat 2026" />
           </Field>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Field label="Tanggal Mulai">
               <Input type="date" name="mulai" required defaultValue={kegiatan.mulai} />
             </Field>
@@ -305,7 +321,7 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
             </Select>
           </Field>
           <Field label="Deskripsi Kegiatan">
-            <textarea name="deskripsi" defaultValue={kegiatan.deskripsi} placeholder="Isi deskripsi..." className={`${fieldClass} h-[177px] resize-none py-4`} />
+            <textarea name="deskripsi" defaultValue={kegiatan.deskripsi} placeholder="Isi deskripsi..." className={`${fieldClass} h-[177px] resize-none py-4 max-sm:h-30`} />
           </Field>
 
           {/* Alur: tetapkan indikator + level dulu, lalu output bukti dukung yang ditargetkan diisi di bawah indikator itu */}
@@ -315,10 +331,11 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
                 Indikator Tertaut & Output Bukti Dukung yang Ditargetkan
               </label>
                 <button
+                  ref={tombolPedoman}
                   type="button"
-                  onClick={() => setDaftarIndikator((buka) => !buka)}
+                  onClick={() => (daftarIndikator ? tutupDaftar() : setDaftarIndikator(true))}
                   aria-expanded={daftarIndikator}
-                  className={buttonClass('secondary', 'sm')}
+                  className={`${buttonClass('secondary', 'sm')} max-sm:h-10 max-sm:w-full`}
                 >
                   <img src={bookIcon} alt="" width={15} height={15} />
                   Lihat Pedoman Indikator
@@ -344,7 +361,7 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
             {kelompokOutput(output, dipetakan).map(({ indikator: d, output: milik }) => (
               <section key={d?.id ?? 'tanpa-indikator'} className="overflow-hidden rounded-md border border-grey-75">
                 {d ? (
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 bg-lime-300 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)_auto]">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 bg-lime-300 px-4 py-3 sm:px-5 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)_auto]">
                     <span className="min-w-0 break-words font-medium">{namaIndikator(d.id)}</span>
                       <>
                         <Dropdown
@@ -365,12 +382,12 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
                       </>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-0.5 bg-grey2-75 px-5 py-3">
+                  <div className="flex flex-col gap-0.5 bg-grey2-75 px-4 py-3 sm:px-5">
                     <span className="font-medium">Output tanpa indikator</span>
                     <span className="text-small text-grey-200">Output data lama atau dari indikator yang sudah dilepas. Hapus bila tidak diperlukan lagi.</span>
                   </div>
                 )}
-                <div className="flex flex-col gap-2.5 px-5 py-4">
+                <div className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
                   {d && <p className="text-small font-semibold">Output bukti dukung yang ditargetkan</p>}
                   <DaftarOutput
                     items={milik}
@@ -400,7 +417,7 @@ function KegiatanForm({ kegiatan, indikator = [], opds = [], pics = [], indikato
           <ModalActions onCancel={close} submitLabel="Simpan" />
         </div>
       </form>
-      {daftarIndikator && <DaftarIndikator indikatorPilihan={indikatorPilihan} onClose={() => setDaftarIndikator(false)} />}
+      {daftarIndikator && <DaftarIndikator indikatorPilihan={indikatorPilihan} onClose={tutupDaftar} />}
       </div>
       {dialogKonfirmasi}
     </dialog>

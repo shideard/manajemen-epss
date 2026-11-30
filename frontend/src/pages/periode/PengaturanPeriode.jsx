@@ -26,7 +26,8 @@ export function PeriodeFields({ periode = {}, disabled, namaAside, versiInstrume
       <Field label="Nama Periode" aside={namaAside}>
         <Input name="nama" required disabled={disabled} defaultValue={periode.nama} placeholder="Contoh: EPSS Kota Bogor Siklus 2027–2028" />
       </Field>
-      <div className="grid gap-6 sm:grid-cols-2">
+      {/* grid-cols-1 = minmax(0,1fr): nama versi instrumen yang panjang dipotong, tidak melebarkan form */}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Field label="Tahun Pertama">
           <Select name="tahun1" disabled={disabled} defaultValue={periode.tahun1 ?? String(tahunIni)}>
             {OPSI_TAHUN.map((tahun) => (
@@ -95,7 +96,7 @@ function TambahPeriode({ periode, versiInstrumen, onSave, onClose }) {
     <Modal title="Tambah Periode Penilaian EPSS" onClose={onClose}>
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-6 px-8.5 pt-7 pb-8"
+        className="flex flex-col gap-6 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8"
       >
         <PeriodeFields versiInstrumen={versiInstrumen} />
         <FormError>{error}</FormError>

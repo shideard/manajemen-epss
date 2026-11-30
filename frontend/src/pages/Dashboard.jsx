@@ -29,7 +29,7 @@ function StatCard({ to, title, subtitle, value, unit, highlight, footer }) {
   return (
     <Link
       to={to}
-      className={`group flex min-h-[130px] flex-col justify-between gap-4 rounded-lg px-7 py-5 transition duration-300 ease-out-quint hover:-translate-y-1 hover:shadow-md ${highlight ? 'bg-lime-200' : 'bg-white'}`}
+      className={`group flex min-h-[130px] flex-col justify-between gap-4 rounded-lg px-5 py-5 transition duration-300 ease-out-quint hover:-translate-y-1 hover:shadow-md sm:px-7 ${highlight ? 'bg-lime-200' : 'bg-white'}`}
     >
       <span>
         <span className="block text-h3 text-grey-500">{title}</span>
@@ -57,7 +57,7 @@ const RENTANG = PREDIKAT_BATAS.map(([bawah, nama], i) => [bawah, i === 0 ? 5 : P
 // Selisih di kartu IPS: hijau kalau naik/di atas, merah kalau turun/di bawah
 function Selisih({ label, value, keterangan }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md bg-white px-4 py-3">
+    <div className="flex flex-col gap-1 rounded-md bg-white px-3 py-3 sm:px-4">
       <p className="text-small text-grey-200">{label}</p>
       <p className={`text-h2 ${value == null ? 'text-grey-200' : value >= 0 ? 'text-green-500' : 'text-red-400'}`}>
         <CountUp value={value} format={bertanda} />
@@ -97,6 +97,7 @@ function Dashboard() {
 
   const ips = hitungIps(indikatorList, levels)
   const terdekat = agendaTerdekat(kegiatan, today)
+  const pesanKosong = kegiatan.length === 0 ? 'Belum ada rencana kegiatan.' : 'Tidak ada kegiatan terdekat.'
   const sebelumnya = periode.filter((p) => p.actual != null && p.tahun2 < aktif.tahun1).sort((a, b) => b.tahun2.localeCompare(a.tahun2))[0]
   const terverifikasi = indikatorList.filter((i) => levels[i.id]).length
   const daftarBukti = Object.values(bukti)
@@ -124,7 +125,7 @@ function Dashboard() {
       <section className="@container flex flex-col gap-6">
         {/* Kartu utama gelap: skor besar di kiri, posisinya di skala predikat + selisih di kanan.
             Disusun berdasarkan lebar area konten (container query), jadi aman saat sidebar ringkas/lebar */}
-        <div className="rounded-lg bg-grey-500 px-8 py-7 text-white">
+        <div className="rounded-lg bg-grey-500 px-5 py-6 text-white sm:px-8 sm:py-7">
           <div className="flex flex-col gap-8 @min-[820px]:flex-row @min-[820px]:items-center @min-[820px]:gap-12">
             <div className="flex shrink-0 flex-col gap-2">
               <h2 className="text-h3">Indeks Pembangunan Statistik (IPS) Bayangan</h2>
@@ -159,12 +160,13 @@ function Dashboard() {
                     ))}
                   </div>
                 </div>
-                <div className="relative mt-2 h-3">
+                {/* Tiap label selebar rentangnya, jadi turun baris di layar sempit dan tidak menimpa label sebelahnya */}
+                <div className="mt-2 flex">
                   {RENTANG.map(([bawah, atas, nama]) => (
                     <span
                       key={nama}
-                      className={`absolute -translate-x-1/2 text-caption whitespace-nowrap ${nama === predikat(ips) ? 'font-semibold text-lime-300' : 'text-grey-75'}`}
-                      style={{ left: skala((bawah + atas) / 2) }}
+                      className={`flex shrink-0 justify-center text-center text-caption max-[350px]:last:justify-start ${nama === predikat(ips) ? 'font-semibold text-lime-300' : 'text-grey-75'}`}
+                      style={{ width: `${((atas - bawah) / 4) * 100}%` }}
                     >
                       {nama}
                     </span>
@@ -184,7 +186,7 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="grid gap-5.5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 @min-[820px]:grid-cols-3 @min-[820px]:gap-5.5">
           <StatCard
             to={buktiLink}
             highlight
@@ -240,9 +242,30 @@ function Dashboard() {
 
       <section className="flex flex-col gap-6">
         <PageHeader as="h2" title="Kegiatan Terdekat">
-          <ArrowLink to="/rencana-kegiatan">Lihat Kegiatan</ArrowLink>
+          <ArrowLink to="/rencana-kegiatan" className="w-full sm:w-[211px]">Lihat Kegiatan</ArrowLink>
         </PageHeader>
-        <div className="overflow-x-auto rounded-lg bg-grey-500 p-2">
+        {/* Di bawah md tabel diganti daftar, jadi nama dan status terbaca tanpa digeser ke samping */}
+        <div className="rounded-lg bg-grey-500 p-2 md:hidden">
+          <ul className="rounded-md bg-white text-grey-500">
+            {terdekat.map((k) => {
+              const status = statusOf(k, today)
+              return (
+                <li key={k.id} className="flex flex-col items-start gap-2.5 border-b border-grey-75 p-4 last:border-0">
+                  <p className="font-medium">{k.nama}</p>
+                  <p className="flex flex-col gap-1 text-small text-grey-200">
+                    <span>Jadwal: {formatTanggal(k.mulai)}</span>
+                    <span>{k.jumlahBerkas} berkas diunggah</span>
+                  </p>
+                  <Badge {...STATUS_KEGIATAN[status]} className="text-small">
+                    {status}
+                  </Badge>
+                </li>
+              )
+            })}
+            {terdekat.length === 0 && <li className="px-5 py-10 text-center text-grey-200">{pesanKosong}</li>}
+          </ul>
+        </div>
+        <div className="hidden overflow-x-auto rounded-lg bg-grey-500 p-2 md:block">
           <table className="w-full min-w-[760px] text-left text-body">
             <thead className="text-lime-300">
               <tr>
@@ -272,7 +295,7 @@ function Dashboard() {
               {terdekat.length === 0 && (
                 <tr>
                   <td colSpan={4} className="rounded-md px-5 py-10 text-center text-grey-200">
-                    {kegiatan.length === 0 ? 'Belum ada rencana kegiatan.' : 'Tidak ada kegiatan terdekat.'}
+                    {pesanKosong}
                   </td>
                 </tr>
               )}
@@ -281,10 +304,11 @@ function Dashboard() {
         </div>
       </section>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      {/* grid-cols-1 = minmax(0,1fr): nama indikator yang panjang dipotong, tidak melebarkan halaman */}
+      <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-2">
         <section className="flex flex-col gap-6">
           <PageHeader as="h2" title="Capaian Skor 5 Domain EPSS">
-            <ArrowLink to="/pedoman-indikator">Lihat Pedoman</ArrowLink>
+            <ArrowLink to="/pedoman-indikator" className="w-full sm:w-[211px]">Lihat Pedoman</ArrowLink>
           </PageHeader>
           <div className="flex flex-col gap-4">
             {domains.map((domain, i) => {
@@ -318,8 +342,9 @@ function Dashboard() {
         </section>
 
         <section className="flex flex-col gap-6">
-          <div>
-            <PageHeader as="h2" title="Simulasi Perubahan Level & Analisis Kesenjangan">
+          <div className="relative">
+            {/* Di mobile tombol penjelasan tetap di kanan atas; judulnya saja yang turun baris */}
+            <PageHeader as="h2" title={<span className="block max-sm:pr-14">Simulasi Perubahan Level & Analisis Kesenjangan</span>}>
               <button
                 type="button"
                 onClick={() => setInfoSimulasi((buka) => !buka)}
@@ -327,7 +352,7 @@ function Dashboard() {
                 aria-controls="info-simulasi"
                 aria-label="Penjelasan simulasi dan gap analysis"
                 title="Penjelasan"
-                className={`grid size-8 place-items-center rounded-full border text-body font-bold transition-colors ${
+                className={`grid size-8 place-items-center rounded-full border text-body font-bold transition-colors max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:size-10 ${
                   infoSimulasi ? 'border-grey-500 bg-grey-500 text-lime-300' : 'border-grey-200 text-grey-500 hover:bg-white'
                 }`}
               >
@@ -335,7 +360,7 @@ function Dashboard() {
               </button>
             </PageHeader>
             <Collapse open={infoSimulasi}>
-              <div id="info-simulasi" className="mt-4 flex flex-col gap-5 rounded-md border border-blue-500 bg-blue-50 px-6 py-5 text-body leading-relaxed text-blue-500">
+              <div id="info-simulasi" className="mt-4 flex flex-col gap-5 rounded-md border border-blue-500 bg-blue-50 px-4 py-5 text-body sm:px-6 leading-relaxed text-blue-500">
                 <div className="flex flex-col gap-2">
                   <h3 className="text-h3">Simulasi perubahan level</h3>
                   <p>Lihat berapa IPS Bayangan jika indikator tertentu naik ke level yang Anda pilih.</p>
@@ -361,9 +386,9 @@ function Dashboard() {
               </div>
             </Collapse>
           </div>
-          <div className="flex flex-1 flex-col gap-5 rounded-lg bg-white p-6">
+          <div className="flex flex-1 flex-col gap-5 rounded-lg bg-white p-4 sm:p-6">
             {/* Hasil di atas, jadi langsung terlihat setiap kali level diubah */}
-            <div className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-md bg-grey-500 px-5 py-4 text-white">
+            <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-end gap-3 rounded-md bg-grey-500 px-4 py-4 text-white sm:flex sm:flex-wrap sm:gap-x-6 sm:px-5">
               <p className="flex flex-col gap-1">
                 <span className="text-small text-grey-75">Skor saat ini</span>
                 <span className="text-h2">{angka(ips)}</span>
@@ -373,18 +398,18 @@ function Dashboard() {
               </span>
               <p className="flex flex-col gap-1">
                 <span className="text-small text-grey-75">Hasil simulasi</span>
-                <span className="flex items-baseline gap-2">
-                  <span className="text-display-3 font-bold text-lime-300">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-h1 font-bold text-lime-300 sm:text-display-3">
                     <CountUp value={hasilSimulasi} format={angka} />
                   </span>
                   {hasilSimulasi > ips && <span className="text-body font-semibold text-green-200">{bertanda(hasilSimulasi - ips)}</span>}
                 </span>
               </p>
-              <p className="ml-auto flex flex-col items-end gap-2">
+              <p className="col-span-3 flex items-center justify-between gap-3 border-t border-grey-200 pt-3 sm:ml-auto sm:flex-col sm:items-end sm:gap-2 sm:border-0 sm:pt-0">
                 <Badge tone={PREDIKAT_TONE[predikat(hasilSimulasi)]} className="text-small font-medium">
                   {predikat(hasilSimulasi)}
                 </Badge>
-                <span className="text-small text-grey-75">
+                <span className="text-right text-small text-grey-75">
                   {hasilSimulasi >= aktif.target ? 'Target tercapai' : `Kurang ${angka(aktif.target - hasilSimulasi)} ke target ${angka(aktif.target)}`}
                 </span>
               </p>
@@ -393,13 +418,13 @@ function Dashboard() {
             <p className="text-small text-grey-200">Pilih indikator lalu tentukan level tujuannya untuk melihat dampaknya pada skor IPS.</p>
 
             {/* Tombol di atas daftar, dan baris baru masuk paling atas, jadi tidak perlu scroll ke bawah */}
-            <div className="flex flex-wrap justify-end gap-3">
+            <div className="flex flex-wrap justify-end gap-2 sm:gap-3">
               {simulasi.some((r) => r.indikatorId) && (
-                <button type="button" onClick={() => setSimulasi([{ indikatorId: '', level: 1 }])} className={buttonClass('outline')}>
+                <button type="button" onClick={() => setSimulasi([{ indikatorId: '', level: 1 }])} className={`${buttonClass('outline')} max-sm:grow max-sm:px-3`}>
                   Atur Ulang
                 </button>
               )}
-              <button type="button" onClick={() => setSimulasi((rows) => [{ indikatorId: '', level: 1 }, ...rows])} className={buttonClass()}>
+              <button type="button" onClick={() => setSimulasi((rows) => [{ indikatorId: '', level: 1 }, ...rows])} className={`${buttonClass()} max-sm:grow max-sm:px-3`}>
                 <img src={addIcon} alt="" width={19} height={19} />
                 Tambah indikator
               </button>
@@ -412,8 +437,8 @@ function Dashboard() {
                 // Indikator yang sudah dipakai baris lain tidak muncul lagi
                 const dipakai = new Set(simulasi.filter((_, i) => i !== index).map((r) => r.indikatorId))
                 return (
-                  <li key={index} className="flex flex-col gap-3 rounded-md border border-grey-75/50 p-4">
-                    <div className="flex items-center gap-3">
+                  <li key={index} className="flex flex-col gap-3 rounded-md border border-grey-75/50 p-3 sm:p-4">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <Dropdown
                         label="Indikator simulasi"
                         value={row.indikatorId}
@@ -434,9 +459,12 @@ function Dashboard() {
                         <img src={closeCircle} alt="" width={20} height={20} className="grayscale" />
                       </button>
                     </div>
-                    <div className="flex items-center gap-3">
+                    {/* Di mobile nama di dropdown terpotong, jadi nama lengkapnya ditulis di bawahnya */}
+                    {row.indikatorId && <p className="text-small font-medium text-grey-500 sm:hidden">{indikatorList.find((i) => i.id === row.indikatorId)?.nama}</p>}
+                    {/* Di mobile pilihan level selebar baris; keterangan dan dampaknya di bawah */}
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       {/* Level di bawah level saat ini dinonaktifkan: simulasinya untuk peningkatan */}
-                      <div role="group" aria-label="Level tujuan" className="flex flex-1 gap-1 rounded-md bg-grey2-75 p-1">
+                      <div role="group" aria-label="Level tujuan" className="col-span-2 flex gap-1 rounded-md bg-grey2-75 p-1 sm:col-span-1">
                         {LEVELS.map((nama, i) => {
                           const level = i + 1
                           const dipilih = row.indikatorId && row.level === level
@@ -448,7 +476,7 @@ function Dashboard() {
                               disabled={!row.indikatorId || level < levelSaatIni}
                               aria-pressed={!!dipilih}
                               title={`Level ${level} (${nama})`}
-                              className={`h-9 flex-1 rounded-sm text-small font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                              className={`h-9 flex-1 rounded-sm text-small max-sm:h-10 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                                 dipilih ? 'bg-grey-500 text-lime-300' : 'text-grey-500 enabled:hover:bg-white'
                               }`}
                             >
@@ -457,13 +485,19 @@ function Dashboard() {
                           )
                         })}
                       </div>
-                      <span className={`w-14 text-right text-body font-semibold ${dampak > 0 ? 'text-green-500' : 'text-grey-75'}`}>{bertanda(dampak)}</span>
+                      <span
+                        className={`col-start-2 row-start-2 w-14 text-right text-body font-semibold sm:row-start-1 ${row.indikatorId ? '' : 'max-sm:hidden'} ${
+                          dampak > 0 ? 'text-green-500' : 'text-grey-75'
+                        }`}
+                      >
+                        {bertanda(dampak)}
+                      </span>
+                      {row.indikatorId && (
+                        <p className="col-start-1 row-start-2 text-small text-grey-200 sm:col-span-2 sm:text-caption">
+                          Saat ini {levelLabel(levelSaatIni)} → tujuan {levelLabel(row.level)}
+                        </p>
+                      )}
                     </div>
-                    {row.indikatorId && (
-                      <p className="text-caption text-grey-200">
-                        Saat ini {levelLabel(levelSaatIni)} → tujuan {levelLabel(row.level)}
-                      </p>
-                    )}
                   </li>
                 )
               })}

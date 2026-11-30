@@ -39,6 +39,7 @@ function  VerifikasiBukti() {
             setPage(1)
           }}
           placeholder="Cari indikator..."
+          className="w-full sm:w-[330px]"
         />
       </PageHeader>
 
@@ -51,17 +52,17 @@ function  VerifikasiBukti() {
             <li key={`${b.kegiatanId}:${b.indikatorId}`}>
               <Link
                 to={`/verifikasi-bukti-dukung/${b.kegiatanId}/${b.indikatorId}`}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white px-7 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white px-4 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md sm:px-7"
               >
                 <span className="flex flex-col gap-2">
                   <span className="font-semibold">
                     Indikator {indikator.nomor}: {indikator.nama} · Level {levelTarget[b.kegiatanId]?.[b.indikatorId] ?? 1}
                   </span>
-                  <span className="flex flex-wrap items-baseline gap-x-4 font-light text-grey-200">
+                  <span className="flex flex-col gap-x-4 gap-y-1 font-light text-grey-200 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-y-0">
                     <span>
                       Pengaju: <span className="font-medium">{b.pengaju}</span>
                     </span>
-                    <span aria-hidden className="text-grey-75">
+                    <span aria-hidden className="hidden text-grey-75 sm:inline">
                       |
                     </span>
                     <span>
@@ -89,7 +90,7 @@ function  VerifikasiBukti() {
             { value: 'menunggu', label: 'Ada ajuan menunggu' },
             { value: 'belum', label: 'Belum ada level terverifikasi' },
           ]}
-          className="w-[260px]"
+          className="w-full sm:w-[260px]"
         />
       </PageHeader>
       <div className="flex flex-col gap-6">

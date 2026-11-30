@@ -32,7 +32,7 @@ function ResetPassword() {
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-grey2-100 p-4 pb-14 font-sans">
       <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
-      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-16 motion-safe:animate-rise">
+      <div className="flex w-full max-w-[694px] justify-center rounded-xl bg-white px-6 py-10 sm:py-16 motion-safe:animate-rise">
         <form onSubmit={submit} className="flex w-full max-w-[414px] flex-col gap-10">
           <div className="flex flex-col gap-3 text-center">
             <h1 className="text-h1">Buat Kata Sandi Baru</h1>

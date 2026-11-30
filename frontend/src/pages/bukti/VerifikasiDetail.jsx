@@ -126,8 +126,8 @@ function VerifikasiDetail() {
       <Memuat dari={muat} bentuk="detail" />
       <PageHeader back="/verifikasi-bukti-dukung" title="Verifikasi Bukti Dukung Kegiatan" />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(440px,2fr)_3fr]">
-        <div className="flex flex-col gap-6 rounded-lg bg-white p-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(440px,2fr)_3fr]">
+        <div className="flex flex-col gap-6 rounded-lg bg-white p-4 sm:p-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <h2 className="text-h3">{k.nama}</h2>
@@ -135,7 +135,7 @@ function VerifikasiDetail() {
                 Indikator {indikator.nomor}: {indikator.nama}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center gap-6 max-sm:gap-y-3">
               <StatusBukti status={bukti.status} label={bukti.status === 'menunggu' ? 'Belum diverifikasi' : undefined} className="text-small" />
               <p className="font-light text-grey-200">Pengaju: <span className="font-semibold">{bukti.pengaju ?? '-'}</span></p>
             </div>
@@ -151,10 +151,10 @@ function VerifikasiDetail() {
                 type="button"
                 onClick={() => setDipilih(i)}
                 aria-pressed={i === dipilih}
-                className={`rounded-md p-5 text-left ${i === dipilih ? 'border-2 border-grey-500 bg-lime-300' : 'border border-grey-75 bg-white'}`}
+                className={`rounded-md p-4 text-left sm:p-5 ${i === dipilih ? 'border-2 border-grey-500 bg-lime-300' : 'border border-grey-75 bg-white'}`}
               >
                 <span className="flex items-center gap-2">
-                  <img src={fileIcon} alt="" width={24} height={24} />
+                  <img src={fileIcon} alt="" width={24} height={24} className="shrink-0" />
                   <span className="flex min-w-0 flex-col gap-2">
                     <span className="truncate text-small font-semibold">{f.nama}</span>
                     <span className="text-caption whitespace-pre-wrap text-grey-200">{metaBerkas(f)}</span>
@@ -170,7 +170,8 @@ function VerifikasiDetail() {
               <h3 className="font-semibold">Daftar Periksa per Level</h3>
               <p className="text-small text-grey-200">Kegiatan ini diajukan untuk Level {levelAktif}. Level lain tidak dapat dipilih.</p>
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            {/* Di mobile hanya level yang diajukan yang menampilkan nama, karena lima nama tidak muat sebaris */}
+            <div className="flex gap-2 sm:grid sm:grid-cols-5">
               {LEVELS.map((nama, i) => {
                 const n = i + 1
                 const aktif = n === levelAktif
@@ -181,11 +182,11 @@ function VerifikasiDetail() {
                     disabled={!aktif}
                     aria-pressed={aktif}
                     className={`flex h-[65px] flex-col items-center justify-center gap-1 rounded-md disabled:opacity-40 ${
-                      aktif ? 'border-2 border-grey-500 bg-lime-300 text-grey-500' : 'bg-grey-500 text-lime-300'
+                      aktif ? 'border-2 border-grey-500 bg-lime-300 text-grey-500 max-sm:px-3' : 'bg-grey-500 text-lime-300 max-sm:flex-1'
                     }`}
                   >
                     <span className="font-semibold">{n}</span>
-                    <span className="text-caption">{nama}</span>
+                    <span className={`text-caption ${aktif ? '' : 'max-sm:sr-only'}`}>{nama}</span>
                     {aktif && <span className="text-caption font-semibold">Diajukan</span>}
                   </button>
                 )
@@ -209,7 +210,7 @@ function VerifikasiDetail() {
             <p className="font-semibold">
               Persyaratan Level {levelAktif} : {checked.filter(Boolean).length} dari {checked.length} terpenuhi
             </p>
-            <button type="button" onClick={() => setPedoman(true)} className={buttonClass('secondary', 'sm')}>
+            <button type="button" onClick={() => setPedoman(true)} className={`${buttonClass('secondary', 'sm')} max-sm:h-10 max-sm:w-full`}>
               <img src={bookIcon} alt="" width={19} height={19} />
               Lihat Pedoman Indikator
             </button>
@@ -254,14 +255,14 @@ function VerifikasiDetail() {
           )}
         </div>
 
-        <section className="sticky top-6 flex min-h-[600px] flex-col overflow-hidden rounded-lg bg-grey-500 xl:h-[909px]">
-          <header className="flex items-center justify-between gap-4 px-8 py-6">
+        <section className="sticky top-6 flex min-h-[480px] flex-col overflow-hidden rounded-lg bg-grey-500 sm:min-h-[600px] xl:h-[909px]">
+          <header className="flex items-center justify-between gap-4 px-4 py-4 sm:px-8 sm:py-6">
             <p className="flex min-w-0 items-center gap-4 text-white">
-              <img src={fileWhite} alt="" width={24} height={24} />
+              <img src={fileWhite} alt="" width={24} height={24} className="shrink-0" />
               <span className="truncate">{file?.nama ?? 'Tidak ada berkas'}</span>
             </p>
             {url && (
-              <a href={url} target="_blank" rel="noreferrer" aria-label="Buka berkas di tab baru">
+              <a href={url} target="_blank" rel="noreferrer" aria-label="Buka berkas di tab baru" className="shrink-0">
                 <img src={externalIcon} alt="" width={24} height={24} />
               </a>
             )}

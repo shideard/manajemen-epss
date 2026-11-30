@@ -181,6 +181,7 @@ export function Select({ className = '', children, ...props }) {
 
 // Dropdown filter (di atas kotak lime/peta) dengan daftar opsi bergaya aplikasi, bukan daftar native browser.
 // options = [{ value, label }]; opsi value "" (mis. "Semua tahun") tampil seperti placeholder saat terpilih.
+// Dengan icon, di mobile daftarnya selebar induk `relative` terdekat: beri className `max-sm:static` dan jadikan toolbar-nya `relative`.
 // className = wadah (lebar), tombolClass = tambahan class kotak pemicunya (mis. garis tepi)
 export function Dropdown({ value, options, onChange, label, className = '', tombolClass = '', suffix = '', children, icon, dots = false, size = 'medium' }) {
   const [open, setOpen] = useState(false)
@@ -241,7 +242,7 @@ export function Dropdown({ value, options, onChange, label, className = '', tomb
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute top-full z-20 mt-2 flex max-h-96 origin-top flex-col gap-1 overflow-y-auto rounded-lg bg-white p-2 shadow-lg ${icon ? 'right-0 w-[300px] max-w-[calc(100vw-2rem)]' : 'left-0 w-full'}`}
+            className={`absolute top-full z-20 mt-2 flex max-h-96 origin-top flex-col gap-1 overflow-y-auto rounded-lg bg-white p-2 shadow-lg ${icon ? 'right-0 w-[300px] max-w-[calc(100vw-2rem)] max-sm:inset-x-0 max-sm:w-auto' : 'left-0 w-full'}`}
           >
             {options.map((o) => {
               const dipilih = o.value === value
@@ -271,9 +272,9 @@ export function Dropdown({ value, options, onChange, label, className = '', tomb
 // Kepala gelap semua pop-up (Modal, form Rencana Kegiatan, panel Daftar Indikator)
 export function DialogHeader({ title, onClose, closeLabel = 'Tutup', className = '' }) {
   return (
-    <header className={`flex min-h-16 shrink-0 items-center justify-between gap-4 bg-grey-500 px-8.5 py-4 ${className}`}>
-      <h2 className="text-h3 text-white">{title}</h2>
-      <button type="button" onClick={onClose} aria-label={closeLabel}>
+    <header className={`flex min-h-16 shrink-0 items-center justify-between gap-4 bg-grey-500 px-4 py-4 sm:px-8.5 ${className}`}>
+      <h2 className="min-w-0 text-h3 text-white">{title}</h2>
+      <button type="button" onClick={onClose} aria-label={closeLabel} className="shrink-0 max-sm:-m-2 max-sm:p-2">
         <img src={closeIcon} alt="" width={24} height={24} />
       </button>
     </header>
@@ -294,7 +295,7 @@ export function Modal({ title, width = 833, onClose, children }) {
       ref={dialogRef}
       onClose={onClose}
       style={{ width: `min(${width}px, calc(100vw - 2rem))` }}
-      className="m-auto max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg bg-white font-sans shadow-lg backdrop:bg-grey-500/40"
+      className="m-auto max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg bg-white font-sans shadow-lg backdrop:bg-grey-500/40"
     >
       <DialogHeader title={title} onClose={onClose} className="sticky top-0 z-10" />
       {children}
@@ -302,13 +303,14 @@ export function Modal({ title, width = 833, onClose, children }) {
   )
 }
 
+// Di mobile kedua tombol berbagi lebar pop-up sama rata
 export function ModalActions({ onCancel, submitLabel = 'Simpan' }) {
   return (
     <div className="flex justify-end gap-4 pt-6">
-      <button type="button" onClick={onCancel} className={`min-w-30 ${buttonClass('secondary')}`}>
+      <button type="button" onClick={onCancel} className={`min-w-30 max-sm:flex-1 ${buttonClass('secondary')}`}>
         Batal
       </button>
-      <button type="submit" className={`min-w-30 ${buttonClass()}`}>
+      <button type="submit" className={`min-w-30 max-sm:flex-1 ${buttonClass()}`}>
         {submitLabel}
       </button>
     </div>
@@ -432,11 +434,11 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Ya, lanjutkan', 
   const tutup = loading ? () => {} : onClose
   return (
     <Modal title={title} width={520} onClose={tutup}>
-      <div className="flex flex-col gap-4 px-8.5 pt-7 pb-8">
+      <div className="flex flex-col gap-4 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8">
         <p className="leading-snug">{message}</p>
         <FormError>{error}</FormError>
         <div className="flex flex-wrap justify-end gap-4 pt-4">
-          <button type="button" onClick={tutup} disabled={loading} className={`min-w-30 ${buttonClass('secondary')}`}>
+          <button type="button" onClick={tutup} disabled={loading} className={`min-w-30 max-sm:grow ${buttonClass('secondary')}`}>
             Batal
           </button>
           <button
@@ -444,7 +446,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Ya, lanjutkan', 
             onClick={lanjut}
             disabled={loading}
             aria-busy={loading}
-            className={`min-w-30 ${buttonClass(danger ? 'danger' : 'primary')}`}
+            className={`min-w-30 max-sm:grow ${buttonClass(danger ? 'danger' : 'primary')}`}
           >
             {loading && <Spinner />}
             {loading ? 'Memproses...' : confirmLabel}
@@ -537,7 +539,7 @@ export function Pagination({ page, pageCount, onChange }) {
   // Hanya halaman pertama, aktif, dan terakhir; sisanya diringkas jadi '…'
   const numbers = halamanTerlihat(page, pageCount)
   return (
-    <nav aria-label="Halaman" className="mx-auto flex h-[40px] w-[331px] items-center justify-between overflow-hidden rounded-lg bg-grey-300">
+    <nav aria-label="Halaman" className="mx-auto flex h-[40px] w-[331px] max-w-full items-center justify-between overflow-hidden rounded-lg bg-grey-300">
       <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="Halaman sebelumnya" className="cursor-pointer disabled:opacity-40">
         <img src={arrowLeft} alt="" width={40} height={40} />
       </button>

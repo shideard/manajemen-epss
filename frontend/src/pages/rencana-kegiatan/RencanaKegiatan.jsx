@@ -83,7 +83,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
   }, [open])
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative shrink-0 max-sm:static">
       <button
         type="button"
         ref={pemicuRef}
@@ -101,7 +101,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
         )}
       </button>
       {open && (
-        <div role="dialog" aria-label="Filter rencana kegiatan" className="absolute top-full right-0 z-20 mt-2 flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-lg bg-white p-5 shadow-lg">
+        <div role="dialog" aria-label="Filter rencana kegiatan" className="absolute top-full right-0 z-20 mt-2 flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-lg bg-white p-5 shadow-lg max-sm:inset-x-0 max-sm:w-auto">
           <p className="font-semibold">Filter</p>
           {children}
           <button type="button" onClick={onReset} disabled={!jumlahAktif} className={buttonClass(jumlahAktif ? 'primary' : 'outline')}>
@@ -196,7 +196,8 @@ function RencanaKegiatan() {
       {formLoadError && <p role="alert" className="text-small text-red-500">{formLoadError}</p>}
 
       <section className="rounded-lg border-5 border-dashed border-lime-500 bg-lime-300 px-2.5 pt-6 pb-2.5">
-        <div className="mb-6 flex flex-wrap items-center gap-3 px-5">
+        {/* relative: di mobile panel filter & urutan dibuka selebar toolbar ini supaya tidak keluar layar */}
+        <div className="relative mb-6 flex flex-wrap items-center gap-3 px-5">
           <div role="group" aria-label="Tampilan" className="flex shrink-0 gap-1 rounded-md bg-grey2-75 p-1">
             {TAMPILAN.map((t) => (
               <button
@@ -233,7 +234,7 @@ function RencanaKegiatan() {
               }}
               options={PILIHAN_URUTAN}
               suffix={` - ${arahUrutan === 'asc' ? 'Ascending' : 'Descending'}`}
-              className="w-[47px] shrink-0"
+              className="w-[47px] shrink-0 max-sm:static"
               tombolClass="justify-center px-0!"
               icon={<ArrowDownUp aria-hidden size={24} />}
               dots
