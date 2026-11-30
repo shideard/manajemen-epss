@@ -510,7 +510,7 @@ export function Pagination({ page, pageCount, onChange }) {
   // Hanya halaman pertama, aktif, dan terakhir; sisanya diringkas jadi '…'
   const numbers = halamanTerlihat(page, pageCount)
   return (
-    <nav aria-label="Halaman" className="mx-auto flex h-[40px] w-[331px] items-center justify-between overflow-hidden rounded-lg bg-grey-300">
+    <nav aria-label="Halaman" className="mx-auto flex h-[40px] w-[331px] max-w-full items-center justify-between overflow-hidden rounded-lg bg-grey-300">
       <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="Halaman sebelumnya" className="cursor-pointer disabled:opacity-40">
         <img src={arrowLeft} alt="" width={40} height={40} />
       </button>
