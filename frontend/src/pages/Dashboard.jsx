@@ -12,7 +12,7 @@ import closeCircle from '../assets/icons/close-circle-line.svg'
 import timeIcon from '../assets/icons/time-line.svg'
 import checkCircle from '../assets/icons/checkbox-circle-line.svg'
 
-const GRADIENT = 'bg-linear-to-b from-green-500 to-grey-500 bg-clip-text font-bold text-transparent'
+const GRADIENT = 'bg-linear-to-b from-green-600 to-grey-500 bg-clip-text font-bold text-transparent'
 
 const STATUS_KEGIATAN = {
   'Belum Mulai': { tone: 'red', icon: closeCircle },
@@ -59,7 +59,7 @@ function Selisih({ label, value, keterangan }) {
   return (
     <div className="flex flex-col gap-1 rounded-md bg-white px-3 py-3 sm:px-4">
       <p className="text-small text-grey-200">{label}</p>
-      <p className={`text-h2 ${value == null ? 'text-grey-200' : value >= 0 ? 'text-green-500' : 'text-red-400'}`}>
+      <p className={`text-h2 ${value == null ? 'text-grey-200' : value >= 0 ? 'text-green-600' : 'text-red-400'}`}>
         <CountUp value={value} format={bertanda} />
       </p>
       {keterangan && <p className="text-caption text-grey-200">{keterangan}</p>}
@@ -119,7 +119,7 @@ function Dashboard() {
   return (
     <div className="flex w-full flex-col gap-8">
       <Memuat dari={muat} />
-      <PageHeader title={`Selamat datang, ${user.name}!`} subtitle={`Pantau capaian ${aktif.nama}.`} />
+      <PageHeader title={`Selamat datang, ${user.name}!`} subtitle={`Pantau capaian ${aktif.nama}${sisaHari == null ? '' : `, ${sisaHari} hari lagi menuju batas unggah bukti dukung`}.`} />
       <hr className="border-grey-75" />
 
       <section className="@container flex flex-col gap-6">
@@ -147,7 +147,7 @@ function Dashboard() {
               <div role="img" aria-label={`IPS Bayangan ${angka(ips)} dari skala 1 sampai 5, target ${angka(aktif.target)}`}>
                 <div className="relative pt-9">
                   <span className="absolute top-0 flex -translate-x-1/2 flex-col items-center gap-1" style={{ left: skala(aktif.target) }}>
-                    <span className="rounded-sm bg-white px-2 py-0.5 text-caption font-semibold whitespace-nowrap text-grey-500">Target {angka(aktif.target)}</span>
+                    <span className="rounded-sm bg-white px-2 py-0.5 text-small font-semibold whitespace-nowrap text-grey-500">Target {angka(aktif.target)}</span>
                     <span className="h-3 w-0.5 bg-white" />
                   </span>
                   <div className="relative h-3 overflow-hidden rounded-full bg-grey-200">
@@ -165,7 +165,7 @@ function Dashboard() {
                   {RENTANG.map(([bawah, atas, nama]) => (
                     <span
                       key={nama}
-                      className={`flex shrink-0 justify-center text-center text-caption max-[350px]:last:justify-start ${nama === predikat(ips) ? 'font-semibold text-lime-300' : 'text-grey-75'}`}
+                      className={`flex shrink-0 justify-center text-center text-small max-[350px]:last:justify-start ${nama === predikat(ips) ? 'font-semibold text-lime-300' : 'text-grey-75'}`}
                       style={{ width: `${((atas - bawah) / 4) * 100}%` }}
                     >
                       {nama}
@@ -489,7 +489,7 @@ function Dashboard() {
                       </div>
                       <span
                         className={`col-start-2 row-start-2 w-14 text-right text-body font-semibold sm:row-start-1 ${row.indikatorId ? '' : 'max-sm:hidden'} ${
-                          dampak > 0 ? 'text-green-500' : 'text-grey-75'
+                          dampak > 0 ? 'text-green-600' : 'text-grey-75'
                         }`}
                       >
                         {bertanda(dampak)}
