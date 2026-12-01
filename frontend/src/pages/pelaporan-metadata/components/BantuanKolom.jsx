@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, ChevronUp, Sparkles, X } from 'lucide-react'
 import { kataKunciCocok, peringkatContoh } from '../lib/narasiHelper'
 
+// Batas jumlah contoh yang ditampilkan sekaligus; sisanya bisa dibuka sendiri.
+const BATAS_AWAL_CONTOH = 4
+
 /**
  * Bantuan penulisan satu kolom naratif pada editor tabel MS-Ind dan MS-Var.
  *
@@ -41,6 +44,7 @@ function BantuanKolom({
   // Dialog konfirmasi muncul bila textarea sudah berisi teks lain.
   const [teksMenunggu, setTeksMenunggu] = useState(null)
   const [pratinjau, setPratinjau] = useState(true)
+  const [semuaContoh, setSemuaContoh] = useState(false)
   const wadahRef = useRef(null)
   const idDasar = useId()
 
@@ -62,6 +66,9 @@ function BantuanKolom({
     [daftarContoh, konteks?.nama],
   )
   const tampilContoh = polaAktif === null && daftarContoh.length > 0
+  // Daftar contoh yang dirender: dibatasi bila contohnya banyak.
+  const contohTampil = semuaContoh ? contohUrut : contohUrut.slice(0, BATAS_AWAL_CONTOH)
+  const sisaContoh = contohUrut.length - contohTampil.length
 
   function bukaPola(id) {
     if (polaAktif === id) {
@@ -174,7 +181,7 @@ function BantuanKolom({
                     </p>
                   )}
                   <p className="text-[11px] leading-snug text-grey-100">{catatanContoh}</p>
-                  {contohUrut.map((contoh) => (
+                  {contohTampil.map((contoh) => (
                     <div key={contoh.id} className="rounded-lg border border-grey-50 bg-white p-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-[11px] font-semibold text-grey-200">
@@ -197,6 +204,15 @@ function BantuanKolom({
                       <p className="mt-1 text-[12px] leading-relaxed text-grey-300">{contoh.teks}</p>
                     </div>
                   ))}
+                  {sisaContoh > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSemuaContoh(true)}
+                      className="self-start rounded-md border border-grey-75 bg-white px-2.5 py-1 text-[11px] font-semibold text-grey-200 transition hover:text-grey-300"
+                    >
+                      Tampilkan {sisaContoh} contoh lainnya
+                    </button>
+                  )}
                 </div>
               )}
 

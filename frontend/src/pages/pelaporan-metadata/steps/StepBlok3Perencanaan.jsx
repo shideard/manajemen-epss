@@ -2,6 +2,11 @@ import { useMemo, useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import { JADWAL_GRUP, buatBarisJadwal, opsiTahun } from '../metadataData'
 import BantuanNarasi from '../components/BantuanNarasi'
+import BantuanKolom from '../components/BantuanKolom'
+import { polaVariabel, slotAwal, susunTeks, teksLengkap } from '../data/templateVariabel'
+
+// Helper pola redaksi variabel (editornya ada di Blok 3) untuk BantuanKolom.
+const HELPER_TEMPLATE = { susunTeks, slotAwal, teksLengkap }
 
 const OPSI_BULAN = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -548,6 +553,14 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                           value={v.definisi}
                           onChange={(e) => handleVariabelChange(v.id, 'definisi', e.target.value)}
                           className={kelasInput('definisi')}
+                        />
+                        <BantuanKolom
+                          label="Definisi Variabel"
+                          daftarPola={polaVariabel('definisi')}
+                          konteks={{ nama: v.nama }}
+                          nilai={v.definisi}
+                          onGanti={(teks) => handleVariabelChange(v.id, 'definisi', teks)}
+                          helper={HELPER_TEMPLATE}
                         />
                         {wajib('definisi') && <p className="text-[11px] text-red-500 mt-1">Wajib diisi.</p>}
                       </td>
