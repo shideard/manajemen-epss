@@ -287,16 +287,22 @@
    CetakMetadataLengkap.jsx). Persen pada kolom tabel di Chromium dihitung dari
    lebar tabel, sehingga kedua tabel rekap harus sama lebar — kalau tidak,
    rekap indikator (17 kolom, jumlah 100%) menyusut mengikuti lebar tabel
-   variabel yang lebih dulu tata letaknya. */
+   variabel yang lebih dulu tata letaknya.
+   `table-layout: fixed` wajib di sini (bukan di `.cetak-tabel-rekap` biasa)
+   karena aturan ini yang berlaku di dokumen cetak: tanpa itu lebar kolom dari
+   <colgroup> diabaikan. Font 7pt: kata terpanjang (mis. "Persentase",
+   "administrasi") harus muat utuh di kolom tersempit. */
 .cetak-dokumen .cetak-tabel-rekap {
   width: 100%;
+  table-layout: fixed;
+  font-size: 7pt;
 }
 
-/* `table-layout: fixed` menyelesaikan lebar kolom dari <colgroup> hanya bila
-   tidak ada sel yang mendorong lebar minimum lebih besar. Sel isi sudah
-   dipecah dengan `overflow-wrap: break-word`. Sel judul memakai
-   `width: 0; min-width: 0` (lihat `.cetak-tabel-rekap th` di bawah) supaya
-   judul vertikal yang tidak membungkus tidak ikut menentukan lebar kolom.
+/* `table-layout: fixed` (di aturan sebelumnya) menyelesaikan lebar kolom dari
+   `<colgroup>` hanya bila tidak ada sel yang mendorong lebar minimum lebih
+   besar. Sel isi sudah dipecah dengan `overflow-wrap: break-word`; judul
+   mendatar tidak memaksa lebar minimum karena `min-width: 0` (lihat
+   `.cetak-tabel-rekap th`).
 
    Kontainer query (`container-type: inline-size` + `100cqw`) pada lembar
    landscape TIDAK dipakai: terbukti membuat Chromium menata tabel dari lebar
@@ -454,63 +460,32 @@
   margin-bottom: 8px !important;
 }
 
-.cetak-tabel-rekap {
-  /* Lebar kolom rekap dideklarasikan di <colgroup> (lihat CetakMetadataLengkap.jsx)
-     supaya satu sumber angka berlaku untuk header maupun sel. */
-  table-layout: fixed;
-  width: 100%;
-  /* Isi sel tidak boleh melebar keluar kotaknya: kata yang lebih panjang dari
-     kolom (mis. "Persentase", "administrasi") tidak boleh terbelah menjadi dua
-     baris seperti "Persentas / e". Tabel memakai font sans; terlalu banyak kata
-     seperti itu di bawah 8pt, jadi ukurannya diturunkan sedikit agar kata utuh
-     muat di kolom tersempit. */
-  font-size: 6.5pt;
-}
-
-/* Isi rekap dipersempit padding-nya (aturan umum `.cetak-tabel td` di atas
-   memberi 4pt per sisi); sisa lebarnya milik teks. `overflow-wrap: break-word`
-   hanya memotong kata yang memang lebih lebar dari kolom — kata biasa utuh. */
 .cetak-tabel-rekap td {
   overflow-wrap: break-word;
   word-break: normal;
   hyphens: none;
-  padding: 2px 2px;
+  padding: 3px 3px;
+  vertical-align: top;
 }
 
-/* Judul kolom rekap diputar 90 derajat dan ditumpu di dasar sel (lihat
-   HeaderVertikal di CetakMetadataLengkap.jsx). Dengan 14-17 kolom pada halaman
-   landscape A4, header mendatar membuat kolom nama/definisi terlalu sempit
-   sehingga header maupun isi terpecah per suku kata.
-   Judul vertikal tidak membungkus dan bisa lebih panjang dari kolomnya (mis.
-   "Kegiatan Penghasil Variabel Pembangun"). Dengan `table-layout: fixed` sel
-   judul selebar isinya mendorong lebar minimum tabel keluar dari <colgroup>.
-   `min-width: 1px` mematikan batas minimum itu: judul yang lebih panjang
-   keluar dari sel (tetap terbaca) tanpa mengubah pembagian kolom. */
+/* Judul kolom rekap mendatar dan rata tengah, mengikuti contoh dokumen BPS:
+   judul panjang terlipat menjadi beberapa baris di dalam selnya. Latar abu-abu
+   tipis membedakan judul dari isi seperti pada contoh, termasuk baris judul
+   yang terulang di halaman berikutnya. */
 .cetak-tabel-rekap th {
-  vertical-align: bottom;
-  text-align: left !important;
-  overflow-wrap: normal;
+  text-align: center !important;
+  vertical-align: middle;
+  overflow-wrap: break-word;
   word-break: normal;
   hyphens: none;
-  width: 1px;
-  min-width: 1px;
-  /* Baris judul setinggi judul terpanjang; setiap <th> mengisi penuh tinggi
-     baris itu supaya judul pendek tetap punya ruang untuk judul vertikalnya. */
-  height: 100%;
-  /* Sel judul rekap cukup 1.5pt per sisi: lebar kolom dibutuhkan isi. */
-  padding: 2px 1.5px;
-}
-
-.cetak-th-vert {
-  display: inline-block;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  white-space: nowrap;
-  line-height: 1.15;
-}
-
-.cetak-tabel-rekap th.cetak-th-no {
-  text-align: center !important;
+  /* Lebar kolom milik <colgroup>; judul tidak boleh ikut menentukannya. */
+  min-width: 0;
+  background: #eef0f3;
+  /* 2px kiri-kanan (bukan 3px): padding tidak bisa dipecah, jadi ia menambah
+     lebar minimum sel dan sempat memaksa kata judul terbelah walau kolomnya
+     cukup menurut angka persen. */
+  padding: 4px 2px;
+  line-height: 1.25;
 }
 
 /* Kolom "No" berisi angka satu-dua digit saja. Padding sel ini menggelembungkan
@@ -519,10 +494,6 @@
 .cetak-tabel-rekap .cetak-th-no {
   padding-left: 0.5px;
   padding-right: 0.5px;
-}
-
-.cetak-tabel-rekap th.cetak-th-no .cetak-th-vert {
-  text-align: center;
 }
 .cetak-halaman-penutup {
   break-before: page;

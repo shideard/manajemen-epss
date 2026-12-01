@@ -404,9 +404,9 @@ function SeksiPengolahan({ blok7, blok8 }) {
 }
 
 // Lebar kolom rekap dalam persen — dipasang lewat <colgroup> agar header dan
-// isi memakai angka yang sama. Header diputar 90° supaya lebarnya milik isi:
-// kolom teks bebas (definisi, interpretasi, metode, referensi) mendapat porsi
-// terbesar, kolom pendek (no, ukuran, satuan, kode) cukup sempit.
+// isi memakai angka yang sama. Kolom teks bebas (definisi, interpretasi,
+// metode, referensi) mendapat porsi terbesar, kolom pendek (no, ukuran, satuan,
+// kode) cukup sempit.
 // Angkanya tidak harus berjumlah 100 — `bagiLebar` menormalkan lewat
 // pembulatan ke 2 desimal sehingga jumlah persis 100 dan tabel tidak
 // meninggalkan sisa lebar di kanan.
@@ -414,7 +414,10 @@ const LEBAR_KOLOM_VARIABEL = [3, 8, 8, 13, 7, 9, 6, 7, 4, 5.5, 7, 7.5, 9.5, 5.5]
 // Harus berisi tepat 17 angka — satu per kolom rekap indikator. Angka lebih
 // membuat <col> tambahan tanpa <th>/<td>: sisa lebar menganggur di kanan dan
 // tabel tidak pernah mencapai lebar halaman.
-const LEBAR_KOLOM_INDIKATOR = [2.3, 7.3, 6.6, 7, 7.2, 7.1, 5.6, 5.3, 5.2, 4.7, 5.9, 6.2, 5, 6.4, 5, 4.4, 5.4]
+// Angka dipilih agar kata terpanjang tiap sel masih utuh pada 7pt:
+// "Ketersediaan" (kol 11), "Masyarakat" (kol 13), "Pembangun" (kol 15), dan
+// "Kabupaten/" (kol 16, pecah wajar sesudah garis miring).
+const LEBAR_KOLOM_INDIKATOR = [2.3, 7, 6.4, 6.7, 7, 6.9, 5.4, 5.2, 5.1, 4.6, 6.4, 5.9, 5.4, 5.6, 5.5, 5.3, 5.3]
 
 // Persen dibulatkan ke 2 desimal; selisih pembulatan dimasukkan ke kolom
 // terlebar agar totalnya tepat 100.
@@ -438,15 +441,10 @@ function Colgroup({ kolom }) {
   )
 }
 
-// Judul kolom rekap diputar 90 derajat dan ditumpu di dasar sel. Dengan 14-17
-// kolom pada halaman landscape A4, header mendatar membuat kolom nama/definisi
-// terlalu sempit sehingga header maupun isi terpecah per suku kata.
-function HeaderVertikal({ label, rata = 'kiri' }) {
-  return (
-    <th className={rata === 'tengah' ? 'cetak-th-no' : undefined}>
-      <span className="cetak-th-vert">{label}</span>
-    </th>
-  )
+// Judul kolom rekap mendatar dan rata tengah, mengikuti contoh dokumen BPS:
+// judul panjang terlipat menjadi beberapa baris di dalam selnya sendiri.
+function HeaderKolom({ label, rata = 'kiri' }) {
+  return <th className={rata === 'tengah' ? 'cetak-th-no' : undefined}>{label}</th>
 }
 
 // Rekapitulasi Variabel: 14 kolom, halaman sendiri (landscape).
@@ -459,20 +457,20 @@ function RekapVariabel({ variabel }) {
         <Colgroup kolom={LEBAR_KOLOM_VARIABEL} />
         <thead>
           <tr>
-            <HeaderVertikal label="No" rata="tengah" />
-            <HeaderVertikal label="Nama Variabel" />
-            <HeaderVertikal label="Alias" />
-            <HeaderVertikal label="Definisi" />
-            <HeaderVertikal label="Konsep" />
-            <HeaderVertikal label="Referensi Pemilihan" />
-            <HeaderVertikal label="Referensi Waktu" />
-            <HeaderVertikal label="Ukuran" />
-            <HeaderVertikal label="Satuan" />
-            <HeaderVertikal label="Tipe Data" />
-            <HeaderVertikal label="Klasifikasi Isian" />
-            <HeaderVertikal label="Aturan Validasi" />
-            <HeaderVertikal label="Kalimat Pertanyaan" />
-            <HeaderVertikal label="Apakah dapat diakses umum" />
+            <HeaderKolom label="No" rata="tengah" />
+            <HeaderKolom label="Nama Variabel" />
+            <HeaderKolom label="Alias" />
+            <HeaderKolom label="Definisi" />
+            <HeaderKolom label="Konsep" />
+            <HeaderKolom label="Referensi Pemilihan" />
+            <HeaderKolom label="Referensi Waktu" />
+            <HeaderKolom label="Ukuran" />
+            <HeaderKolom label="Satuan" />
+            <HeaderKolom label="Tipe Data" />
+            <HeaderKolom label="Klasifikasi Isian" />
+            <HeaderKolom label="Aturan Validasi" />
+            <HeaderKolom label="Kalimat Pertanyaan" />
+            <HeaderKolom label="Apakah dapat diakses umum" />
           </tr>
         </thead>
         <tbody>
@@ -510,22 +508,22 @@ function RekapIndikator({ baris }) {
         <thead>
           <tr>
             <th className="cetak-th-no">No</th>
-            <HeaderVertikal label="Nama Indikator" />
-            <HeaderVertikal label="Konsep" />
-            <HeaderVertikal label="Definisi" />
-            <HeaderVertikal label="Interpretasi" />
-            <HeaderVertikal label="Metode/Rumus Penghitungan" />
-            <HeaderVertikal label="Ukuran" />
-            <HeaderVertikal label="Satuan" />
-            <HeaderVertikal label="Klasifikasi Isian" />
-            <HeaderVertikal label="Apakah Indikator Komposit" />
-            <HeaderVertikal label="Publikasi Ketersediaan Indikator Pembangun" />
-            <HeaderVertikal label="Nama Indikator Pembangun" />
-            <HeaderVertikal label="Kegiatan Penghasil Variabel Pembangun" />
-            <HeaderVertikal label="Kode Kegiatan Penghasil Variabel Pembangun" />
-            <HeaderVertikal label="Nama Variabel Pembangun" />
-            <HeaderVertikal label="Level Estimasi" />
-            <HeaderVertikal label="Apakah dapat diakses umum" />
+            <HeaderKolom label="Nama Indikator" />
+            <HeaderKolom label="Konsep" />
+            <HeaderKolom label="Definisi" />
+            <HeaderKolom label="Interpretasi" />
+            <HeaderKolom label="Metode/Rumus Penghitungan" />
+            <HeaderKolom label="Ukuran" />
+            <HeaderKolom label="Satuan" />
+            <HeaderKolom label="Klasifikasi Isian" />
+            <HeaderKolom label="Apakah Indikator Komposit" />
+            <HeaderKolom label="Publikasi Ketersediaan Indikator Pembangun" />
+            <HeaderKolom label="Nama Indikator Pembangun" />
+            <HeaderKolom label="Kegiatan Penghasil Variabel Pembangun" />
+            <HeaderKolom label="Kode Kegiatan Penghasil Variabel Pembangun" />
+            <HeaderKolom label="Nama Variabel Pembangun" />
+            <HeaderKolom label="Level Estimasi" />
+            <HeaderKolom label="Apakah dapat diakses umum" />
           </tr>
         </thead>
         <tbody>
