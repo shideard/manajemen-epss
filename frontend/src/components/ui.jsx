@@ -369,6 +369,8 @@ export function Memuat({ dari, layar = false, bentuk = 'dashboard' }) {
       role="status"
       aria-live="polite"
       aria-busy="true"
+      // Penanda untuk layout: selama kerangka ini ada, hak cipta disembunyikan (lihat AppLayout)
+      data-memuat
       className={`absolute inset-x-0 top-0 z-10 flex min-h-full animate-none flex-col gap-8 ${kanban ? 'rounded-lg bg-white p-4' : 'bg-grey2-100'}`}
     >
       <span className="sr-only">Memuat data…</span>

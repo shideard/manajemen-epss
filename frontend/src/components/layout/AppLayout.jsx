@@ -101,13 +101,13 @@ function AppLayout({ bare = false }) {
 
   if (bare) {
     return (
-      <main className="relative flex min-h-screen flex-col bg-grey2-100 px-4 py-25.5 font-sans sm:px-10 xl:px-15">
+      <main className="group/main relative flex min-h-screen flex-col bg-grey2-100 px-4 py-25.5 font-sans sm:px-10 xl:px-15">
         <div className="stagger relative">
           <BatasGalat>
             <Outlet context={{ user, home: menuPaths[0] }} />
           </BatasGalat>
         </div>
-        <HakCipta className="relative mt-auto pt-16 text-center" />
+        <HakCipta className="relative mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
         <button type="button" onClick={logout} className="fixed bottom-[34px] left-[19px] flex items-center gap-2 font-semibold text-grey-500">
           <img src={accountIcon} alt="" width={53} height={53} className="brightness-0" />
           Keluar
@@ -127,7 +127,7 @@ function AppLayout({ bare = false }) {
       </a>
       <Sidebar user={user} onLogout={logout} ringkas={ringkas} open={menuMobile} onClose={() => setMenuMobile(false)} />
       {/* Laci mobile terbuka → konten di belakangnya tidak bisa difokus/diklik, Tab tetap di laci */}
-      <main inert={menuMobile} className={`flex min-w-0 flex-1 flex-col px-4 pt-6.5 pb-24 font-sans transition-[padding] duration-300 ease-out-quint sm:px-6 lg:px-10 ${panelKanan ? 'lg:pr-115' : ''}`}>
+      <main inert={menuMobile} className={`group/main flex min-w-0 flex-1 flex-col px-4 pt-6.5 pb-24 font-sans transition-[padding] duration-300 ease-out-quint sm:px-6 lg:px-10 ${panelKanan ? 'lg:pr-115' : ''}`}>
         <div className="flex items-start gap-2">
           {/* Di bawah lg sidebar disembunyikan dan dibuka sebagai laci lewat tombol ini */}
           <button
@@ -154,8 +154,8 @@ function AppLayout({ bare = false }) {
             <Outlet context={{ user, setPanelKanan }} />
           </BatasGalat>
         </div>
-        {/* mt-auto: selalu di dasar layar, jadi tidak melompat saat isi halaman masih dimuat atau pendek */}
-        <HakCipta className="mt-auto pt-16 text-center" />
+        {/* mt-auto: selalu di dasar layar. Selama kerangka muat (data-memuat) tampil, disembunyikan tapi tetap memakan tempat */}
+        <HakCipta className="mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
       </main>
       {dialogKonfirmasi}
     </div>
