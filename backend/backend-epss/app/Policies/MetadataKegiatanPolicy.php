@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
-use App\Models\User;
 use App\Enums\UserRole;
 use App\Models\MetadataKegiatan;
+use App\Models\User;
 
 /**
  * Hak akses Metadata Statistik Sektoral:
