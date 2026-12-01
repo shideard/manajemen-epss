@@ -22,8 +22,9 @@ function nilaiOtomatis(kunci, konteks) {
 
 /**
  * Bentuk satu entri template dari katalog.
- * `pola.pattern` memakai placeholder `[label]`; di sini diubah menjadi
- * `{key}` supaya bisa disusun oleh `susunTeks`.
+ * Pola boleh ditulis langsung dengan `{key}` slot (disarankan, supaya tidak
+ * bergantung pada kecocokan label). Placeholder gaya lama `[label]` tetap
+ * dikonversi bila labelnya persis sama dengan label slot.
  */
 function buatTemplate({ id, field, judul, pattern, slot, catatan }) {
   const teks = pattern.replace(/\[([^\]]+)\]/g, (_, label) => {
@@ -39,8 +40,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-DEF-001',
     field: 'definisi',
     judul: 'Definisi ringkas',
-    pattern:
-      '[Nama indikator] adalah [konsep/ukuran] yang digunakan untuk [tujuan atau aspek yang diukur].',
+    pattern: '{nama} adalah {konsep} yang digunakan untuk {tujuan}.',
     slot: [
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
       { key: 'konsep', label: 'Konsep/ukuran' },
@@ -52,8 +52,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-DEF-002',
     field: 'definisi',
     judul: 'Ukuran/indeks penilaian',
-    pattern:
-      '[Nama indikator] merupakan [ukuran/indeks] untuk menilai [kondisi, kualitas, tingkat, atau kinerja] [subjek/objek].',
+    pattern: '{nama} merupakan {jenis} untuk menilai {konstruk} {subjek}.',
     slot: [
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
       { key: 'jenis', label: 'Jenis ukuran (ukuran/indeks)' },
@@ -66,7 +65,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-DEF-003',
     field: 'definisi',
     judul: 'Konsep dan cakupan',
-    pattern: '[Nama konsep/variabel] adalah [pengertian atau batasan konsep], yang mencakup [cakupan/komponen utama].',
+    pattern: '{nama} adalah {pengertian}, yang mencakup {cakupan}.',
     slot: [
       { key: 'nama', label: 'Nama konsep/indikator', otomatis: 'nama' },
       { key: 'pengertian', label: 'Pengertian/batasan konsep' },
@@ -81,8 +80,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-INT-001',
     field: 'interpretasi',
     judul: 'Arah positif umum',
-    pattern:
-      'Semakin tinggi nilai [nama_indikator], semakin baik [aspek/kondisi yang diukur] di [wilayah].',
+    pattern: 'Semakin tinggi nilai {nama}, semakin baik {aspek} di {wilayah}.',
     slot: [
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
       { key: 'aspek', label: 'Aspek/kondisi yang diukur' },
@@ -94,8 +92,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-INT-002',
     field: 'interpretasi',
     judul: 'Proporsi/cakupan',
-    pattern:
-      'Semakin tinggi [persentase/nilai indikator], semakin besar [jumlah/proporsi] [populasi atau objek] yang [memenuhi kondisi/akses/partisipasi tertentu].',
+    pattern: 'Semakin tinggi {nama}, semakin besar {jumlah} {populasi} yang {kondisi}.',
     slot: [
       { key: 'nama', label: 'Persentase/nilai indikator', otomatis: 'nama' },
       { key: 'jumlah', label: 'Jumlah/proporsi' },
@@ -108,8 +105,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-INT-003',
     field: 'interpretasi',
     judul: 'Indeks/skor',
-    pattern:
-      'Nilai [nama_indikator] yang lebih tinggi menunjukkan [kondisi/kapasitas/kinerja] [subjek] yang lebih [baik/tinggi].',
+    pattern: 'Nilai {nama} yang lebih tinggi menunjukkan {konstruk} {subjek} yang lebih {arah}.',
     slot: [
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
       { key: 'konstruk', label: 'Kondisi/kapasitas/kinerja' },
@@ -123,7 +119,7 @@ export const TEMPLATE_INDIKATOR = [
     field: 'interpretasi',
     judul: 'Rentang dan kategori',
     pattern:
-      'Nilai [nama_indikator] berada pada rentang [nilai minimum]–[nilai maksimum], dengan kategori [kategori/klasifikasi] sebagai berikut: [rincian kategori].',
+      'Nilai {nama} berada pada rentang {minimum}–{maksimum}, dengan kategori {kategori} sebagai berikut: {rincian}.',
     slot: [
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
       { key: 'minimum', label: 'Nilai minimum' },
@@ -137,8 +133,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-INT-005',
     field: 'interpretasi',
     judul: 'Tingkat/intensitas fenomena',
-    pattern:
-      'Semakin tinggi nilai [nama_indikator], semakin tinggi [fenomena/komponen] yang diukur oleh indikator tersebut.',
+    pattern: 'Semakin tinggi nilai {nama}, semakin tinggi {fenomena} yang diukur oleh indikator tersebut.',
     slot: [
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
       { key: 'fenomena', label: 'Fenomena/komponen yang diukur' },
@@ -149,8 +144,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-INT-006',
     field: 'interpretasi',
     judul: 'Kinerja/capaian',
-    pattern:
-      'Semakin tinggi [nilai/persentase] [nama_indikator], semakin baik [kinerja/tingkat pencapaian] [instansi/objek] dalam [tujuan/fungsi yang diukur].',
+    pattern: 'Semakin tinggi {bentuk} {nama}, semakin baik {kinerja} {instansi} dalam {tujuan}.',
     slot: [
       { key: 'bentuk', label: 'Bentuk nilai (nilai/persentase)' },
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
@@ -166,7 +160,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-MET-001',
     field: 'metodeRumus',
     judul: 'Rasio/persentase',
-    pattern: '[Jumlah pembilang] dibagi [jumlah penyebut], kemudian dikalikan [faktor pengali]%.',
+    pattern: '{pembilang} dibagi {penyebut}, kemudian dikalikan {pengali}%.',
     slot: [
       { key: 'pembilang', label: 'Jumlah pembilang' },
       { key: 'penyebut', label: 'Jumlah penyebut' },
@@ -178,8 +172,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-MET-002',
     field: 'metodeRumus',
     judul: 'Persentase cakupan',
-    pattern:
-      '[Jumlah/total komponen yang memenuhi kriteria] dibagi [jumlah/total populasi atau objek yang menjadi dasar penghitungan], dikali 100%.',
+    pattern: '{komponen} dibagi {populasi}, dikali 100%.',
     slot: [
       { key: 'komponen', label: 'Komponen yang memenuhi kriteria' },
       { key: 'populasi', label: 'Populasi/objek dasar' },
@@ -190,8 +183,7 @@ export const TEMPLATE_INDIKATOR = [
     id: 'MSIND-MET-003',
     field: 'metodeRumus',
     judul: 'Penilaian/agregasi komponen',
-    pattern:
-      'Nilai [nama indikator] dihitung berdasarkan [komponen/variabel penilaian] sesuai [pedoman/metode/sumber penilaian].',
+    pattern: 'Nilai {nama} dihitung berdasarkan {komponen} sesuai {pedoman}.',
     slot: [
       { key: 'nama', label: 'Nama indikator', otomatis: 'nama' },
       { key: 'komponen', label: 'Komponen/variabel penilaian' },

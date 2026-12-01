@@ -19,7 +19,8 @@ function nilaiOtomatis(kunci, konteks) {
   return ''
 }
 
-/** Ubah `[label]` pada pola panduan menjadi `{key}`. */
+/** Ubah `[label]` gaya lama pada pola menjadi `{key}` (pola sekarang ditulis
+ * langsung dengan `{key}`; fungsi ini hanya jaring pengaman). */
 function buatTemplate({ id, field, judul, pattern, slot, catatan }) {
   const teks = pattern.replace(/\[([^\]]+)\]/g, (_, label) => {
     const cocok = slot.find((s) => s.label.toLowerCase() === label.toLowerCase())
@@ -35,7 +36,7 @@ export const TEMPLATE_VARIABEL = [
     field: 'definisi',
     judul: 'Definisi konseptual',
     pattern:
-      '[Nama variabel] adalah [pengertian/konsep variabel] yang digunakan untuk menggambarkan [karakteristik/objek yang diamati].',
+      '{nama} adalah {konsep} yang digunakan untuk menggambarkan {objek}.',
     slot: [
       { key: 'nama', label: 'Nama variabel', otomatis: 'nama' },
       { key: 'konsep', label: 'Pengertian/konsep variabel' },
@@ -48,8 +49,7 @@ export const TEMPLATE_VARIABEL = [
     id: 'MSVAR-DEF-002',
     field: 'definisi',
     judul: 'Jumlah objek/unit',
-    pattern:
-      '[Nama variabel] adalah jumlah [objek/unit] yang [kriteria/status] di [wilayah] pada [periode].',
+    pattern: '{nama} adalah jumlah {objek} yang {kriteria} di {wilayah} pada {periode}.',
     slot: [
       { key: 'nama', label: 'Nama variabel', otomatis: 'nama' },
       { key: 'objek', label: 'Objek/unit' },
@@ -64,8 +64,7 @@ export const TEMPLATE_VARIABEL = [
     id: 'MSVAR-DEF-003',
     field: 'definisi',
     judul: 'Batasan operasional',
-    pattern:
-      '[Nama variabel] adalah [ukuran/batasan operasional], yang dihitung berdasarkan [acuan/periode/cara penentuan].',
+    pattern: '{nama} adalah {batasan}, yang dihitung berdasarkan {acuan}.',
     slot: [
       { key: 'nama', label: 'Nama variabel', otomatis: 'nama' },
       { key: 'batasan', label: 'Ukuran/batasan operasional' },
@@ -79,7 +78,7 @@ export const TEMPLATE_VARIABEL = [
     id: 'MSVAR-Q-001',
     field: 'kalimatPertanyaan',
     judul: 'Pertanyaan kuantitatif',
-    pattern: 'Berapa jumlah [objek/unit] di [wilayah] pada [periode]?',
+    pattern: 'Berapa jumlah {objek} di {wilayah} pada {periode}?',
     slot: [
       { key: 'objek', label: 'Objek/unit' },
       { key: 'wilayah', label: 'Wilayah' },
@@ -91,7 +90,7 @@ export const TEMPLATE_VARIABEL = [
     id: 'MSVAR-Q-002',
     field: 'kalimatPertanyaan',
     judul: 'Pertanyaan ya/tidak',
-    pattern: 'Apakah [subjek/objek] [memenuhi kondisi/kriteria] di [wilayah/periode]?',
+    pattern: 'Apakah {subjek} {kondisi} di {wilayah}?',
     slot: [
       { key: 'subjek', label: 'Subjek/objek' },
       { key: 'kondisi', label: 'Kondisi/kriteria' },
@@ -103,7 +102,7 @@ export const TEMPLATE_VARIABEL = [
     id: 'MSVAR-Q-003',
     field: 'kalimatPertanyaan',
     judul: 'Pertanyaan kategori',
-    pattern: 'Apa [kategori/karakteristik] [subjek/objek] yang [konteks/batasan]?',
+    pattern: 'Apa {kategori} {subjek} yang {konteks}?',
     slot: [
       { key: 'kategori', label: 'Kategori/karakteristik' },
       { key: 'subjek', label: 'Subjek/objek' },
