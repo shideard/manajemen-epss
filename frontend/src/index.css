@@ -225,26 +225,239 @@
   }
 }
 
-/* ---------- Cetak / simpan PDF (tombol "Download PDF" di Ringkasan) ----------
-   Hanya halaman yang sedang terbuka yang ikut tercetak. Sidebar, topbar, tombol
-   navigasi, dan panel transien disembunyikan lewat atribut data-cetak-sembunyi
-   supaya tidak perlu mengubah class tiap komponen. */
-.cetak-saja {
+/* ---------- Cetak / simpan PDF (tombol "PDF" di daftar pelaporan) ----------
+   Dokumen yang dicetak adalah `CetakMetadataLengkap` (MS-Keg + rekap variabel +
+   rekap indikator). Di layar komponen itu selalu disembunyikan; saat print,
+   seluruh UI web disembunyikan dan hanya dokumen tersebut yang tampil. */
+
+.cetak-dokumen {
   display: none;
 }
 
+@page {
+  size: A4 portrait;
+  margin: 14mm 12mm;
+}
+
+/* Halaman rekap variabel/indikator memakai kertas lebar (landscape).
+   Named page hanya diterapkan Chromium pada kotak yang menjadi batas halaman:
+   elemen ber-`break-before: page`, bukan elemen yang kebetulan halaman barunya
+   dimulai di tengahnya. Karena itu tiap halaman dokumen diberi kelas ini. */
+@page cetak-landscape {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+/* Tampilan dokumen. Sélector di-scope ke `.cetak-dokumen` supaya tidak
+   bentrok dengan utility Tailwind di halaman web. */
+.cetak-dokumen {
+  color: #17181c;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.cetak-dokumen p,
+.cetak-dokumen h1,
+.cetak-dokumen h2 {
+  margin: 0;
+}
+
+.cetak-laporan-halaman {
+  padding: 0;
+}
+
+.cetak-laporan-halaman-cetak-landscape {
+  width: 100%;
+}
+
+.cetak-judul-dokumen {
+  font-size: 14pt;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px !important;
+}
+
+.cetak-ringkas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  border: 1px solid #b9bdc6;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.cetak-ringkas-label {
+  display: block;
+  font-size: 8pt;
+  color: #5b616e;
+}
+
+.cetak-seksi {
+  margin-bottom: 10px;
+}
+
+.cetak-seksi h2 {
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 10px 0 4px !important;
+  border-bottom: 1px solid #17181c;
+  padding-bottom: 2px;
+}
+
+.cetak-baris {
+  display: grid;
+  grid-template-columns: 34px 30% 1fr;
+  border-bottom: 1px solid #dde0e6;
+  padding: 3px 0;
+  break-inside: avoid;
+}
+
+.cetak-kode {
+  font-weight: 700;
+}
+
+.cetak-label {
+  font-weight: 600;
+  padding-right: 8px;
+}
+
+.cetak-nilai {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cetak-opsi {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cetak-opsi-baris {
+  display: grid;
+  grid-template-columns: 1fr 52px;
+  gap: 8px;
+  border-bottom: 1px dotted #dde0e6;
+  padding: 1px 0;
+}
+
+.cetak-opsi-baris > :last-child {
+  text-align: right;
+}
+
+.cetak-jadwal-grup {
+  margin-bottom: 4px;
+}
+
+.cetak-jadwal-judul {
+  font-weight: 600;
+  margin: 2px 0 !important;
+}
+
+.cetak-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8pt;
+}
+
+.cetak-tabel th,
+.cetak-tabel td {
+  border: 1px solid #b9bdc6;
+  padding: 2px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cetak-tabel th {
+  background: #eef0f3;
+  font-weight: 700;
+}
+
+.cetak-tabel tr {
+  break-inside: avoid;
+}
+
+.cetak-th-no {
+  width: 24px;
+  text-align: center !important;
+}
+
+.cetak-td-sempit {
+  width: 34px;
+}
+
+.cetak-judul-halaman {
+  font-size: 12pt;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px !important;
+}
+
+.cetak-tabel-rekap {
+  table-layout: fixed;
+  font-size: 6.5pt;
+}
+
+/* Lebar kolom ditulis eksplisit: kolom teks panjang diberi ruang lebih dan
+   tabel diizinkan melebar mengikuti isinya, agar tidak berdesakan saat dicetak. */
+.cetak-tabel-variabel {
+  min-width: 100%;
+}
+
+.cetak-tabel-variabel th:nth-child(4),
+.cetak-tabel-variabel td:nth-child(4) {
+  width: 17%;
+}
+
+.cetak-tabel-variabel th:nth-child(13),
+.cetak-tabel-variabel td:nth-child(13) {
+  width: 14%;
+}
+
+.cetak-tabel-indikator {
+  min-width: 100%;
+}
+
+.cetak-tabel-indikator th:nth-child(3),
+.cetak-tabel-indikator td:nth-child(3),
+.cetak-tabel-indikator th:nth-child(4),
+.cetak-tabel-indikator td:nth-child(4),
+.cetak-tabel-indikator th:nth-child(5),
+.cetak-tabel-indikator td:nth-child(5) {
+  width: 7.5%;
+}
+
+.cetak-tabel-indikator th:nth-child(6),
+.cetak-tabel-indikator td:nth-child(6) {
+  width: 8%;
+}
+
+.cetak-halaman-penutup {
+  break-before: page;
+  padding-top: 24mm;
+}
+
+.cetak-penutup {
+  margin-left: 55%;
+  break-inside: avoid;
+}
+
+.cetak-penutup-ruang {
+  height: 56px;
+}
+
+.cetak-penutup-nama {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 @media print {
-  /* Semua warna latar (header gelap, badge) tetap tercetak */
+  /* Semua warna latar (header tabel, badge) tetap tercetak */
   *,
   *::before,
   *::after {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-  }
-
-  @page {
-    size: A4 portrait;
-    margin: 14mm 12mm;
   }
 
   html,
@@ -256,10 +469,6 @@
   [data-cetak-sembunyi] {
     display: none !important;
   }
-
-  /* Semua elemen UI web (sidebar, placeholder sidebar, tombol menu, Topbar,
-     tombol aksi wizard) sudah ditandai data-cetak-sembunyi di komponennya,
-     jadi tidak perlu selektor posisi DOM yang rapuh terhadap perubahan struktur. */
 
   /* Tombol Keluar di halaman "bare" (posisi fixed di pojok) */
   body > #root > div > main > button[aria-label] {
@@ -285,23 +494,44 @@
     transform: none !important;
   }
 
-  .cetak-saja {
-    display: block;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #17181c;
-    /* Hindari header terpotong di halaman pertama */
-    break-inside: avoid;
+  /* Saat dokumen gabungan dicetak, konten halaman web tidak ikut tercetak.
+     Kelas `mode-cetak-dokumen` dipasang di <html> oleh PelaporanMetadata
+     selama pencetakan; anak-anak halaman PelaporanMetadata disembunyikan
+     sehingga hanya `.cetak-dokumen` yang mengalir di halaman cetak. */
+  html.mode-cetak-dokumen .stagger {
+    margin-top: 0 !important;
   }
 
-  /* Satu blok ringkasan jangan terbelah di tengah halaman */
-  #cetak-metadata .rounded-2xl {
-    break-inside: avoid;
-    box-shadow: none !important;
+  /* `.stagger` adalah flex column: dalam flex flow sebuah bagian tidak pernah
+     menjadi "page break boundary" sehingga halaman bernama landscape tidak
+     diterapkan. Mode blok saat mencetak membuatnya jadi boundary halaman. */
+  .stagger {
+    display: block !important;
   }
 
-  #cetak-metadata > * + * {
-    margin-top: 14px;
+  html.mode-cetak-dokumen .stagger > div > *:not(.cetak-dokumen) {
+    display: none !important;
+  }
+
+  .cetak-dokumen {
+    display: block !important;
+  }
+
+  /* Setiap bagian dokumen dimulai di halaman baru. `break-before` dipasang di
+     anak kedua dst. (bukan `break-after` di anak sebelumnya) supaya aturan
+     halaman bernama landscape di bawah tidak bentrok dengan page break. */
+  .cetak-dokumen > * + * {
+    break-before: page;
+  }
+
+  /* Rekap variabel/indikator (landscape): bagiannya diberi halaman bernama */
+  .cetak-laporan-halaman-cetak-landscape {
+    page: cetak-landscape;
+    width: 100%;
+  }
+
+  .cetak-tabel-rekap thead {
+    display: table-header-group;
   }
 }
 

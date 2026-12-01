@@ -3,6 +3,7 @@ import DaftarMetadata from './DaftarMetadata'
 import FormMetadataWizard from './FormMetadataWizard'
 import EditorTabelVariabel from './components/EditorTabelVariabel'
 import EditorTabelIndikator from './components/EditorTabelIndikator'
+import CetakMetadataLengkap from './components/CetakMetadataLengkap'
 import {
   MOCK_METADATA_SUBMISSIONS,
   STORAGE_METADATA_KEY,
@@ -14,6 +15,7 @@ import {
   muatVariabel,
   simpanVariabel,
   buatKolomVariabel,
+  barisDipakai,
 } from './data/variabelData'
 import {
   muatSemuaIndikator,
@@ -98,6 +100,10 @@ function PelaporanMetadata() {
   const [kodeKegiatan, setKodeKegiatan] = useState('')
   const [barisIndikator, setBarisIndikator] = useState([])
   const [semuaIndikator, setSemuaIndikator] = useState(muatSemuaIndikator)
+
+  // Dokumen cetak gabungan yang sedang disiapkan. Hanya diisi sesaat sebelum
+  // window.print(), lalu dikosongkan lagi setelah dialog cetak ditutup.
+  const [dokumenCetak, setDokumenCetak] = useState(null)
 
   // Jumlah variabel terisi per kegiatan, untuk ditampilkan di daftar.
   const jumlahVariabelTerisi = (kegiatanId) =>
@@ -192,6 +198,63 @@ function PelaporanMetadata() {
     setViewMode('list')
   }
 
+  // Judul dokumen dipakai browser sebagai nama file PDF.
+  const judulCetak = (item) => {
+    const judul = item.form?.halamanAwal?.judulKegiatan || item.judulKegiatan || 'Kegiatan'
+    const tahun = item.form?.halamanAwal?.tahun || item.tahun || ''
+    return `Rekapitulasi Data Statistik Kegiatan - ${judul}${tahun ? ` ${tahun}` : ''}`.replace(
+      /\s+/g,
+      ' ',
+    )
+  }
+
+  // Rakit dokumen cetak dari data tersimpan: MS-Keg (field `form`),
+  // MS-Var (`epss_metadata_variabel`), dan MS-Ind (`epss_metadata_indikator`).
+  const handleCetakPdf = (item) => {
+    const form = rakitFormLengkap(item)
+    const kolomTersimpan = muatVariabel(item.id)
+    const variabelWajib = (form.blok3.variabel || [])
+      .map((v) => ({
+        variabel: v,
+        kolom: kolomTersimpan.find((k) => k.vId === v.id) || {},
+      }))
+      .filter(({ kolom }) => barisDipakai(kolom))
+    const indikator = muatIndikator(item.id).baris.filter(indikatorDipakai)
+
+    setDokumenCetak({
+      form,
+      variabelWajib,
+      indikator,
+      judul: judulCetak(item),
+    })
+  }
+
+  // Cetak setelah dokumen benar-benar ter-render, lalu pulihkan keadaan.
+  useEffect(() => {
+    if (!dokumenCetak) return undefined
+    const judulAwal = document.title
+    document.title = dokumenCetak.judul
+
+    // Menandai <html> supaya CSS @media print menyembunyikan seluruh UI web
+    // dan hanya menampilkan dokumen cetak.
+    document.documentElement.classList.add('mode-cetak-dokumen')
+
+    const pulihkan = () => {
+      document.title = judulAwal
+      document.documentElement.classList.remove('mode-cetak-dokumen')
+      setDokumenCetak(null)
+    }
+
+    const frame = requestAnimationFrame(() => window.print())
+    window.addEventListener('afterprint', pulihkan, { once: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('afterprint', pulihkan)
+      document.title = judulAwal
+      document.documentElement.classList.remove('mode-cetak-dokumen')
+    }
+  }, [dokumenCetak])
+
   const handleSaveSuccess = (savedForm) => {
     setSubmissions((prev) => {
       const idx = prev.findIndex((s) => s.id === savedForm.id)
@@ -226,6 +289,17 @@ function PelaporanMetadata() {
 
   return (
     <div className="flex flex-col gap-8 font-sans">
+      {/* Dokumen cetak gabungan; tersembunyi di layar, hanya tampil saat print.
+          Diletakkan sebagai anak langsung kontainer supaya aturan print
+          (`> *:not(.cetak-dokumen)` disembunyikan) berlaku untuk semua UI. */}
+      {dokumenCetak && (
+        <CetakMetadataLengkap
+          form={dokumenCetak.form}
+          variabelWajib={dokumenCetak.variabelWajib}
+          indikator={dokumenCetak.indikator}
+        />
+      )}
+
       {/* Page Title & Subtitle in EPSS Kota Bogor layout */}
       <div className="flex flex-col gap-[7px] leading-[1.2] text-heading">
         <h1 className="text-[31px] font-bold text-grey-300">
@@ -243,6 +317,7 @@ function PelaporanMetadata() {
           onOpenEdit={handleOpenEdit}
           onOpenVariabel={handleOpenVariabel}
           onOpenIndikator={handleOpenIndikator}
+          onCetakPdf={handleCetakPdf}
           jumlahVariabelTerisi={jumlahVariabelTerisi}
           jumlahIndikatorTerisi={jumlahIndikatorTerisi}
         />

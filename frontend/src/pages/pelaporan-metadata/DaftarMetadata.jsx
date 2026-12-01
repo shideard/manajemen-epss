@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Filter,
   Gauge,
+  Printer,
 } from 'lucide-react'
 import { STATUS_BADGE_STYLE } from './metadataData'
 
@@ -33,6 +34,7 @@ function DaftarMetadata({
   onOpenEdit,
   onOpenVariabel,
   onOpenIndikator,
+  onCetakPdf,
   jumlahVariabelTerisi,
   jumlahIndikatorTerisi,
 }) {
@@ -219,6 +221,15 @@ function DaftarMetadata({
                               {jumlahIndikatorTerisi(item.id)}
                             </span>
                           )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onCetakPdf(item)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-grey-75/60 px-3 py-1 text-[12px] font-semibold text-grey-300 hover:border-grey-300 hover:bg-white transition"
+                          title="Cetak PDF dokumen lengkap: formulir kegiatan, rekap variabel, dan rekap indikator"
+                        >
+                          <Printer size={13} />
+                          <span>PDF</span>
                         </button>
                         <button
                           type="button"
