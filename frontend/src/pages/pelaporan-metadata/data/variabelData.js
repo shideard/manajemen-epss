@@ -12,7 +12,9 @@
 // Penyimpanan baris ada di server (tabel `metadata_variabel`); modul ini hanya
 // menyediakan kerangka baris, opsi formulir, dan aturan "baris dipakai".
 
-// Pilihan kolom "Tipe Data" mengikuti kebiasaan formulir MS-Var.
+// Pilihan kolom "Tipe Data" mengikuti kebiasaan formulir MS-Var. Isinya sengaja
+// memakai istilah yang dipahami operator OPD (bukan tipe data bahasa
+// pemrograman), lalu diringkas dalam definisi kamus istilah.
 export const OPSI_TIPE_DATA = ['Numerik', 'Numerik/kategori', 'Kategorik', 'Teks']
 
 // Kolom "Akses umum" pada formulir: 1 = Ya, 2 = Tidak.
@@ -22,14 +24,13 @@ export const OPSI_AKSES_UMUM = [
 ]
 
 // Kerangka kolom tambahan untuk satu variabel. `vId` merujuk id baris di
-// `blok3.variabel` MS-Keg. Alias, Ukuran, dan Satuan boleh diisi "-" sehingga
-// tidak wajib; kolom lainnya wajib bila baris variabel benar-benar dipakai.
+// `blok3.variabel` MS-Keg. Alias boleh diisi "-" sehingga tidak wajib; kolom
+// lainnya wajib bila baris variabel benar-benar dipakai. Ukuran & Satuan tidak
+// ada di sini karena formulir resmi MS-Var tidak memuatnya (milik MS-Ind).
 export function buatKolomVariabel(vId, tambahan = {}) {
   return {
     vId,
     alias: '',
-    ukuran: '',
-    satuan: '',
     tipeData: '',
     klasifikasiIsian: '',
     aturanValidasi: '',

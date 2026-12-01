@@ -405,12 +405,13 @@ function SeksiPengolahan({ blok7, blok8 }) {
 
 // Lebar kolom rekap dalam persen — dipasang lewat <colgroup> agar header dan
 // isi memakai angka yang sama. Kolom teks bebas (definisi, interpretasi,
-// metode, referensi) mendapat porsi terbesar, kolom pendek (no, ukuran, satuan,
-// kode) cukup sempit.
+// metode, referensi) mendapat porsi terbesar, kolom pendek (no, kode) cukup
+// sempit.
 // Angkanya tidak harus berjumlah 100 — `bagiLebar` menormalkan lewat
 // pembulatan ke 2 desimal sehingga jumlah persis 100 dan tabel tidak
 // meninggalkan sisa lebar di kanan.
-const LEBAR_KOLOM_VARIABEL = [3, 8, 8, 13, 7, 9, 6, 7, 4, 5.5, 7, 7.5, 9.5, 5.5]
+// 12 angka: satu per kolom formulir resmi MS-Var (tanpa Ukuran/Satuan).
+const LEBAR_KOLOM_VARIABEL = [3, 9, 8, 15, 8, 10, 7, 6, 8, 8.5, 11, 6.5]
 // Harus berisi tepat 17 angka — satu per kolom rekap indikator. Angka lebih
 // membuat <col> tambahan tanpa <th>/<td>: sisa lebar menganggur di kanan dan
 // tabel tidak pernah mencapai lebar halaman.
@@ -447,8 +448,8 @@ function HeaderKolom({ label, rata = 'kiri' }) {
   return <th className={rata === 'tengah' ? 'cetak-th-no' : undefined}>{label}</th>
 }
 
-// Rekapitulasi Variabel: 14 kolom, halaman sendiri (landscape).
-// Baris dasar dari Blok 3 MS-Keg; kolom tambahan di-join per `vId`.
+// Rekapitulasi Variabel: 12 kolom resmi formulir MS-Var, halaman sendiri
+// (landscape). Baris dasar dari Blok 3 MS-Keg; kolom tambahan di-join per `vId`.
 function RekapVariabel({ variabel }) {
   return (
     <section className="cetak-laporan-halaman cetak-laporan-halaman-cetak-landscape">
@@ -460,12 +461,10 @@ function RekapVariabel({ variabel }) {
             <HeaderKolom label="No" rata="tengah" />
             <HeaderKolom label="Nama Variabel" />
             <HeaderKolom label="Alias" />
-            <HeaderKolom label="Definisi" />
             <HeaderKolom label="Konsep" />
+            <HeaderKolom label="Definisi" />
             <HeaderKolom label="Referensi Pemilihan" />
             <HeaderKolom label="Referensi Waktu" />
-            <HeaderKolom label="Ukuran" />
-            <HeaderKolom label="Satuan" />
             <HeaderKolom label="Tipe Data" />
             <HeaderKolom label="Klasifikasi Isian" />
             <HeaderKolom label="Aturan Validasi" />
@@ -479,12 +478,10 @@ function RekapVariabel({ variabel }) {
               <td className="cetak-th-no">{idx + 1}</td>
               <td>{isi(v.nama)}</td>
               <td>{isi(kolom.alias)}</td>
-              <td>{isi(v.definisi)}</td>
               <td>{isi(v.konsep)}</td>
+              <td>{isi(v.definisi)}</td>
               <td>{isi(kolom.referensiPemilihan)}</td>
               <td>{isi(v.referensiWaktu)}</td>
-              <td>{isi(kolom.ukuran)}</td>
-              <td>{isi(kolom.satuan)}</td>
               <td>{isi(kolom.tipeData)}</td>
               <td>{isi(kolom.klasifikasiIsian)}</td>
               <td>{isi(kolom.aturanValidasi)}</td>

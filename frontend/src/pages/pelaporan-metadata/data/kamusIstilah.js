@@ -367,7 +367,7 @@ export const KAMUS_ISTILAH = [
     id: 'mv-tipe-data',
     istilah: 'Tipe Data',
     definisi:
-      'Jenis tipe data yang biasa dikenal dalam bahasa pemrograman sebagai bentuk klasifikasi data, seperti Integer, Float, Character, String, dan Array.',
+      'Jenis nilai yang ditampung variabel: numerik (angka, termasuk angka desimal), kategorik (kode atau kategori bernilai terbatas), atau teks. Dalam istilah pemrograman, numerik setara Integer/Float dan teks setara String/Character.',
   },
   {
     id: 'mv-klasifikasi-isian',

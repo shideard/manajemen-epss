@@ -22,10 +22,11 @@ const KOLOM_WAJIB = [
   { key: 'referensiPemilihan', label: 'Referensi Pemilihan', istilah: 'mv-referensi-pemilihan', lebar: 'w-48' },
 ]
 
+// Kolom resmi MS-Var yang tidak wajib diisi. "Ukuran" dan "Satuan" tidak ada di
+// sini karena formulir resmi MS-Var memang tidak memuat kedua kolom itu
+// (keduanya milik MS-Indikator).
 const KOLOM_OPSIONAL = [
   { key: 'alias', label: 'Alias', istilah: 'mv-alias', lebar: 'w-32' },
-  { key: 'ukuran', label: 'Ukuran', lebar: 'w-24' },
-  { key: 'satuan', label: 'Satuan', lebar: 'w-24' },
 ]
 
 // Label untuk ringkasan status baris di bar atas editor.
@@ -155,7 +156,8 @@ function EditorTabelVariabel({
             <p className="mt-1 text-[12px] text-grey-100">
               Kolom Nama Variabel, Konsep, Definisi, dan Referensi Waktu diisi di Blok 3 formulir kegiatan.
               Kolom lain diisi di sini. Baris baru dianggap terpakai setelah salah satu kolom diisi.
-              Alias, Ukuran, dan Satuan boleh dikosongkan atau diisi tanda &quot;-&quot;.
+              Alias boleh dikosongkan atau diisi tanda &quot;-&quot;. Kolom Ukuran dan Satuan tidak ada
+              di formulir MS-Var; keduanya diisi pada formulir MS-Indikator.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -275,26 +277,6 @@ function EditorTabelVariabel({
                           value={kolom.alias}
                           onChange={(e) => handleChange(variabel.id, 'alias', e.target.value)}
                           className={inputKelas('alias')}
-                        />
-                      </td>
-                      <td className="py-2 px-3">
-                        <input
-                          type="text"
-                          placeholder='mis. "-"'
-                          aria-label={`Ukuran variabel nomor ${nomor}`}
-                          value={kolom.ukuran}
-                          onChange={(e) => handleChange(variabel.id, 'ukuran', e.target.value)}
-                          className={inputKelas('ukuran')}
-                        />
-                      </td>
-                      <td className="py-2 px-3">
-                        <input
-                          type="text"
-                          placeholder='mis. "-"'
-                          aria-label={`Satuan variabel nomor ${nomor}`}
-                          value={kolom.satuan}
-                          onChange={(e) => handleChange(variabel.id, 'satuan', e.target.value)}
-                          className={inputKelas('satuan')}
                         />
                       </td>
 
