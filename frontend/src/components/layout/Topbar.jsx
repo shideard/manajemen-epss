@@ -48,7 +48,7 @@ function Topbar() {
           type="button"
           ref={pemicuRef}
           onClick={() => setPeriodeOpen((open) => !open)}
-          aria-haspopup="true"
+          data-popup
           aria-expanded={periodeOpen}
           aria-label={`Pilih periode, saat ini ${aktif ? periodeLabel(aktif) : '-'}`}
           className="flex h-[45px] w-full items-center justify-between gap-3 rounded-sm bg-white px-4.5 focus-visible:outline-2 focus-visible:outline-grey-500"
@@ -82,7 +82,7 @@ function Topbar() {
                     <button
                       type="button"
                       onClick={() => pilihPeriode(p.id)}
-                      aria-current={dipilih}
+                      aria-pressed={dipilih}
                       className={`flex w-full items-center gap-3 rounded-sm px-3.5 py-3 text-left text-body ${
                         dipilih ? 'bg-lime-300 font-semibold' : 'hover:bg-grey2-100'
                       }`}

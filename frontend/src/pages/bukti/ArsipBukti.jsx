@@ -87,7 +87,7 @@ function DetailBerkas({ f, keluarga, user, aktif, kegiatan, terverifikasi, onKai
   // Esc menutup panel, kecuali sedang ada dropdown/dialog terbuka yang menangani Esc sendiri
   useEffect(() => {
     const tutupEsc = (e) => {
-      if (e.key !== 'Escape' || document.querySelector('[aria-expanded="true"][aria-haspopup], dialog[open]')) return
+      if (e.key !== 'Escape' || document.querySelector('[aria-expanded="true"]:is([aria-haspopup], [data-popup]), dialog[open]')) return
       onClose()
     }
     document.addEventListener('keydown', tutupEsc)

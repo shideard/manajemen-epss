@@ -489,7 +489,7 @@ function Dashboard() {
                       </div>
                       <span
                         className={`col-start-2 row-start-2 w-14 text-right text-body font-semibold sm:row-start-1 ${row.indikatorId ? '' : 'max-sm:hidden'} ${
-                          dampak > 0 ? 'text-green-600' : 'text-grey-75'
+                          dampak > 0 ? 'text-green-600' : 'text-grey-200'
                         }`}
                       >
                         {bertanda(dampak)}

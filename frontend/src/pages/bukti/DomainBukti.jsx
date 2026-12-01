@@ -77,7 +77,6 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
               </p>
             }
             onHeaderClick={toggleDomain}
-            expanded={open}
           >
             <div className="rounded-lg bg-white">
               {/* Saat diminimize, bagian putih jadi ajakan membuka; ikut beranimasi supaya tidak melompat */}
