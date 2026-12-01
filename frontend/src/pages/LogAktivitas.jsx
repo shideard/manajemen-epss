@@ -130,7 +130,7 @@ function JudulFilter({ label, pilihan, semua, value, onChange }) {
         type="button"
         ref={pemicuRef}
         onClick={buka}
-        aria-haspopup="true"
+        data-popup
         aria-expanded={Boolean(posisi)}
         className={`inline-flex items-center gap-1 rounded-xs hover:text-grey-300 focus-visible:outline-2 focus-visible:outline-grey-300 ${value ? 'text-grey-300 underline underline-offset-4' : ''}`}
       >

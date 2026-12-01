@@ -40,8 +40,18 @@ export function BackButton({ fallback }) {
 // Kepala halaman (h1, satu per halaman) atau kepala bagian (as="h2"); aksi di kanan lewat children
 const HEADING = { h1: ['text-h1', 'text-lead'], h2: ['text-h2', 'text-body'] }
 
+export const NAMA_APLIKASI = 'Sistem Manajemen EPSS'
+
 export function PageHeader({ as: Judul = 'h1', title, subtitle, back, children }) {
   const [judul, sub] = HEADING[Judul]
+  // Judul tab browser mengikuti h1, jadi pembaca layar tahu halamannya berganti (WCAG 2.4.2)
+  useEffect(() => {
+    if (Judul !== 'h1' || typeof title !== 'string') return
+    document.title = `${title} · ${NAMA_APLIKASI}`
+    return () => {
+      document.title = NAMA_APLIKASI
+    }
+  }, [Judul, title])
   return (
     <div className="flex flex-col items-start gap-4">
       {back && <BackButton fallback={back} />}
@@ -128,7 +138,7 @@ function MeterKekuatan({ password }) {
           <span key={ruas} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${ruas <= tingkat ? WARNA_KEKUATAN[tingkat] : 'bg-grey-50'}`} />
         ))}
       </div>
-      <span className={`w-24 text-right text-small font-medium ${tingkat ? TEKS_KEKUATAN[tingkat] : 'text-grey-75'}`}>
+      <span className={`w-24 text-right text-small font-medium ${tingkat ? TEKS_KEKUATAN[tingkat] : 'text-grey-200'}`}>
         <span className="sr-only">Kekuatan kata sandi: </span>
         {KEKUATAN_PASSWORD[tingkat] || 'Belum diisi'}
       </span>
@@ -169,7 +179,7 @@ export function Select({ className = '', children, ...props }) {
   return (
     <span className={`relative block ${className}`}>
       <select
-        className={`h-[45px] ${fieldClass} appearance-none pr-12 has-[option[value=""]:checked]:font-light has-[option[value=""]:checked]:text-grey-75`}
+        className={`h-[45px] ${fieldClass} appearance-none pr-12 has-[option[value=""]:checked]:font-light has-[option[value=""]:checked]:text-grey-200`}
         {...props}
       >
         {children}
@@ -222,7 +232,7 @@ export function Dropdown({ value, options, onChange, label, className = '', tomb
         type="button"
         ref={pemicuRef}
         onClick={() => setOpen((o) => !o)}
-        aria-haspopup="true"
+        data-popup
         aria-expanded={open}
         aria-label={`${label}: ${terpilih.label}${suffix}`}
         className={`flex w-full items-center gap-3 rounded-md bg-grey2-75 text-left focus-visible:outline-2 focus-visible:outline-grey-300 ${ukuran.pemicu} ${
@@ -252,7 +262,7 @@ export function Dropdown({ value, options, onChange, label, className = '', tomb
                     type="button"
                     onClick={() => pilih(o)}
                     disabled={o.disabled}
-                    aria-current={dipilih}
+                    aria-pressed={dipilih}
                     className={`w-full rounded-sm text-left text-grey-500 disabled:cursor-not-allowed disabled:opacity-40 ${ukuran.opsi} ${dipilih ? 'bg-lime-300 font-semibold' : 'hover:bg-grey2-100'}`}
                   >
                     {dots && dipilih && <span aria-hidden className="mr-3 inline-block size-2 rounded-full bg-yellow-300" />}
@@ -359,6 +369,8 @@ export function Memuat({ dari, layar = false, bentuk = 'dashboard' }) {
       role="status"
       aria-live="polite"
       aria-busy="true"
+      // Penanda untuk layout: selama kerangka ini ada, hak cipta disembunyikan (lihat AppLayout)
+      data-memuat
       className={`absolute inset-x-0 top-0 z-10 flex min-h-full animate-none flex-col gap-8 ${kanban ? 'rounded-lg bg-white p-4' : 'bg-grey2-100'}`}
     >
       <span className="sr-only">Memuat data…</span>
@@ -527,7 +539,7 @@ export function SearchBox({ value, onChange, placeholder, variant = 'white', cla
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`size-full rounded-md pr-4 pl-13 placeholder:font-light placeholder:text-grey-75 placeholder:italic focus:outline-2 focus:outline-grey-300 ${
+        className={`size-full rounded-md pr-4 pl-13 placeholder:font-light placeholder:text-grey-200 placeholder:italic focus:outline-2 focus:outline-grey-300 ${
           white ? 'bg-white' : 'bg-grey2-75'
         }`}
       />
@@ -614,7 +626,7 @@ export function ChecklistItem({ checked, onChange, disabled, children }) {
   return (
     <label className={`flex min-h-[45px] items-center gap-4 rounded-sm border border-dashed border-grey-500 px-3.5 py-2 ${disabled ? '' : 'cursor-pointer'}`}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} disabled={disabled} className="peer sr-only" />
-      <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${checked ? 'bg-grey-300' : 'bg-grey-75'}`}>
+      <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${checked ? 'bg-grey-300' : 'bg-grey-100'}`}>
         <img src={checked ? checkOn : checkOff} alt="" width={24} height={24} />
       </span>
       <span className="text-small font-semibold text-grey-500">{children}</span>
@@ -638,21 +650,13 @@ export function Collapse({ open, children }) {
 }
 
 // Kartu domain: header gelap + isi putih (Pedoman, Verifikasi, Repositori)
-export function DomainPanel({ title, aside, children, onHeaderClick, expanded }) {
+export function DomainPanel({ title, aside, children, onHeaderClick }) {
   return (
     <section className="overflow-hidden rounded-lg bg-grey-500">
+      {/* Klik header hanya pintasan mouse; keyboard & pembaca layar memakai tombol buka/tutup di `aside`,
+          jadi header tidak dijadikan tombol (tombol di dalam tombol, h2 hilang dari daftar heading) */}
       <header
         onClick={onHeaderClick}
-        onKeyDown={(event) => {
-          if (event.target !== event.currentTarget) return
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            onHeaderClick?.()
-          }
-        }}
-        role={onHeaderClick ? 'button' : undefined}
-        tabIndex={onHeaderClick ? 0 : undefined}
-        aria-expanded={onHeaderClick ? expanded : undefined}
         className={`flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-4 ${onHeaderClick ? 'cursor-pointer' : ''}`}
       >
         <h2 className="flex flex-wrap items-center gap-4 text-h3 text-lime-300">{title}</h2>

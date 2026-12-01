@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Menu } from 'lucide-react'
 import Sidebar from './Sidebar'
@@ -9,6 +9,7 @@ import { wajibGantiPassword } from '../../lib/epss'
 import { HakCipta, Memuat } from '../ui'
 import { BatasGalat } from '../HalamanGalat'
 import { useConfirm } from '../useConfirm'
+import { buttonClass } from '../classes'
 import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
 
 // Halaman tanpa menu sidebar yang boleh dibuka semua role
@@ -32,6 +33,25 @@ function AppLayout({ bare = false }) {
   const { user } = auth
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
   const [menuMobile, setMenuMobile] = useState(false)
+  // Laci hanya ada di bawah lg; layar melebar ke lg → tutup, supaya konten tidak tertinggal inert
+  useEffect(() => {
+    const lg = window.matchMedia('(min-width: 64rem)')
+    const tutup = (e) => e.matches && setMenuMobile(false)
+    lg.addEventListener('change', tutup)
+    return () => lg.removeEventListener('change', tutup)
+  }, [])
+  // Laci dibuka → fokus ke menu pertama; ditutup → fokus kembali ke tombol menu (WCAG 2.4.3)
+  const tombolMenu = useRef(null)
+  const pernahBuka = useRef(false)
+  useEffect(() => {
+    const laci = document.getElementById('sidebar')
+    if (menuMobile) {
+      pernahBuka.current = true
+      laci?.querySelector('a, button')?.focus()
+    } else if (pernahBuka.current && (laci?.contains(document.activeElement) || document.activeElement === document.body)) {
+      tombolMenu.current?.focus()
+    }
+  }, [menuMobile])
   // Panel samping kanan (detail berkas) terbuka → isi halaman menyempit, tidak tertimpa
   const [panelKanan, setPanelKanan] = useState(false)
   // Sidebar lebar (nama menu terlihat) secara default; pilihan ringkas (hanya logo + ikon) diingat per browser
@@ -81,13 +101,13 @@ function AppLayout({ bare = false }) {
 
   if (bare) {
     return (
-      <main className="relative min-h-screen bg-grey2-100 px-4 py-25.5 font-sans sm:px-10 xl:px-15">
+      <main className="group/main relative flex min-h-screen flex-col bg-grey2-100 px-4 py-25.5 font-sans sm:px-10 xl:px-15">
         <div className="stagger relative">
           <BatasGalat>
             <Outlet context={{ user, home: menuPaths[0] }} />
           </BatasGalat>
         </div>
-        <HakCipta className="relative mt-16 text-center" />
+        <HakCipta className="relative mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
         <button type="button" onClick={logout} className="fixed bottom-[34px] left-[19px] flex items-center gap-2 font-semibold text-grey-500">
           <img src={accountIcon} alt="" width={53} height={53} className="brightness-0" />
           Keluar
@@ -101,15 +121,22 @@ function AppLayout({ bare = false }) {
     // Klik tautan internal → gulir ke atas sebelum halaman berganti. Halaman baru dimulai dari atas, dan animasi
     // Motion di sidebar (fixed) tidak mengira menunya ikut berpindah sejauh guliran lalu meluncur naik
     <div className="flex min-h-screen bg-grey2-100" onClickCapture={(e) => e.target.closest('a[href^="/"]') && window.scrollTo(0, 0)}>
+      {/* Pintasan keyboard melewati menu sidebar (WCAG 2.4.1); hanya terlihat saat difokus */}
+      <a href="#konten" className={`sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 ${buttonClass()}`}>
+        Lewati ke konten
+      </a>
       <Sidebar user={user} onLogout={logout} ringkas={ringkas} open={menuMobile} onClose={() => setMenuMobile(false)} />
-      <main className={`min-w-0 flex-1 px-4 pt-6.5 pb-24 font-sans transition-[padding] duration-300 ease-out-quint sm:px-6 lg:px-10 ${panelKanan ? 'lg:pr-115' : ''}`}>
+      {/* Laci mobile terbuka → konten di belakangnya tidak bisa difokus/diklik, Tab tetap di laci */}
+      <main inert={menuMobile} className={`group/main flex min-w-0 flex-1 flex-col px-4 pt-6.5 pb-24 font-sans transition-[padding] duration-300 ease-out-quint sm:px-6 lg:px-10 ${panelKanan ? 'lg:pr-115' : ''}`}>
         <div className="flex items-start gap-2">
           {/* Di bawah lg sidebar disembunyikan dan dibuka sebagai laci lewat tombol ini */}
           <button
             type="button"
+            ref={tombolMenu}
             onClick={toggleMenu}
             aria-label="Tampilkan atau ringkas menu"
             aria-controls="sidebar"
+            aria-expanded={menuMobile}
             className="grid size-[45px] shrink-0 place-items-center rounded-sm bg-white text-grey-500"
           >
             <Menu size={24} />
@@ -121,13 +148,14 @@ function AppLayout({ bare = false }) {
           )}
         </div>
         {/* key berubah tiap pindah halaman, jadi animasinya diputar ulang */}
-        <div key={location.pathname} className="stagger relative mt-7">
+        <div key={location.pathname} id="konten" tabIndex={-1} className="stagger relative mt-7 outline-none">
           {/* Galat satu halaman tidak menghilangkan sidebar; pindah halaman (key berubah) memulihkannya */}
           <BatasGalat>
             <Outlet context={{ user, setPanelKanan }} />
           </BatasGalat>
         </div>
-        <HakCipta className="mt-16 text-center" />
+        {/* mt-auto: selalu di dasar layar. Selama kerangka muat (data-memuat) tampil, disembunyikan tapi tetap memakan tempat */}
+        <HakCipta className="mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
       </main>
       {dialogKonfirmasi}
     </div>

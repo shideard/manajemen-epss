@@ -349,6 +349,21 @@ export function levelIndikator(ajuan) {
 
 export const buktiKey = (kegiatanId, indikatorId) => `${kegiatanId}:${indikatorId}`
 
+// Bukti dukung yang masih harus diunggah operator: pasangan kegiatan–indikator di kegiatan yang ia PIC-i,
+// berstatus Belum Unggah (belum ada ajuan = draft) atau Perlu Perbaikan. Sama dengan baris di Unggah Bukti Dukung
+export function buktiPerluUnggah(kegiatan, bukti, userId) {
+  const hasil = { belum: 0, perbaikan: 0 }
+  for (const k of kegiatan) {
+    if (k.pic_user_id !== userId) continue
+    for (const id of k.indikatorIds) {
+      const status = bukti[buktiKey(k.id, id)]?.status ?? 'draft'
+      if (status === 'draft') hasil.belum++
+      else if (status === 'perbaikan') hasil.perbaikan++
+    }
+  }
+  return { ...hasil, total: hasil.belum + hasil.perbaikan }
+}
+
 // Ajuan indikator yang didukung satu berkas (f.indikatorIds = id API; kunci ajuan = kode indikator)
 export const ajuanBerkas = (f, kegiatan, bukti) =>
   (f.indikatorIds ?? [])

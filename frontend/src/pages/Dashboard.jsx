@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../lib/store'
 import { ROLES } from '../config/menu'
-import { agendaTerdekat, formatTanggal, hitungIps, levelLabel, LEVELS, predikat, PREDIKAT_BATAS, PREDIKAT_TONE, selisihHari, statusOf, toISODate } from '../lib/epss'
+import { agendaTerdekat, buktiPerluUnggah, formatTanggal, hitungIps, levelLabel, LEVELS, predikat, PREDIKAT_BATAS, PREDIKAT_TONE, selisihHari, statusOf, toISODate } from '../lib/epss'
 import { ArrowLink, Badge, Collapse, CountUp, Dropdown, Memuat, PageHeader } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import arrowDark from '../assets/icons/arrow-long-dark.svg'
@@ -102,6 +102,7 @@ function Dashboard() {
   const terverifikasi = indikatorList.filter((i) => levels[i.id]).length
   const daftarBukti = Object.values(bukti)
   const ajuan = new Set(daftarBukti.filter((b) => b.status === 'menunggu').map((b) => b.indikatorId)).size
+  const perluUnggah = buktiPerluUnggah(kegiatan, bukti, user.id)
 
   const sisaHari = aktif.batas
     ? Math.max(0, selisihHari(today, aktif.batas))
@@ -213,15 +214,34 @@ function Dashboard() {
               </span>
             }
           />
-          <StatCard
-            to={buktiLink}
-            title="Ajuan Verifikasi Indikator"
-            subtitle={verifikator ? 'Indikator yang perlu Anda cek dan verifikasi.' : 'Indikator yang masih menunggu verifikasi.'}
-            value={<span className="text-display-2 font-semibold text-grey-500">
-                <CountUp value={ajuan} format={bulat} />
-              </span>}
-            unit="indikator"
-          />
+          {verifikator ? (
+            <StatCard
+              to={buktiLink}
+              title="Ajuan Verifikasi Indikator"
+              subtitle="Indikator yang perlu Anda cek dan verifikasi."
+              value={<span className="text-display-2 font-semibold text-grey-500">
+                  <CountUp value={ajuan} format={bulat} />
+                </span>}
+              unit="indikator"
+            />
+          ) : (
+            <StatCard
+              to={buktiLink}
+              title="Bukti Dukung Perlu Diunggah"
+              subtitle="Belum diunggah atau perlu perbaikan, dari kegiatan yang Anda tangani."
+              value={<span className="text-display-2 font-semibold text-grey-500">
+                  <CountUp value={perluUnggah.total} format={bulat} />
+                </span>}
+              unit="bukti dukung"
+              footer={
+                perluUnggah.perbaikan > 0 && (
+                  <Badge tone="red" className="self-start text-small">
+                    {perluUnggah.perbaikan} perlu perbaikan
+                  </Badge>
+                )
+              }
+            />
+          )}
           <StatCard
             to="/rencana-kegiatan"
             title="Sisa Waktu Periode"
@@ -489,7 +509,7 @@ function Dashboard() {
                       </div>
                       <span
                         className={`col-start-2 row-start-2 w-14 text-right text-body font-semibold sm:row-start-1 ${row.indikatorId ? '' : 'max-sm:hidden'} ${
-                          dampak > 0 ? 'text-green-600' : 'text-grey-75'
+                          dampak > 0 ? 'text-green-600' : 'text-grey-200'
                         }`}
                       >
                         {bertanda(dampak)}

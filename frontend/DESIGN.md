@@ -39,9 +39,10 @@ Kegiatan di Figma memakai biru walau tidak ada di color style). Warna kategori k
 | Area kerja (kotak list/peta) | `bg-lime-300` + `border-5 border-dashed border-lime-500` |
 | Teks utama | `grey-500` (default `body`, tidak perlu ditulis) |
 | Teks sekunder (subjudul, meta, kosong, bantuan) | `grey-200` |
-| Placeholder, ikon/garis nonaktif | `grey-75` |
+| Placeholder | `grey-200` (`font-light`, `grey-75` hanya 2.6:1) |
+| Ikon/garis nonaktif, dekorasi | `grey-75` |
 | Teks di permukaan gelap | judul/aksen `lime-300`, isi `white` atau `grey-50` |
-| Garis | `grey-75` (input, `hr`, kepala tabel), `grey-75/50` (pemisah baris), `grey-500` (tegas/terpilih) |
+| Garis | `grey-100` (input dan checkbox mati, harus 3:1), `grey-75` (`hr`, kepala tabel), `grey-75/50` (pemisah baris), `grey-500` (tegas/terpilih) |
 | Status | `red` / `yellow` / `blue` / `green`: latar `-50`, teks & garis `-500`, kecuali teks hijau `green-600` (lewat `Badge` / `Notice`) |
 | Error teks | `red-400` (lewat `FormError`) |
 | Aksi merusak | `red-400` (tombol `danger`), ikon hapus di `red-200` |
@@ -144,7 +145,7 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 ### Form
 
 - `Field` (label `font-semibold` + `gap-2`) membungkus `Input`, `Select`, atau `<textarea className={`${fieldClass} ...`}>`.
-- Field = garis 1px `grey-75`, latar putih, `rounded-md`, placeholder `font-light grey-75`, fokus garis `grey-500`.
+- Field = garis 1px `grey-100`, latar putih, `rounded-md`, placeholder `font-light grey-200`, fokus garis `grey-500`.
 - `Select`: opsi `value=""` yang terpilih otomatis tampil seperti placeholder.
 - `Dropdown` untuk filter di atas area kerja (tahun, domain/aspek/indikator): latar `grey2-75`, daftar opsi sendiri
   (panel putih `rounded-lg shadow-lg`, opsi terpilih `bg-lime-300`), bukan daftar native browser.

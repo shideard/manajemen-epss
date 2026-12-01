@@ -70,7 +70,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
     if (!open) return
     const tutupLuar = (e) => !ref.current.contains(e.target) && setOpen(false)
     const tutupEsc = (e) => {
-      if (e.key !== 'Escape' || ref.current.querySelector('[aria-expanded="true"][aria-haspopup]')) return
+      if (e.key !== 'Escape' || ref.current.querySelector('[aria-expanded="true"]:is([aria-haspopup], [data-popup])')) return
       setOpen(false)
       pemicuRef.current.focus()
     }
@@ -233,7 +233,7 @@ function RencanaKegiatan() {
                 setPage(1)
               }}
               options={PILIHAN_URUTAN}
-              suffix={` - ${arahUrutan === 'asc' ? 'Ascending' : 'Descending'}`}
+              suffix={` - ${arahUrutan === 'asc' ? 'Naik' : 'Turun'}`}
               className="w-[47px] shrink-0 max-sm:static"
               tombolClass="justify-center px-0!"
               icon={<ArrowDownUp aria-hidden size={24} />}
@@ -242,8 +242,8 @@ function RencanaKegiatan() {
               <fieldset className="flex flex-col gap-1">
                 <legend className="sr-only">Arah urutan</legend>
                 {[
-                  { value: 'asc', label: 'Ascending' },
-                  { value: 'desc', label: 'Descending' },
+                  { value: 'asc', label: 'Naik' },
+                  { value: 'desc', label: 'Turun' },
                 ].map((arah) => (
                   <label key={arah.value} className="flex cursor-pointer items-center gap-3 rounded-sm px-3.5 py-3 hover:bg-grey2-100 has-focus-visible:outline-2 has-focus-visible:outline-grey-300">
                     <input

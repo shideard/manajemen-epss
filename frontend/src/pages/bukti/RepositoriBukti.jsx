@@ -93,7 +93,7 @@ function RepositoriBukti() {
               }}
               className="peer sr-only"
             />
-            <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${semua ? 'bg-grey-300' : 'bg-grey-75'}`}>
+            <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${semua ? 'bg-grey-300' : 'bg-grey-100'}`}>
               <img src={semua ? checkOn : checkOff} alt="" width={24} height={24} />
             </span>
             Tampilkan kegiatan operator lain

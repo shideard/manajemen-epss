@@ -1,6 +1,6 @@
 // Jalankan: node src/lib/epss.check.js
 import assert from 'node:assert/strict'
-import { agendaTerdekat, statusOf, geserHari, hitungIps, INDIKATOR, levelIndikator, riwayatIps, notifikasi, paginate, halamanTerlihat, predikat, selisihHari, statusKegiatan, validasiPeriode, lkeCsv, isPic, sinkronPemetaan, petaRelasi, PETA, DOMAINS, terhubung, contohKegiatan, pilihTingkat, arsipBerkas, formatUkuran, SEED_PERIODE, wajibGantiPassword, SYARAT_PASSWORD, kekuatanPassword, formatWaktuLog, kelompokOutput, ajuanBerkas } from './epss.js'
+import { agendaTerdekat, statusOf, geserHari, hitungIps, INDIKATOR, levelIndikator, riwayatIps, notifikasi, paginate, halamanTerlihat, predikat, selisihHari, statusKegiatan, validasiPeriode, lkeCsv, isPic, sinkronPemetaan, petaRelasi, PETA, DOMAINS, terhubung, contohKegiatan, pilihTingkat, arsipBerkas, formatUkuran, SEED_PERIODE, wajibGantiPassword, SYARAT_PASSWORD, kekuatanPassword, formatWaktuLog, kelompokOutput, ajuanBerkas, buktiPerluUnggah } from './epss.js'
 
 const dua = [
   { id: 'a', bobot: 1 },
@@ -209,4 +209,22 @@ console.log('epss.check (output): OK')
   assert.deepEqual(ajuanBerkas({ indikatorIds: ['uB', 'lepas'] }, k, bukti), [{ status: 'menunggu' }])
   assert.deepEqual(ajuanBerkas({ indikatorIds: [] }, k, bukti), []) // berkas umum
   console.log('epss.check (ajuanBerkas): OK')
+}
+
+{
+  const kegiatan = [
+    { id: 1, pic_user_id: 7, indikatorIds: ['a', 'b', 'c', 'd'] },
+    { id: 2, pic_user_id: 9, indikatorIds: ['a'] }, // bukan PIC → tidak dihitung
+    { id: 3, pic_user_id: 7, indikatorIds: [] }, // belum dipetakan → tidak ada yang diunggah
+  ]
+  const bukti = {
+    '1:b': { status: 'menunggu' },
+    '1:c': { status: 'perbaikan' },
+    '1:d': { status: 'terverifikasi' },
+    '2:a': { status: 'perbaikan' },
+  }
+  // 1:a belum punya ajuan = Belum Unggah
+  assert.deepEqual(buktiPerluUnggah(kegiatan, bukti, 7), { belum: 1, perbaikan: 1, total: 2 })
+  assert.deepEqual(buktiPerluUnggah([], {}, 7), { belum: 0, perbaikan: 0, total: 0 })
+  console.log('epss.check (buktiPerluUnggah): OK')
 }
