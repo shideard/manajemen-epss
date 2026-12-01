@@ -267,10 +267,6 @@
   padding: 0;
 }
 
-.cetak-laporan-halaman-cetak-landscape {
-  width: 100%;
-}
-
 .cetak-judul-dokumen {
   font-size: 14pt;
   font-weight: 700;
@@ -398,38 +394,112 @@
   font-size: 6.5pt;
 }
 
-/* Lebar kolom ditulis eksplisit: kolom teks panjang diberi ruang lebih dan
-   tabel diizinkan melebar mengikuti isinya, agar tidak berdesakan saat dicetak. */
-.cetak-tabel-variabel {
-  min-width: 100%;
+/* Tabel rekap mengisi SELURUH lebar kertas landscape, dari margin kiri ke margin
+   kanan. `width: 100%` saja tidak cukup: bug pemetaan halaman bernama di Chromium
+   membuat persentase dihitung dari ukuran halaman (portrait), sehingga tabel
+   berhenti sekitar 65% lebar. Karena itu lebar ditulis eksplisit: 297mm kertas
+   dikurangi 2 x margin 10mm. */
+.cetak-laporan-halaman-cetak-landscape {
+  width: 277mm;
+  max-width: 100%;
 }
 
-.cetak-tabel-variabel th:nth-child(4),
-.cetak-tabel-variabel td:nth-child(4) {
-  width: 17%;
-}
-
-.cetak-tabel-variabel th:nth-child(13),
-.cetak-tabel-variabel td:nth-child(13) {
-  width: 14%;
-}
-
+.cetak-tabel-variabel,
 .cetak-tabel-indikator {
-  min-width: 100%;
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* Lebar kolom proporsional terhadap panjang isinya (jumlahnya 100%).
+   Kolom teks bebas (Definisi, Kalimat Pertanyaan, dll.) dibiarkan membungkus
+   pada lebar wajar, bukan menumpuk memanjang ke bawah. */
+.cetak-tabel-variabel .cetak-th-no,
+.cetak-tabel-indikator .cetak-th-no {
+  width: 3%;
+}
+
+.cetak-tabel-variabel th:nth-child(2) {
+  width: 10%;
+}
+
+.cetak-tabel-variabel th:nth-child(3) {
+  width: 5%;
+}
+
+.cetak-tabel-variabel th:nth-child(4) {
+  width: 16%;
+}
+
+.cetak-tabel-variabel th:nth-child(5) {
+  width: 8%;
+}
+
+.cetak-tabel-variabel th:nth-child(6),
+.cetak-tabel-variabel th:nth-child(7) {
+  width: 6%;
+}
+
+.cetak-tabel-variabel th:nth-child(8),
+.cetak-tabel-variabel th:nth-child(9) {
+  width: 4.5%;
+}
+
+.cetak-tabel-variabel th:nth-child(10),
+.cetak-tabel-variabel th:nth-child(11) {
+  width: 5%;
+}
+
+.cetak-tabel-variabel th:nth-child(12) {
+  width: 6%;
+}
+
+.cetak-tabel-variabel th:nth-child(13) {
+  width: 15%;
+}
+
+.cetak-tabel-variabel th:nth-child(14) {
+  width: 6%;
+}
+
+.cetak-tabel-indikator th:nth-child(2) {
+  width: 9%;
 }
 
 .cetak-tabel-indikator th:nth-child(3),
-.cetak-tabel-indikator td:nth-child(3),
 .cetak-tabel-indikator th:nth-child(4),
-.cetak-tabel-indikator td:nth-child(4),
 .cetak-tabel-indikator th:nth-child(5),
-.cetak-tabel-indikator td:nth-child(5) {
-  width: 7.5%;
+.cetak-tabel-indikator th:nth-child(6) {
+  width: 7%;
 }
 
-.cetak-tabel-indikator th:nth-child(6),
-.cetak-tabel-indikator td:nth-child(6) {
-  width: 8%;
+.cetak-tabel-indikator th:nth-child(7),
+.cetak-tabel-indikator th:nth-child(8) {
+  width: 4%;
+}
+
+.cetak-tabel-indikator th:nth-child(9),
+.cetak-tabel-indikator th:nth-child(10),
+.cetak-tabel-indikator th:nth-child(11) {
+  width: 5%;
+}
+
+.cetak-tabel-indikator th:nth-child(12),
+.cetak-tabel-indikator th:nth-child(13),
+.cetak-tabel-indikator th:nth-child(14),
+.cetak-tabel-indikator th:nth-child(15) {
+  width: 6.5%;
+}
+
+.cetak-tabel-indikator th:nth-child(16),
+.cetak-tabel-indikator th:nth-child(17) {
+  width: 5%;
+}
+
+/* Isi sel tidak boleh melebar keluar kotaknya: kata panjang/bebas spasi pecah. */
+.cetak-tabel-rekap td {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .cetak-halaman-penutup {
@@ -524,10 +594,11 @@
     break-before: page;
   }
 
-  /* Rekap variabel/indikator (landscape): bagiannya diberi halaman bernama */
+  /* Rekap variabel/indikator (landscape): bagiannya diberi halaman bernama.
+     Lebar tetap 277mm (lihat aturan di atas); jangan diganti `100%` karena
+     Chromium menghitungnya dari halaman portrait. */
   .cetak-laporan-halaman-cetak-landscape {
     page: cetak-landscape;
-    width: 100%;
   }
 
   .cetak-tabel-rekap thead {
