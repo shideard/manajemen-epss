@@ -222,7 +222,7 @@ function LogAktivitas() {
                     <td className="px-3 py-3">{kolomPengguna.nilai(log)}<span className="block text-small text-grey-200">{log.actor_username ?? log.context?.login_username ?? KOSONG}{log.actor_role ? ` · ${ROLE_LABELS[log.actor_role] ?? log.actor_role}` : ''}</span></td>
                     <td className="px-3 py-3">{kolomAktivitas.nilai(log)}</td>
                     <td className="max-w-[200px] truncate px-3 py-3">{kolomData.nilai(log)}{log.object_id && <span className="text-grey-200"> #{log.object_id}</span>}</td>
-                    <td className={`px-3 py-3 font-medium ${log.outcome === 'success' ? 'text-green-500' : 'text-red-400'}`}>{kolomHasil.nilai(log)}</td>
+                    <td className={`px-3 py-3 font-medium ${log.outcome === 'success' ? 'text-green-600' : 'text-red-400'}`}>{kolomHasil.nilai(log)}</td>
                     <td className="px-3 py-3">{log.ip_address ?? KOSONG}</td>
                     <td className="px-3 py-3 text-small">
                       {Object.keys(log.context ?? {}).length === 0 ? KOSONG : (

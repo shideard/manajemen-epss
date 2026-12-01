@@ -113,12 +113,12 @@ export function PasswordInput({ className = '', ...props }) {
 // Hak cipta di setiap halaman (standar aplikasi Pemkot Bogor): atas nama Pemerintah Kota Bogor + tahun pembangunan
 export const TAHUN_PEMBANGUNAN = 2026
 export function HakCipta({ className = '' }) {
-  return <p className={`text-small text-grey-100 ${className}`}>Hak Cipta © {TAHUN_PEMBANGUNAN} Pemerintah Kota Bogor</p>
+  return <p className={`text-small text-grey-200 ${className}`}>Hak Cipta © {TAHUN_PEMBANGUNAN} Pemerintah Kota Bogor</p>
 }
 
 // Meter 4 ruas di bawah field password baru; warna ikut tingkat kekuatannya
 const WARNA_KEKUATAN = ['', 'bg-red-300', 'bg-yellow-300', 'bg-green-400', 'bg-green-500']
-const TEKS_KEKUATAN = ['', 'text-red-400', 'text-yellow-500', 'text-green-500', 'text-green-500']
+const TEKS_KEKUATAN = ['', 'text-red-400', 'text-yellow-500', 'text-green-600', 'text-green-600']
 function MeterKekuatan({ password }) {
   const tingkat = kekuatanPassword(password)
   return (
@@ -150,7 +150,7 @@ export function PasswordBaru({ label = 'Kata sandi baru', name = 'password', ...
       <ul id={`${name}-syarat`} aria-labelledby={`${name}-syarat-judul`} className="-mt-1.5 flex flex-col gap-1 text-small">
         {SYARAT_PASSWORD.map(([teks, cek]) => {
           const ok = cek(password)
-          const warna = ok ? 'text-green-500' : password ? 'text-red-400' : 'text-grey-300'
+          const warna = ok ? 'text-green-600' : password ? 'text-red-400' : 'text-grey-300'
           return (
             <li key={teks} className={`flex items-center gap-1.5 ${warna}`}>
               {ok ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
@@ -226,7 +226,7 @@ export function Dropdown({ value, options, onChange, label, className = '', tomb
         aria-expanded={open}
         aria-label={`${label}: ${terpilih.label}${suffix}`}
         className={`flex w-full items-center gap-3 rounded-md bg-grey2-75 text-left focus-visible:outline-2 focus-visible:outline-grey-300 ${ukuran.pemicu} ${
-          value ? 'text-grey-500' : 'font-light text-grey-75 italic'
+          value ? 'text-grey-500' : 'font-light text-grey-200 italic'
         } ${tombolClass}`}
       >
         {icon || <span className="flex-1 truncate">{terpilih.label}{suffix}</span>}
@@ -461,7 +461,7 @@ const TONES = {
   red: 'border-red-500 bg-red-50 text-red-500',
   yellow: 'border-yellow-500 bg-yellow-50 text-yellow-500',
   blue: 'border-blue-500 bg-blue-50 text-blue-500',
-  green: 'border-green-500 bg-green-50 text-green-500',
+  green: 'border-green-500 bg-green-50 text-green-600',
 }
 
 // Contoh berkas satu output yang ditargetkan: bisa diunduh bila berkasnya sudah diunggah, selain itu hanya namanya

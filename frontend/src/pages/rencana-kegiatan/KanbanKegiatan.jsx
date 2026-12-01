@@ -14,7 +14,7 @@ const KOLOM = {
   'Belum dilaksanakan': { judul: 'Belum Dilaksanakan', titik: 'bg-red-500', teks: 'text-red-500', isi: 'bg-red-500' },
   'Sedang dilaksanakan': { judul: 'Sedang Berjalan', titik: 'bg-yellow-500', teks: 'text-yellow-500', isi: 'bg-yellow-500' },
   'Bukti dukung diunggah': { judul: 'Bukti Diunggah', titik: 'bg-blue-500', teks: 'text-blue-500', isi: 'bg-blue-500' },
-  Terverifikasi: { judul: 'Terverifikasi', titik: 'bg-green-500', teks: 'text-green-500', isi: 'bg-green-500' },
+  Terverifikasi: { judul: 'Terverifikasi', titik: 'bg-green-500', teks: 'text-green-600', isi: 'bg-green-500' },
 }
 
 // Kolom panjang dipotong dulu; sisanya dibuka lewat "Lihat semua"
@@ -56,7 +56,7 @@ function KartuKegiatan({ kartu, warna, href }) {
       <div className="flex flex-col gap-1.5">
         <p className="flex items-center text-small">
           <span className="flex-1 font-light text-grey-200">Bukti dukung</span>
-          <span className={`font-semibold ${jumlah ? warna.teks : 'text-grey-100'}`}>
+          <span className={`font-semibold ${jumlah ? warna.teks : 'text-grey-200'}`}>
             {jumlah ? `${diajukan}/${jumlah} indikator` : 'Belum ada indikator'}
           </span>
         </p>
@@ -106,7 +106,7 @@ function KanbanKegiatan({ periodeId, cocok, hrefOf }) {
                 <span className="flex-1">{warna.judul}</span>
                 <span className="rounded-sm border border-grey2-300 bg-white px-2 py-0.5 text-small text-grey-200">{list.length}</span>
               </h3>
-              {list.length === 0 && <p className="py-6 text-center text-small text-grey-100">Tidak ada kegiatan.</p>}
+              {list.length === 0 && <p className="py-6 text-center text-small text-grey-200">Tidak ada kegiatan.</p>}
               {tampil.map((kartu) => (
                 <KartuKegiatan key={kartu.kegiatan.id} kartu={kartu} warna={warna} href={hrefOf(kartu.kegiatan)} />
               ))}

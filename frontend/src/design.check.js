@@ -14,6 +14,7 @@ const LARANGAN = [
   [/\brounded(-[trblse]{1,2})?-\[/, 'radius mentah, pakai rounded-xs/sm/md/lg/xl/full'],
   [/\bshadow-\[/, 'shadow mentah, pakai shadow-sm/md/lg'],
   [/\bleading-\[/, 'line-height mentah, default sudah 1.2'],
+  [/\btext-grey-100\b/, 'kontras teks grey-100 di bawah 4.5:1, pakai text-grey-200'],
   [/(^|[\s"'`:!])-?(p[xytblr]?|m[xytblr]?|gap(-[xy])?|space-[xy])-\[/, 'spacing mentah, pakai skala spacing (kelipatan 2px)'],
 ]
 const WARNA_CLASS = /(?<![\w-])(?:bg|text|border(?:-[trblxy])?|outline|ring|fill|stroke|from|to|via|accent|decoration|divide)-([a-z]+[0-9]?(?:-\d{2,3})?)(?=[\s"'`/!]|$)/g

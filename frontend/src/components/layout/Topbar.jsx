@@ -11,7 +11,7 @@ import closeLime from '../../assets/icons/close-line-lime.svg'
 
 function Topbar() {
   const { periode, aktif, setAktifId } = usePeriode()
-  const { list, belumDibaca } = useNotifikasi()
+  const { list, dibaca, belumDibaca } = useNotifikasi()
   const popoverRef = useRef(null)
   const [periodeOpen, setPeriodeOpen] = useState(false)
   const periodeRef = useRef(null)
@@ -54,7 +54,7 @@ function Topbar() {
           className="flex h-[45px] w-full items-center justify-between gap-3 rounded-sm bg-white px-4.5 focus-visible:outline-2 focus-visible:outline-grey-500"
         >
           <img src={dotIcon} alt="" width={13} height={13} className={aktif?.terkunci ? 'grayscale' : ''} />
-          <span className="truncate text-body font-semibold text-grey-500">Periode : {aktif ? periodeLabel(aktif) : '-'}</span>
+          <span className="truncate text-body font-semibold text-grey-500">Periode: {aktif ? periodeLabel(aktif) : '-'}</span>
           {/* Kotak abunya diam, hanya panah putih di dalamnya yang berputar */}
           <span className="shrink-0 rounded-xs bg-grey-200">
             <img
@@ -132,10 +132,15 @@ function Topbar() {
           {list.slice(0, 4).map((n) => (
             <li key={n.id} className="border-b border-grey-75/50 last:border-0">
               <Link to="/notifikasi" onClick={() => popoverRef.current.hidePopover()} className="flex flex-col gap-3.5 py-5 text-small">
-                <span className="font-semibold">Pengingat Pelaksanaan Kegiatan</span>
+                {/* Judul = nama kegiatan supaya tiap pengingat bisa dibedakan; titik = belum dibaca */}
+                <span className="flex items-start gap-2 font-semibold">
+                  {!dibaca.includes(n.id) && <span className="mt-1 size-2 shrink-0 rounded-full bg-red-400" />}
+                  <span>{n.kegiatan.nama}</span>
+                  {!dibaca.includes(n.id) && <span className="sr-only">(belum dibaca)</span>}
+                </span>
                 <span className="text-grey-200">
-                  Kegiatan {n.kegiatan.nama} dijadwalkan untuk dilaksanakan pada {formatTanggal(n.kegiatan.mulai)} sampai{' '}
-                  {formatTanggal(n.kegiatan.selesai)}. Harap pastikan kegiatan dilaksanakan sesuai jadwal.
+                  Pengingat: dijadwalkan dilaksanakan pada {formatTanggal(n.kegiatan.mulai)} sampai {formatTanggal(n.kegiatan.selesai)}. Harap
+                  pastikan kegiatan dilaksanakan sesuai jadwal.
                 </span>
                 <span className="text-right text-grey-200">{formatTanggal(n.tanggal, 'short')}</span>
               </Link>

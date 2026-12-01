@@ -184,7 +184,7 @@ function Users() {
                   <td className="py-2.5">{u.email ?? '-'}</td>
                   <td className="px-2 py-2.5">
                     {u.email_verified_at ? (
-                      <span title="Email terverifikasi" className="inline-flex text-green-500">
+                      <span title="Email terverifikasi" className="inline-flex text-green-600">
                         <MailCheck size={20} aria-hidden="true" />
                         <span className="sr-only">Terverifikasi</span>
                       </span>
@@ -202,7 +202,7 @@ function Users() {
                   </td>
                   <td className="px-2 py-2.5">
                     {u.status_aktif ? (
-                      <span title="Akun aktif" className="inline-flex text-green-500">
+                      <span title="Akun aktif" className="inline-flex text-green-600">
                         <CircleCheck size={20} aria-hidden="true" />
                         <span className="sr-only">Aktif</span>
                       </span>
@@ -227,7 +227,7 @@ function Users() {
                           <UserX size={16} aria-hidden="true" />
                         </button>
                       ) : (
-                        <button type="button" onClick={() => ubahStatus(u)} title="Aktifkan akun" aria-label={`Aktifkan akun ${u.username}`} className={`${ikonClass} border-green-500 text-green-500 hover:bg-green-500/10`}>
+                        <button type="button" onClick={() => ubahStatus(u)} title="Aktifkan akun" aria-label={`Aktifkan akun ${u.username}`} className={`${ikonClass} border-green-500 text-green-600 hover:bg-green-500/10`}>
                           <UserCheck size={16} aria-hidden="true" />
                         </button>
                       ))}
