@@ -110,7 +110,7 @@ function Login() {
       <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
       <SiluetBogor />
       {/* Panel foto; disembunyikan di layar kecil */}
-      <div className="relative hidden h-[774px] w-[688px] shrink-0 overflow-hidden rounded-xl bg-grey-500 motion-safe:animate-rise lg:block">
+      <div className="relative hidden h-[min(774px,calc(100dvh-5rem))] min-h-fit w-[688px] shrink-0 overflow-hidden rounded-xl bg-grey-500 motion-safe:animate-rise lg:block">
         <img src={background} alt="" className="absolute top-0 -left-[53px] size-[806px] max-w-none object-cover opacity-21 motion-safe:animate-settle" />
         <div className="absolute inset-x-0 bottom-[50px] flex items-center justify-center gap-2">
           <img src={logo} alt="Logo Kota Bogor" className="size-[45px] object-cover" />
@@ -124,7 +124,7 @@ function Login() {
         </div>
       </div>
 
-      <div className="flex h-[774px] w-full max-w-[694px] items-center justify-center rounded-xl bg-white px-3 max-sm:h-auto max-sm:py-10 sm:px-6 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
+      <div className="flex w-full max-w-[694px] items-center justify-center rounded-xl bg-white px-3 py-10 sm:px-6 lg:h-[min(774px,calc(100dvh-5rem))] lg:min-h-fit motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
         <form onSubmit={handleSubmit} className="flex w-full max-w-[414px] flex-col items-center gap-10 sm:gap-18">
           <h1 className="text-h1">Masuk</h1>
           <div className="flex w-full flex-col gap-8 sm:gap-12.5">
@@ -148,6 +148,12 @@ function Login() {
                 </div>
               )}
               <FormError>{error}</FormError>
+              {/* Tombol Masuk nonaktif sampai Turnstile memberi token; beri tahu alasannya */}
+              {!captchaError && !turnstileToken && (
+                <p className="text-center text-small text-grey-200">
+                  {captchaLoading ? 'Memuat verifikasi keamanan…' : 'Selesaikan verifikasi keamanan di atas untuk masuk.'}
+                </p>
+              )}
             </div>
             <button type="submit" disabled={mengirim || captchaLoading || !turnstileSiteKey || !turnstileToken} aria-busy={mengirim} className={`w-full font-semibold ${buttonClass()}`}>
               {mengirim && <Spinner />}
