@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 /* Token dari design system Figma (Design.md) */
 @theme {
@@ -242,13 +242,68 @@
 /* Halaman rekap variabel/indikator memakai kertas lebar (landscape).
    Named page hanya diterapkan Chromium pada kotak yang menjadi batas halaman:
    elemen ber-`break-before: page`, bukan elemen yang kebetulan halaman barunya
-   dimulai di tengahnya. Karena itu tiap halaman dokumen diberi kelas ini. */
+   dimulai di tengahnya. Karena itu tiap halaman dokumen diberi kelas ini.
+
+   Named page WAJIB mendeklarasikan `size` dan `margin` sendiri. Bila `size`
+   dihilangkan, Chromium memperlakukan halaman rekap sebagai A4 *portrait*
+   (kertas PDF tetap 842x595 tapi kotak halamannya 210mm lebar, isi hanya
+   menutupi 2/3 lebar + terlipat ke halaman kedua). Bila `margin` dihilangkan,
+   margin global pergantian kertas (14mm x 12mm) ikut terpakai dan isi
+   melebihi kotak halaman. Kombinasi yang benar: `size: A4 landscape` +
+   `margin: 10mm` di named page, lalu LEMBAR di dalamnya (`margin: 0`) yang
+   menjadi batas halaman dan lebarnya mengisi kotak (`width: 100%`).
+
+   `width: 277mm` (297mm - 2 x 10mm) TIDAK dipakai: lebar absolut pada elemen
+   ber-`page` membuat Chromium menata lembar itu di dalam kotak halaman ukuran
+   jendela (800px) sehingga tabel pecah menjadi kolom sempit. Dengan
+   `width: 100%` tata letak mengikuti kotak halaman landscape yang sebenarnya. */
 @page cetak-landscape {
   size: A4 landscape;
   margin: 10mm;
 }
 
-/* Tampilan dokumen. Sélector di-scope ke `.cetak-dokumen` supaya tidak
+/* Dokumen laporan bukan soal formulir: margin portrait dibuat lebih kecil
+   (10mm) supaya tabel 3.3/3.4 di dalam kolom isi tidak sempit. */
+@page cetak-dokumen-portrait {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+/* Lembar rekap variabel/indikator memakai halaman bernama di atas. Lebar
+   `100%` (bukan 277mm) supaya tata letak mengikuti kotak halaman landscape
+   yang sebenarnya; `margin: 0` karena margin sudah dipegang named page. */
+.cetak-laporan-halaman-cetak-landscape {
+  page: cetak-landscape;
+  width: 100%;
+}
+
+/* Lembar rekap menjadi boundary halaman bernama landscape. Margin named page
+   (10mm) tetap dipotong kertas; tabel di dalamnya mengisi kotak halaman. */
+.cetak-dokumen .cetak-laporan-halaman-cetak-landscape {
+  margin: 0 !important;
+}
+
+/* Tabel rekap memakai lebar kolom dalam persen dari <colgroup> (lihat
+   CetakMetadataLengkap.jsx). Persen pada kolom tabel di Chromium dihitung dari
+   lebar tabel, sehingga kedua tabel rekap harus sama lebar — kalau tidak,
+   rekap indikator (17 kolom, jumlah 100%) menyusut mengikuti lebar tabel
+   variabel yang lebih dulu tata letaknya. */
+.cetak-dokumen .cetak-tabel-rekap {
+  width: 100%;
+}
+
+/* `table-layout: fixed` menyelesaikan lebar kolom dari <colgroup> hanya bila
+   tidak ada sel yang mendorong lebar minimum lebih besar. Sel isi sudah
+   dipecah dengan `overflow-wrap: break-word`. Sel judul memakai
+   `width: 0; min-width: 0` (lihat `.cetak-tabel-rekap th` di bawah) supaya
+   judul vertikal yang tidak membungkus tidak ikut menentukan lebar kolom.
+
+   Kontainer query (`container-type: inline-size` + `100cqw`) pada lembar
+   landscape TIDAK dipakai: terbukti membuat Chromium menata tabel dari lebar
+   jendela (800px), bukan kotak halaman landscape, sehingga tabel rekap
+   berhenti di ~742pt. Cukup `width: 100%` pada lembar & tabelnya. */
+
+/* Tampilan dokumen. Selector di-scope ke `.cetak-dokumen` supaya tidak
    bentrok dengan utility Tailwind di halaman web. */
 .cetak-dokumen {
   color: #17181c;
@@ -303,7 +358,9 @@
 
 .cetak-baris {
   display: grid;
-  grid-template-columns: 34px 30% 1fr;
+  /* Label 26%: lebih sempit dari sebelumnya supaya kolom isi (nilai tunggal
+     maupun tabel jadwal/variabel) mendapat lebar maksimum. */
+  grid-template-columns: 30px 26% 1fr;
   border-bottom: 1px solid #dde0e6;
   padding: 3px 0;
   break-inside: avoid;
@@ -369,6 +426,14 @@
   font-weight: 700;
 }
 
+/* Judul kolom laporan tidak boleh pecah per suku kata ("Konse / p"). Kata yang
+   kebetulan lebih lebar dari kolomnya terlipat hanya bila memang tak muat. */
+.cetak-tabel th {
+  hyphens: none;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
 .cetak-tabel tr {
   break-inside: avoid;
 }
@@ -390,118 +455,75 @@
 }
 
 .cetak-tabel-rekap {
+  /* Lebar kolom rekap dideklarasikan di <colgroup> (lihat CetakMetadataLengkap.jsx)
+     supaya satu sumber angka berlaku untuk header maupun sel. */
   table-layout: fixed;
+  width: 100%;
+  /* Isi sel tidak boleh melebar keluar kotaknya: kata yang lebih panjang dari
+     kolom (mis. "Persentase", "administrasi") tidak boleh terbelah menjadi dua
+     baris seperti "Persentas / e". Tabel memakai font sans; terlalu banyak kata
+     seperti itu di bawah 8pt, jadi ukurannya diturunkan sedikit agar kata utuh
+     muat di kolom tersempit. */
   font-size: 6.5pt;
 }
 
-/* Tabel rekap mengisi SELURUH lebar kertas landscape, dari margin kiri ke margin
-   kanan. `width: 100%` saja tidak cukup: bug pemetaan halaman bernama di Chromium
-   membuat persentase dihitung dari ukuran halaman (portrait), sehingga tabel
-   berhenti sekitar 65% lebar. Karena itu lebar ditulis eksplisit: 297mm kertas
-   dikurangi 2 x margin 10mm. */
-.cetak-laporan-halaman-cetak-landscape {
-  width: 277mm;
-  max-width: 100%;
-}
-
-.cetak-tabel-variabel,
-.cetak-tabel-indikator {
-  width: 100%;
-  table-layout: fixed;
-}
-
-/* Lebar kolom proporsional terhadap panjang isinya (jumlahnya 100%).
-   Kolom teks bebas (Definisi, Kalimat Pertanyaan, dll.) dibiarkan membungkus
-   pada lebar wajar, bukan menumpuk memanjang ke bawah. */
-.cetak-tabel-variabel .cetak-th-no,
-.cetak-tabel-indikator .cetak-th-no {
-  width: 3%;
-}
-
-.cetak-tabel-variabel th:nth-child(2) {
-  width: 10%;
-}
-
-.cetak-tabel-variabel th:nth-child(3) {
-  width: 5%;
-}
-
-.cetak-tabel-variabel th:nth-child(4) {
-  width: 16%;
-}
-
-.cetak-tabel-variabel th:nth-child(5) {
-  width: 8%;
-}
-
-.cetak-tabel-variabel th:nth-child(6),
-.cetak-tabel-variabel th:nth-child(7) {
-  width: 6%;
-}
-
-.cetak-tabel-variabel th:nth-child(8),
-.cetak-tabel-variabel th:nth-child(9) {
-  width: 4.5%;
-}
-
-.cetak-tabel-variabel th:nth-child(10),
-.cetak-tabel-variabel th:nth-child(11) {
-  width: 5%;
-}
-
-.cetak-tabel-variabel th:nth-child(12) {
-  width: 6%;
-}
-
-.cetak-tabel-variabel th:nth-child(13) {
-  width: 15%;
-}
-
-.cetak-tabel-variabel th:nth-child(14) {
-  width: 6%;
-}
-
-.cetak-tabel-indikator th:nth-child(2) {
-  width: 9%;
-}
-
-.cetak-tabel-indikator th:nth-child(3),
-.cetak-tabel-indikator th:nth-child(4),
-.cetak-tabel-indikator th:nth-child(5),
-.cetak-tabel-indikator th:nth-child(6) {
-  width: 7%;
-}
-
-.cetak-tabel-indikator th:nth-child(7),
-.cetak-tabel-indikator th:nth-child(8) {
-  width: 4%;
-}
-
-.cetak-tabel-indikator th:nth-child(9),
-.cetak-tabel-indikator th:nth-child(10),
-.cetak-tabel-indikator th:nth-child(11) {
-  width: 5%;
-}
-
-.cetak-tabel-indikator th:nth-child(12),
-.cetak-tabel-indikator th:nth-child(13),
-.cetak-tabel-indikator th:nth-child(14),
-.cetak-tabel-indikator th:nth-child(15) {
-  width: 6.5%;
-}
-
-.cetak-tabel-indikator th:nth-child(16),
-.cetak-tabel-indikator th:nth-child(17) {
-  width: 5%;
-}
-
-/* Isi sel tidak boleh melebar keluar kotaknya: kata panjang/bebas spasi pecah. */
+/* Isi rekap dipersempit padding-nya (aturan umum `.cetak-tabel td` di atas
+   memberi 4pt per sisi); sisa lebarnya milik teks. `overflow-wrap: break-word`
+   hanya memotong kata yang memang lebih lebar dari kolom — kata biasa utuh. */
 .cetak-tabel-rekap td {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   word-break: normal;
-  hyphens: auto;
+  hyphens: none;
+  padding: 2px 2px;
 }
 
+/* Judul kolom rekap diputar 90 derajat dan ditumpu di dasar sel (lihat
+   HeaderVertikal di CetakMetadataLengkap.jsx). Dengan 14-17 kolom pada halaman
+   landscape A4, header mendatar membuat kolom nama/definisi terlalu sempit
+   sehingga header maupun isi terpecah per suku kata.
+   Judul vertikal tidak membungkus dan bisa lebih panjang dari kolomnya (mis.
+   "Kegiatan Penghasil Variabel Pembangun"). Dengan `table-layout: fixed` sel
+   judul selebar isinya mendorong lebar minimum tabel keluar dari <colgroup>.
+   `min-width: 1px` mematikan batas minimum itu: judul yang lebih panjang
+   keluar dari sel (tetap terbaca) tanpa mengubah pembagian kolom. */
+.cetak-tabel-rekap th {
+  vertical-align: bottom;
+  text-align: left !important;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  width: 1px;
+  min-width: 1px;
+  /* Baris judul setinggi judul terpanjang; setiap <th> mengisi penuh tinggi
+     baris itu supaya judul pendek tetap punya ruang untuk judul vertikalnya. */
+  height: 100%;
+  /* Sel judul rekap cukup 1.5pt per sisi: lebar kolom dibutuhkan isi. */
+  padding: 2px 1.5px;
+}
+
+.cetak-th-vert {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.cetak-tabel-rekap th.cetak-th-no {
+  text-align: center !important;
+}
+
+/* Kolom "No" berisi angka satu-dua digit saja. Padding sel ini menggelembungkan
+   lebar minimum kolom (padding tidak bisa dipecah), sehingga tabel tidak pernah
+   mencapai lebar <colgroup> saat persentase kolom No sangat kecil. */
+.cetak-tabel-rekap .cetak-th-no {
+  padding-left: 0.5px;
+  padding-right: 0.5px;
+}
+
+.cetak-tabel-rekap th.cetak-th-no .cetak-th-vert {
+  text-align: center;
+}
 .cetak-halaman-penutup {
   break-before: page;
   padding-top: 24mm;
@@ -513,7 +535,7 @@
 }
 
 .cetak-penutup-ruang {
-  height: 56px;
+  height: 88px;
 }
 
 .cetak-penutup-nama {
@@ -545,13 +567,37 @@
     display: none !important;
   }
 
+  /* Latar abu-abu layout (bg-grey2-100) hanya untuk layar. Saat mencetak
+     dokumen, kertas harus putih; kalau tidak, latar berhenti tepat di bawah isi
+     terakhir dan halaman terakhir (penutup) tampak seperti kotak abu-abu
+     terpotong. */
+  main,
+  body > #root > div {
+    background: #fff !important;
+  }
+
   main {
     padding: 0 !important;
   }
 
+  /* Root layout (`<div class="flex min-h-screen">` + `<main class="flex-1">`)
+     tetap menjadi flex container saat mencetak. Akibatnya lebar `main` dihitung
+     dari viewport layar (1440px), dan persentase pada lembar bernama
+     landscape ikut memakai lebar itu: tabel rekap hanya mengisi ~63% kertas.
+     Saat mencetak, pembungkus itu dijadikan blok biasa supaya lebar mengikuti
+     kotak halaman. */
+  body > #root > div,
+  body > #root > div > main {
+    display: block !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    flex: none !important;
+  }
+
   /* Animasi masuk blok halaman memakai properti CSS terpisah (translate/scale),
      bukan transform, jadi semuanya harus dinetralkan saat mencetak. fill-mode
-     "backwards" membuat elemen transparan sampai animasinya jalan — di PDF
+     "backwards" membuat elemen transparan sampai animasinya jalan - di PDF
      hasilnya halaman kosong. */
   .stagger,
   .stagger > *,
@@ -583,6 +629,16 @@
     display: none !important;
   }
 
+  /* Kontainer halaman (tetap elemen flex `flex-col gap-8`) tidak boleh
+     menyumbang jarak apa pun di kertas. */
+  html.mode-cetak-dokumen .stagger > div,
+  html.mode-cetak-dokumen .mode-cetak-dokumen {
+    display: block !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
   .cetak-dokumen {
     display: block !important;
   }
@@ -594,12 +650,13 @@
     break-before: page;
   }
 
-  /* Rekap variabel/indikator (landscape): bagiannya diberi halaman bernama.
-     Lebar tetap 277mm (lihat aturan di atas); jangan diganti `100%` karena
-     Chromium menghitungnya dari halaman portrait. */
-  .cetak-laporan-halaman-cetak-landscape {
-    page: cetak-landscape;
+  /* Halaman portrait dokumen memakai named page dengan margin lebih kecil. */
+  .cetak-laporan-halaman:not([class~=cetak-laporan-halaman-cetak-landscape]) {
+    page: cetak-dokumen-portrait;
   }
+
+  /* Rekap variabel/indikator (landscape): lebar penuh & halaman bernama
+     sudah dipasang di aturan di luar @media print (lihat `[class~=...]`). */
 
   .cetak-tabel-rekap thead {
     display: table-header-group;

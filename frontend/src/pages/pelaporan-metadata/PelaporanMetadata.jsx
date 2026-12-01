@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import DaftarMetadata from './DaftarMetadata'
 import FormMetadataWizard from './FormMetadataWizard'
 import EditorTabelVariabel from './components/EditorTabelVariabel'
@@ -198,18 +199,22 @@ function PelaporanMetadata() {
     setViewMode('list')
   }
 
-  // Judul dokumen dipakai browser sebagai nama file PDF.
+  // Judul dokumen dipakai browser sebagai nama file PDF saat "Simpan sebagai PDF".
+  // Karakter terlarang pada nama berkas dibuang.
   const judulCetak = (item) => {
     const judul = item.form?.halamanAwal?.judulKegiatan || item.judulKegiatan || 'Kegiatan'
     const tahun = item.form?.halamanAwal?.tahun || item.tahun || ''
-    return `Rekapitulasi Data Statistik Kegiatan - ${judul}${tahun ? ` ${tahun}` : ''}`.replace(
-      /\s+/g,
-      ' ',
-    )
+    return `Rekapitulasi Data Statistik Kegiatan - ${judul}${tahun ? ` ${tahun}` : ''}`
+      .replace(/[\\/:*?"<>|]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
   }
 
   // Rakit dokumen cetak dari data tersimpan: MS-Keg (field `form`),
   // MS-Var (`epss_metadata_variabel`), dan MS-Ind (`epss_metadata_indikator`).
+  // Seluruh langkah dijalankan sinkron di dalam handler klik: Chrome menentukan
+  // nama berkas PDF saat print() dipanggil, jadi judul dokumen dan dokumennya
+  // harus sudah terpasang sebelum itu (bukan setelah frame berikutnya).
   const handleCetakPdf = (item) => {
     const form = rakitFormLengkap(item)
     const kolomTersimpan = muatVariabel(item.id)
@@ -220,38 +225,34 @@ function PelaporanMetadata() {
       }))
       .filter(({ kolom }) => barisDipakai(kolom))
     const indikator = muatIndikator(item.id).baris.filter(indikatorDipakai)
+    const judul = judulCetak(item)
 
-    setDokumenCetak({
-      form,
-      variabelWajib,
-      indikator,
-      judul: judulCetak(item),
+    // Judul <title> dipakai browser sebagai nama berkas saat "Simpan sebagai PDF".
+    document.title = judul
+
+    // flushSync: dokumen wajib sudah ada di DOM sebelum dialog cetak dibuka.
+    flushSync(() => {
+      setDokumenCetak({ form, variabelWajib, indikator, judul })
     })
+    document.documentElement.classList.add('mode-cetak-dokumen')
+    window.print()
   }
 
-  // Cetak setelah dokumen benar-benar ter-render, lalu pulihkan keadaan.
+  // Pulihkan keadaan setelah dialog cetak ditutup (browser lama tidak selalu
+  // mengirim `afterprint`; Escape saat dialog terbuka tetap memicu `focus`).
   useEffect(() => {
     if (!dokumenCetak) return undefined
-    const judulAwal = document.title
-    document.title = dokumenCetak.judul
-
-    // Menandai <html> supaya CSS @media print menyembunyikan seluruh UI web
-    // dan hanya menampilkan dokumen cetak.
-    document.documentElement.classList.add('mode-cetak-dokumen')
-
     const pulihkan = () => {
-      document.title = judulAwal
+      // Jangan ubah DOM selagi print() berjalan: cukup kembalikan kelas & judul.
+      document.title = 'Sistem Manajemen EPSS'
       document.documentElement.classList.remove('mode-cetak-dokumen')
       setDokumenCetak(null)
     }
-
-    const frame = requestAnimationFrame(() => window.print())
     window.addEventListener('afterprint', pulihkan, { once: true })
+    window.addEventListener('focus', pulihkan, { once: true })
     return () => {
-      cancelAnimationFrame(frame)
       window.removeEventListener('afterprint', pulihkan)
-      document.title = judulAwal
-      document.documentElement.classList.remove('mode-cetak-dokumen')
+      window.removeEventListener('focus', pulihkan)
     }
   }, [dokumenCetak])
 
@@ -288,7 +289,9 @@ function PelaporanMetadata() {
   }
 
   return (
-    <div className="flex flex-col gap-8 font-sans">
+    <div
+      className={`flex flex-col gap-8 font-sans${dokumenCetak ? ' mode-cetak-dokumen' : ''}`}
+    >
       {/* Dokumen cetak gabungan; tersembunyi di layar, hanya tampil saat print.
           Diletakkan sebagai anak langsung kontainer supaya aturan print
           (`> *:not(.cetak-dokumen)` disembunyikan) berlaku untuk semua UI. */}

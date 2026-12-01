@@ -35,6 +35,13 @@ function isi(value) {
   return teks || '-'
 }
 
+// Nama orang: tanda hubung/long dash di data ("-" sisa isian kosong) bukan nama.
+function isiNama(value) {
+  const teks = String(value ?? '').trim()
+  if (!teks || /^[-–—.\s]+$/.test(teks)) return '............................................'
+  return teks
+}
+
 // Kolom komposit/akses tersimpan sebagai kode '1'/'2'.
 function labelOpsi(daftar, nilai) {
   const ketemu = daftar.find((o) => o.nilai === nilai)
@@ -123,6 +130,11 @@ function SeksiPerencanaan({ blok3 }) {
                   {grup.kode}. {grup.nama}
                 </p>
                 <table className="cetak-tabel">
+                  <colgroup>
+                    <col style={{ width: '8%' }} />
+                    <col style={{ width: '52%' }} />
+                    <col style={{ width: '40%' }} />
+                  </colgroup>
                   <tbody>
                     {barisGrup.map((j) => (
                       <tr key={j.id}>
@@ -143,6 +155,13 @@ function SeksiPerencanaan({ blok3 }) {
         <div className="cetak-label">Variabel (Karakteristik) yang Dikumpulkan</div>
         <div className="cetak-nilai">
           <table className="cetak-tabel cetak-tabel-keg">
+            <colgroup>
+              <col style={{ width: '5%' }} />
+              <col style={{ width: '31%' }} />
+              <col style={{ width: '19%' }} />
+              <col style={{ width: '25%' }} />
+              <col style={{ width: '20%' }} />
+            </colgroup>
             <thead>
               <tr>
                 <th className="cetak-th-no">No</th>
@@ -384,6 +403,52 @@ function SeksiPengolahan({ blok7, blok8 }) {
   )
 }
 
+// Lebar kolom rekap dalam persen — dipasang lewat <colgroup> agar header dan
+// isi memakai angka yang sama. Header diputar 90° supaya lebarnya milik isi:
+// kolom teks bebas (definisi, interpretasi, metode, referensi) mendapat porsi
+// terbesar, kolom pendek (no, ukuran, satuan, kode) cukup sempit.
+// Angkanya tidak harus berjumlah 100 — `bagiLebar` menormalkan lewat
+// pembulatan ke 2 desimal sehingga jumlah persis 100 dan tabel tidak
+// meninggalkan sisa lebar di kanan.
+const LEBAR_KOLOM_VARIABEL = [3, 8, 8, 13, 7, 9, 6, 7, 4, 5.5, 7, 7.5, 9.5, 5.5]
+// Harus berisi tepat 17 angka — satu per kolom rekap indikator. Angka lebih
+// membuat <col> tambahan tanpa <th>/<td>: sisa lebar menganggur di kanan dan
+// tabel tidak pernah mencapai lebar halaman.
+const LEBAR_KOLOM_INDIKATOR = [2.3, 7.3, 6.6, 7, 7.2, 7.1, 5.6, 5.3, 5.2, 4.7, 5.9, 6.2, 5, 6.4, 5, 4.4, 5.4]
+
+// Persen dibulatkan ke 2 desimal; selisih pembulatan dimasukkan ke kolom
+// terlebar agar totalnya tepat 100.
+function bagiLebar(kolom) {
+  const total = kolom.reduce((a, b) => a + b, 0)
+  const persen = kolom.map((lebar) => Math.round((lebar / total) * 10000) / 100)
+  const selisih = Math.round((100 - persen.reduce((a, b) => a + b, 0)) * 100) / 100
+  const terlebar = persen.indexOf(Math.max(...persen))
+  persen[terlebar] = Math.round((persen[terlebar] + selisih) * 100) / 100
+  return persen
+}
+
+function Colgroup({ kolom }) {
+  return (
+    <colgroup>
+      {bagiLebar(kolom).map((lebar, i) => (
+        // kolom posisional, indeks memang satu-satunya kunci yang stabil
+        <col key={i} style={{ width: `${lebar}%` }} />
+      ))}
+    </colgroup>
+  )
+}
+
+// Judul kolom rekap diputar 90 derajat dan ditumpu di dasar sel. Dengan 14-17
+// kolom pada halaman landscape A4, header mendatar membuat kolom nama/definisi
+// terlalu sempit sehingga header maupun isi terpecah per suku kata.
+function HeaderVertikal({ label, rata = 'kiri' }) {
+  return (
+    <th className={rata === 'tengah' ? 'cetak-th-no' : undefined}>
+      <span className="cetak-th-vert">{label}</span>
+    </th>
+  )
+}
+
 // Rekapitulasi Variabel: 14 kolom, halaman sendiri (landscape).
 // Baris dasar dari Blok 3 MS-Keg; kolom tambahan di-join per `vId`.
 function RekapVariabel({ variabel }) {
@@ -391,22 +456,23 @@ function RekapVariabel({ variabel }) {
     <section className="cetak-laporan-halaman cetak-laporan-halaman-cetak-landscape">
       <h2 className="cetak-judul-halaman">Rekapitulasi Metadata Statistik Variabel</h2>
       <table className="cetak-tabel cetak-tabel-rekap cetak-tabel-variabel">
+        <Colgroup kolom={LEBAR_KOLOM_VARIABEL} />
         <thead>
           <tr>
-            <th className="cetak-th-no">No</th>
-            <th>Nama Variabel</th>
-            <th>Alias</th>
-            <th>Definisi</th>
-            <th>Konsep</th>
-            <th>Referensi Pemilihan</th>
-            <th>Referensi Waktu</th>
-            <th>Ukuran</th>
-            <th>Satuan</th>
-            <th>Tipe Data</th>
-            <th>Klasifikasi Isian</th>
-            <th>Aturan Validasi</th>
-            <th>Kalimat Pertanyaan</th>
-            <th>Apakah dapat diakses umum</th>
+            <HeaderVertikal label="No" rata="tengah" />
+            <HeaderVertikal label="Nama Variabel" />
+            <HeaderVertikal label="Alias" />
+            <HeaderVertikal label="Definisi" />
+            <HeaderVertikal label="Konsep" />
+            <HeaderVertikal label="Referensi Pemilihan" />
+            <HeaderVertikal label="Referensi Waktu" />
+            <HeaderVertikal label="Ukuran" />
+            <HeaderVertikal label="Satuan" />
+            <HeaderVertikal label="Tipe Data" />
+            <HeaderVertikal label="Klasifikasi Isian" />
+            <HeaderVertikal label="Aturan Validasi" />
+            <HeaderVertikal label="Kalimat Pertanyaan" />
+            <HeaderVertikal label="Apakah dapat diakses umum" />
           </tr>
         </thead>
         <tbody>
@@ -440,25 +506,26 @@ function RekapIndikator({ baris }) {
     <section className="cetak-laporan-halaman cetak-laporan-halaman-cetak-landscape">
       <h2 className="cetak-judul-halaman">Rekapitulasi Metadata Statistik Indikator</h2>
       <table className="cetak-tabel cetak-tabel-rekap cetak-tabel-indikator">
+        <Colgroup kolom={LEBAR_KOLOM_INDIKATOR} />
         <thead>
           <tr>
             <th className="cetak-th-no">No</th>
-            <th>Nama Indikator</th>
-            <th>Konsep</th>
-            <th>Definisi</th>
-            <th>Interpretasi</th>
-            <th>Metode/Rumus Penghitungan</th>
-            <th>Ukuran</th>
-            <th>Satuan</th>
-            <th>Klasifikasi Isian</th>
-            <th>Apakah Indikator Komposit</th>
-            <th>Publikasi Ketersediaan Indikator Pembangun</th>
-            <th>Nama Indikator Pembangun</th>
-            <th>Kegiatan Penghasil Variabel Pembangun</th>
-            <th>Kode Kegiatan Penghasil Variabel Pembangun</th>
-            <th>Nama Variabel Pembangun</th>
-            <th>Level Estimasi</th>
-            <th>Apakah dapat diakses umum</th>
+            <HeaderVertikal label="Nama Indikator" />
+            <HeaderVertikal label="Konsep" />
+            <HeaderVertikal label="Definisi" />
+            <HeaderVertikal label="Interpretasi" />
+            <HeaderVertikal label="Metode/Rumus Penghitungan" />
+            <HeaderVertikal label="Ukuran" />
+            <HeaderVertikal label="Satuan" />
+            <HeaderVertikal label="Klasifikasi Isian" />
+            <HeaderVertikal label="Apakah Indikator Komposit" />
+            <HeaderVertikal label="Publikasi Ketersediaan Indikator Pembangun" />
+            <HeaderVertikal label="Nama Indikator Pembangun" />
+            <HeaderVertikal label="Kegiatan Penghasil Variabel Pembangun" />
+            <HeaderVertikal label="Kode Kegiatan Penghasil Variabel Pembangun" />
+            <HeaderVertikal label="Nama Variabel Pembangun" />
+            <HeaderVertikal label="Level Estimasi" />
+            <HeaderVertikal label="Apakah dapat diakses umum" />
           </tr>
         </thead>
         <tbody>
@@ -507,7 +574,7 @@ function CetakMetadataLengkap({ form, variabelWajib, indikator }) {
         <div>Mengetahui,</div>
         <div>Kepala {isi(blok1.instansiPenyelenggara)}</div>
         <div className="cetak-penutup-ruang" />
-        <div className="cetak-penutup-nama">{isi(blok2.teknisNama)}</div>
+        <div className="cetak-penutup-nama">{isiNama(blok2.teknisNama)}</div>
         <div>NIP. ............................................</div>
       </div>
     </article>
