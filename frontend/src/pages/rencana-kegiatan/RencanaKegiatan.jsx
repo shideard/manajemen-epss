@@ -447,7 +447,7 @@ function RencanaKegiatan() {
       {kegiatanBaruId && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-grey-500/40 px-4" role="dialog" aria-modal="true" aria-labelledby="kegiatan-berhasil-title">
           <div className="flex w-full max-w-lg flex-col items-center gap-5 rounded-xl bg-white px-6 py-8 text-center shadow-xl sm:px-8 sm:py-9">
-            <span className="grid size-16 place-items-center rounded-full bg-green-50 text-green-500">
+            <span className="grid size-16 place-items-center rounded-full bg-green-50 text-green-600">
               <Check size={34} strokeWidth={3} aria-hidden="true" />
             </span>
             <p id="kegiatan-berhasil-title" className="text-h3 font-semibold">Rencana kegiatan berhasil dibuat</p>

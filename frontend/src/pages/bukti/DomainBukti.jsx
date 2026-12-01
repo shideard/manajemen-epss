@@ -147,7 +147,7 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
                                 <li key={b.kegiatanId}>
                                   <Link
                                     to={verifikator ? `/verifikasi-bukti-dukung/${b.kegiatanId}/${i.id}` : `/repositori-bukti-dukung/${b.kegiatanId}`}
-                                    className={`flex flex-col items-start gap-2 px-4 py-2 text-small font-medium text-grey-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 hover:underline transform transition duration-300 ease-out-quint ${b.status === 'terverifikasi' ? 'bg-green-50 text-green-500' : 'bg-grey2-75 text-grey-500 hover:bg-grey2-100'}`}
+                                    className={`flex flex-col items-start gap-2 px-4 py-2 text-small font-medium text-grey-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 hover:underline transform transition duration-300 ease-out-quint ${b.status === 'terverifikasi' ? 'bg-green-50 text-green-600' : 'bg-grey2-75 text-grey-500 hover:bg-grey2-100'}`}
                                   >
                                     <span>
                                       {namaKegiatan[b.kegiatanId]} <span className="font-light">(Level {levelTarget(b.kegiatanId, i.id)})</span>

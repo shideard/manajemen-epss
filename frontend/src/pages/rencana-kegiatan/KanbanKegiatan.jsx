@@ -14,7 +14,7 @@ const KOLOM = {
   'Belum dilaksanakan': { judul: 'Belum Dilaksanakan', titik: 'bg-red-500', teks: 'text-red-500', isi: 'bg-red-500' },
   'Sedang dilaksanakan': { judul: 'Sedang Berjalan', titik: 'bg-yellow-500', teks: 'text-yellow-500', isi: 'bg-yellow-500' },
   'Bukti dukung diunggah': { judul: 'Bukti Diunggah', titik: 'bg-blue-500', teks: 'text-blue-500', isi: 'bg-blue-500' },
-  Terverifikasi: { judul: 'Terverifikasi', titik: 'bg-green-500', teks: 'text-green-500', isi: 'bg-green-500' },
+  Terverifikasi: { judul: 'Terverifikasi', titik: 'bg-green-500', teks: 'text-green-600', isi: 'bg-green-500' },
 }
 
 // Kolom panjang dipotong dulu; sisanya dibuka lewat "Lihat semua"

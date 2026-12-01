@@ -25,7 +25,7 @@ dulu ke Figma lalu ke `@theme`.
 | `red` | `#fdecec` | `#f5b1b1` | `#f19191` | `#ea6161` | `#e64141` | `#a12e2e` | `#8c2828` |
 | `yellow` | `#fefbec` | `#f9edb2` | `#f6e591` | `#f3da62` | `#f0d342` | `#a8942e` | `#806104` |
 
-Ditambah `white` dan satu pengecualian: `blue-50` `#c8ebfa` / `blue-500` `#2b51bb` untuk status *info* (komponen Status
+Ditambah `white` dan dua pengecualian: `green-600` `#2f7521` untuk teks hijau (`green-500` hanya 4.2:1 di putih, di bawah AA), dan `blue-50` `#c8ebfa` / `blue-500` `#2b51bb` untuk status *info* (komponen Status
 Kegiatan di Figma memakai biru walau tidak ada di color style). Warna kategori kegiatan di kalender/peta (`WARNA` di
 `lib/epss.js`) adalah warna data, bukan warna UI, dan tidak dipakai di luar itu.
 
@@ -42,7 +42,7 @@ Kegiatan di Figma memakai biru walau tidak ada di color style). Warna kategori k
 | Placeholder, ikon/garis nonaktif | `grey-75` |
 | Teks di permukaan gelap | judul/aksen `lime-300`, isi `white` atau `grey-50` |
 | Garis | `grey-75` (input, `hr`, kepala tabel), `grey-75/50` (pemisah baris), `grey-500` (tegas/terpilih) |
-| Status | `red` / `yellow` / `blue` / `green`: latar `-50`, teks & garis `-500` (lewat `Badge` / `Notice`) |
+| Status | `red` / `yellow` / `blue` / `green`: latar `-50`, teks & garis `-500`, kecuali teks hijau `green-600` (lewat `Badge` / `Notice`) |
 | Error teks | `red-400` (lewat `FormError`) |
 | Aksi merusak | `red-400` (tombol `danger`), ikon hapus di `red-200` |
 
