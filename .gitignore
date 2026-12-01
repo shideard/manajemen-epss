@@ -4,3 +4,5 @@ dist/
 .claude/logs/
 /.env.minio
 /minio.license
+.playwright-cli/
+/laporan-magang/
