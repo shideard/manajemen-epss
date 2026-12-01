@@ -8,8 +8,9 @@
 // Kolom v1 seperti `nEfektif`, `ciBawah`, dan `pangsaTerbobot` sengaja tidak
 // ada di sini: versi tersebut berasal dari tabel saran lama dan tidak menjadi
 // bagian formulir MS-Var resmi.
-
-export const STORAGE_VARIABEL_KEY = 'epss_metadata_variabel'
+//
+// Penyimpanan baris ada di server (tabel `metadata_variabel`); modul ini hanya
+// menyediakan kerangka baris, opsi formulir, dan aturan "baris dipakai".
 
 // Pilihan kolom "Tipe Data" mengikuti kebiasaan formulir MS-Var.
 export const OPSI_TIPE_DATA = ['Numerik', 'Numerik/kategori', 'Kategorik', 'Teks']
@@ -36,32 +37,6 @@ export function buatKolomVariabel(vId, tambahan = {}) {
     aksesUmum: '',
     referensiPemilihan: '',
     ...tambahan,
-  }
-}
-
-// Seluruh data MS-Var berbentuk peta: { [kegiatanId]: [kolomVariabel, ...] }.
-export function muatSemuaVariabel() {
-  try {
-    const raw = localStorage.getItem(STORAGE_VARIABEL_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch (e) {
-    console.error('Gagal membaca data MS-Var', e)
-  }
-  return {}
-}
-
-export function muatVariabel(kegiatanId) {
-  const semua = muatSemuaVariabel()
-  return Array.isArray(semua[kegiatanId]) ? semua[kegiatanId] : []
-}
-
-export function simpanVariabel(kegiatanId, baris) {
-  const semua = muatSemuaVariabel()
-  semua[kegiatanId] = baris
-  try {
-    localStorage.setItem(STORAGE_VARIABEL_KEY, JSON.stringify(semua))
-  } catch (e) {
-    console.error('Gagal menyimpan data MS-Var', e)
   }
 }
 

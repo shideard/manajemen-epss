@@ -10,6 +10,7 @@ import {
   Filter,
   Gauge,
   Printer,
+  Lightbulb,
 } from 'lucide-react'
 import { STATUS_BADGE_STYLE } from './metadataData'
 
@@ -30,6 +31,7 @@ function MetricCard({ title, value, subtitle, icon: Icon, colorClass }) {
 
 function DaftarMetadata({
   submissions,
+  memuat,
   onOpenCreate,
   onOpenEdit,
   onOpenVariabel,
@@ -40,6 +42,23 @@ function DaftarMetadata({
 }) {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('Semua')
+
+  // Metrik ringkas dihitung dari baris yang benar-benar terisi di server,
+  // bukan dari perkiraan per pengajuan.
+  const totalVariabel = submissions.reduce(
+    (jumlah, item) => jumlah + (jumlahVariabelTerisi?.(item.id) || 0),
+    0
+  )
+  const totalIndikator = submissions.reduce(
+    (jumlah, item) => jumlah + (jumlahIndikatorTerisi?.(item.id) || 0),
+    0
+  )
+  // Persentase pengajuan yang memakai saran formulir historis.
+  const persenDenganSaran = submissions.length
+    ? Math.round(
+        (submissions.filter((s) => s.aiAssisted).length / submissions.length) * 100
+      )
+    : 0
 
   const filtered = submissions.filter((item) => {
     const matchQuery =
@@ -74,23 +93,23 @@ function DaftarMetadata({
         />
         <MetricCard
           title="Metadata Statistik Variabel"
-          value={submissions.length * 6}
+          value={totalVariabel}
           subtitle="Karakteristik data terstandar"
           icon={Database}
           colorClass="bg-emerald-50 text-emerald-700"
         />
         <MetricCard
           title="Metadata Statistik Indikator"
-          value={submissions.length * 3}
+          value={totalIndikator}
           subtitle="Output capaian statistik"
           icon={Layers}
           colorClass="bg-blue-50 text-blue-700"
         />
         <MetricCard
-          title="Efisiensi Prediksi AI"
-          value="~80%"
-          subtitle="Pangkas waktu pengisian staf"
-          icon={Sparkles}
+          title="Pengajuan Memakai Saran"
+          value={`${persenDenganSaran}%`}
+          subtitle="Berbantuan formulir historis"
+          icon={Lightbulb}
           colorClass="bg-grey-300 text-lime-300"
         />
       </div>
@@ -150,15 +169,23 @@ function DaftarMetadata({
                 <th className="py-3 px-4">Tahun</th>
                 <th className="py-3 px-4">Cara Pengumpulan</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Fitur AI</th>
+                <th className="py-3 px-4">Bantuan Saran</th>
                 <th className="py-3 px-4 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-grey-50">
-              {filtered.length === 0 ? (
+              {memuat && submissions.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-grey-100">
-                    Tidak ada pelaporan metadata yang cocok dengan pencarian.
+                    Memuat daftar pengajuan metadata…
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-grey-100">
+                    {submissions.length === 0
+                      ? 'Belum ada pelaporan metadata tersimpan. Mulai dengan "Lapor Metadata Baru".'
+                      : 'Tidak ada pelaporan metadata yang cocok dengan pencarian.'}
                   </td>
                 </tr>
               ) : (

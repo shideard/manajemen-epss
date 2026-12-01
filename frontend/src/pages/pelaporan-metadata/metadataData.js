@@ -286,42 +286,8 @@ export const AI_PREDICTION_PRESETS = [
   },
 ]
 
-// Mock data list untuk dashboard & pelaporan awal
-export const MOCK_METADATA_SUBMISSIONS = [
-  {
-    id: 'MSB-2026-001',
-    judulKegiatan: 'Survei Kepuasan Masyarakat Terhadap Pelayanan Publik Kota Bogor',
-    instansi: 'Diskominfo Kota Bogor',
-    tahun: '2026',
-    status: 'Sedang diperiksa',
-    caraPengumpulan: 'Survei',
-    tanggalPengajuan: '12 Okt 2026',
-    skorKelengkapan: '100%',
-    aiAssisted: true,
-  },
-  {
-    id: 'MSB-2026-002',
-    judulKegiatan: 'Kompilasi Data Statistik Sektoral Komunikasi dan Informatika',
-    instansi: 'Diskominfo Kota Bogor',
-    tahun: '2026',
-    status: 'Draft',
-    caraPengumpulan: 'Kompilasi Produk Administrasi',
-    tanggalPengajuan: '14 Okt 2026',
-    skorKelengkapan: '65%',
-    aiAssisted: true,
-  },
-  {
-    id: 'MSB-2025-014',
-    judulKegiatan: 'Pendataan Profil Kemiskinan Ekstrem Berbasis Spasial',
-    instansi: 'Bappeda Kota Bogor',
-    tahun: '2025',
-    status: 'Diterima',
-    caraPengumpulan: 'Sensus',
-    tanggalPengajuan: '20 Nov 2025',
-    skorKelengkapan: '100%',
-    aiAssisted: false,
-  },
-]
+// Daftar pengajuan TIDAK lagi memakai data contoh: isinya selalu dibaca dari
+// server lewat `data/metadataApi.js`, dan keadaan awal daftar adalah kosong.
 
 export const STATUS_BADGE_STYLE = {
   Draft: 'bg-grey-50 text-grey-200 border-grey-75',

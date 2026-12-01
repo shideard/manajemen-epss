@@ -29,6 +29,9 @@ use App\Http\Controllers\DokumenBuktiController;
 // ajuan & verifikasi bukti
 use App\Http\Controllers\AjuanBuktiController;
 
+// metadata statistik sektoral (MS-Keg/MS-Var/MS-Ind)
+use App\Http\Controllers\MetadataKegiatanController;
+
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/user', function(Request $request){
         return $request->user();
@@ -168,6 +171,35 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         [AjuanBuktiController::class, 'verify']
         )->whereUuid('ajuanBukti')
         ->name('ajuan-bukti.verify');
+
+        // Metadata statistik sektoral: daftar, detail, simpan, ubah, hapus.
+        Route::get('/metadata-kegiatan', [
+            MetadataKegiatanController::class,
+            'index',
+        ])->name('metadata-kegiatan.index');
+
+        Route::post('/metadata-kegiatan', [
+            MetadataKegiatanController::class,
+            'store',
+        ])->name('metadata-kegiatan.store');
+
+        Route::get('/metadata-kegiatan/{metadataKegiatan}', [
+            MetadataKegiatanController::class,
+            'show',
+        ])->whereUuid('metadataKegiatan')
+        ->name('metadata-kegiatan.show');
+
+        Route::put('/metadata-kegiatan/{metadataKegiatan}', [
+            MetadataKegiatanController::class,
+            'update',
+        ])->whereUuid('metadataKegiatan')
+        ->name('metadata-kegiatan.update');
+
+        Route::delete('/metadata-kegiatan/{metadataKegiatan}', [
+            MetadataKegiatanController::class,
+            'destroy',
+        ])->whereUuid('metadataKegiatan')
+        ->name('metadata-kegiatan.destroy');
 
     });
 });

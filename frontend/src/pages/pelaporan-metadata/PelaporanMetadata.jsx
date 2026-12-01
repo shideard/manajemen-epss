@@ -1,43 +1,20 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { flushSync } from 'react-dom'
 import DaftarMetadata from './DaftarMetadata'
 import FormMetadataWizard from './FormMetadataWizard'
 import EditorTabelVariabel from './components/EditorTabelVariabel'
 import EditorTabelIndikator from './components/EditorTabelIndikator'
 import CetakMetadataLengkap from './components/CetakMetadataLengkap'
+import { INITIAL_METADATA_FORM, normalisasiJadwal } from './metadataData'
+import { buatKolomVariabel, barisDipakai } from './data/variabelData'
 import {
-  MOCK_METADATA_SUBMISSIONS,
-  STORAGE_METADATA_KEY,
-  INITIAL_METADATA_FORM,
-  normalisasiJadwal,
-} from './metadataData'
-import {
-  muatSemuaVariabel,
-  muatVariabel,
-  simpanVariabel,
-  buatKolomVariabel,
-  barisDipakai,
-} from './data/variabelData'
-import {
-  muatSemuaIndikator,
-  muatIndikator,
-  simpanIndikator,
   buatIndikator,
   barisDipakai as indikatorDipakai,
 } from './data/indikatorData'
+import { muatDaftarMetadata, simpanMetadata } from './data/metadataApi'
 
-function loadSavedSubmissions() {
-  try {
-    const raw = localStorage.getItem(STORAGE_METADATA_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch (e) {
-    console.error('Failed to parse saved submissions', e)
-  }
-  return MOCK_METADATA_SUBMISSIONS
-}
-
-// Entri daftar menyimpan isian lengkap di `form`. Entri contoh (mock) tidak
-// punya itu, jadi yang dipakai hanya ringkasannya.
+// Entri daftar menyimpan isian lengkap di `form`. Entri lama tanpa `form`
+// (mis. data fitur lain) hanya dipakai ringkasannya.
 function ambilSumberForm(submission) {
   return submission.form || submission
 }
@@ -85,26 +62,81 @@ function rakitFormLengkap(submission) {
 }
 
 function PelaporanMetadata() {
-  const [submissions, setSubmissions] = useState(loadSavedSubmissions)
-  const [viewMode, setViewMode] = useState('list') // 'list' | 'wizard' | 'variabel'
+  // Daftar pengajuan dari server. Setiap entri sudah membawa isian wizard
+  // (`form`) beserta baris MS-Var (`variabel`) dan MS-Ind (`indikator`), jadi
+  // satu permintaan cukup untuk seluruh tampilan.
+  const [submissions, setSubmissions] = useState([])
+  const [memuat, setMemuat] = useState(true)
+  const [galat, setGalat] = useState('')
+  const [viewMode, setViewMode] = useState('list') // 'list' | 'wizard' | 'variabel' | 'indikator'
   const [currentEditData, setCurrentEditData] = useState(null)
   // Kegiatan yang sedang dibuka di editor MS-Var. Disimpan lengkap (bentuk
   // daftar, bukan form) karena baris variabelnya dibaca dari Blok 3 MS-Keg.
   const [currentVariabelKegiatan, setCurrentVariabelKegiatan] = useState(null)
   // Kolom tambahan MS-Var untuk kegiatan tersebut, di-join per `vId`.
   const [kolomVariabel, setKolomVariabel] = useState([])
-  const [semuaVariabel, setSemuaVariabel] = useState(muatSemuaVariabel)
 
   // Kegiatan & data MS-Ind yang sedang dibuka. Daftar indikator berdiri
   // sendiri (tidak bersumber dari MS-Keg), jadi kode kegiatan ikut disimpan.
   const [currentIndikatorKegiatan, setCurrentIndikatorKegiatan] = useState(null)
   const [kodeKegiatan, setKodeKegiatan] = useState('')
   const [barisIndikator, setBarisIndikator] = useState([])
-  const [semuaIndikator, setSemuaIndikator] = useState(muatSemuaIndikator)
 
   // Dokumen cetak gabungan yang sedang disiapkan. Hanya diisi sesaat sebelum
   // window.print(), lalu dikosongkan lagi setelah dialog cetak ditutup.
   const [dokumenCetak, setDokumenCetak] = useState(null)
+
+  // Pemuatan ulang manual (tombol "Coba lagi" & setelah simpan).
+  const muatDaftar = async () => {
+    setMemuat(true)
+    setGalat('')
+    try {
+      setSubmissions(await muatDaftarMetadata())
+    } catch (e) {
+      setGalat(e.message || 'Gagal memuat daftar metadata dari server.')
+    } finally {
+      setMemuat(false)
+    }
+  }
+
+  // Pemuatan awal. Perubahan state baru terjadi setelah respons server tiba,
+  // jadi effect ini tidak memicu render berantai. Hasil yang datang setelah
+  // komponen dilepas diabaikan.
+  useEffect(() => {
+    let aktif = true
+    ;(async () => {
+      try {
+        const data = await muatDaftarMetadata()
+        if (aktif) setSubmissions(data)
+      } catch (e) {
+        if (aktif) {
+          setGalat(e.message || 'Gagal memuat daftar metadata dari server.')
+        }
+      } finally {
+        if (aktif) setMemuat(false)
+      }
+    })()
+    return () => {
+      aktif = false
+    }
+  }, [])
+
+  // Peta baris per kegiatan, diturunkan dari daftar agar tidak ada salinan
+  // state yang bisa berbeda dengan data server.
+  const semuaVariabel = useMemo(
+    () => Object.fromEntries(submissions.map((s) => [s.id, s.variabel || []])),
+    [submissions]
+  )
+  const semuaIndikator = useMemo(
+    () =>
+      Object.fromEntries(
+        submissions.map((s) => [
+          s.id,
+          s.indikator || { kodeKegiatan: '', baris: [] },
+        ])
+      ),
+    [submissions]
+  )
 
   // Jumlah variabel terisi per kegiatan, untuk ditampilkan di daftar.
   const jumlahVariabelTerisi = (kegiatanId) =>
@@ -116,15 +148,8 @@ function PelaporanMetadata() {
 
   // Jumlah indikator terisi per kegiatan.
   const jumlahIndikatorTerisi = (kegiatanId) =>
-    (semuaIndikator[kegiatanId]?.baris || []).filter((b) => indikatorDipakai(b)).length
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_METADATA_KEY, JSON.stringify(submissions))
-    } catch (e) {
-      console.error('Failed to save to localStorage', e)
-    }
-  }, [submissions])
+    (semuaIndikator[kegiatanId]?.baris || []).filter((b) => indikatorDipakai(b))
+      .length
 
   const handleOpenCreate = () => {
     // Form baru selalu dimulai dari keadaan kosong: tidak ada isian yang
@@ -146,36 +171,51 @@ function PelaporanMetadata() {
 
   const handleOpenVariabel = (submission) => {
     setCurrentVariabelKegiatan({ ...rakitFormLengkap(submission), id: submission.id })
-    setKolomVariabel(muatVariabel(submission.id))
+    setKolomVariabel(submission.variabel || [])
     setViewMode('variabel')
   }
 
-  // Satu kolom berubah: gabungkan dengan baris lain untuk kegiatan ini, lalu
-  // simpan. Baris yang belum punya entri dibuatkan kerangka di sini.
+  // Satu kolom berubah: gabungkan dengan baris lain untuk kegiatan ini.
+  // Perubahan hanya disimpan di state sampai pengguna menekan "Simpan".
   const handleUbahKolomVariabel = (vId, field, value) => {
     setKolomVariabel((prev) => {
       const ada = prev.some((k) => k.vId === vId)
-      const berikut = ada
+      return ada
         ? prev.map((k) => (k.vId === vId ? { ...k, [field]: value } : k))
         : [...prev, buatKolomVariabel(vId, { [field]: value })]
-      simpanVariabel(currentVariabelKegiatan.id, berikut)
-      return berikut
     })
   }
 
-  const handleSimpanVariabel = () => {
-    simpanVariabel(currentVariabelKegiatan.id, kolomVariabel)
-    setSemuaVariabel(muatSemuaVariabel())
-    setViewMode('list')
+  const gantiEntri = (entri) => {
+    setSubmissions((prev) => {
+      const idx = prev.findIndex((s) => s.id === entri.id)
+      if (idx === -1) return [entri, ...prev]
+      const copy = [...prev]
+      copy[idx] = entri
+      return copy
+    })
+  }
+
+  const simpanVariabel = async () => {
+    const entri = submissions.find((s) => s.id === currentVariabelKegiatan.id)
+    if (!entri) return
+    setGalat('')
+    try {
+      await simpanMetadata({ ...entri, variabel: kolomVariabel })
+      await muatDaftar()
+      setViewMode('list')
+    } catch (e) {
+      setGalat(e.message || 'Gagal menyimpan data variabel.')
+    }
   }
 
   const handleOpenIndikator = (submission) => {
-    const data = muatIndikator(submission.id)
+    const data = submission.indikator || { kodeKegiatan: '', baris: [] }
     setCurrentIndikatorKegiatan({ ...rakitFormLengkap(submission), id: submission.id })
-    setKodeKegiatan(data.kodeKegiatan)
+    setKodeKegiatan(data.kodeKegiatan || '')
     // Kegiatan baru belum punya baris: sediakan satu baris kosong agar bisa
     // langsung diisi tanpa harus klik "Tambah Indikator" dulu.
-    setBarisIndikator(data.baris.length > 0 ? data.baris : [buatIndikator()])
+    setBarisIndikator(data.baris?.length > 0 ? data.baris : [buatIndikator()])
     setViewMode('indikator')
   }
 
@@ -193,10 +233,20 @@ function PelaporanMetadata() {
     setBarisIndikator((prev) => prev.filter((b) => b.id !== id))
   }
 
-  const handleSimpanIndikator = () => {
-    simpanIndikator(currentIndikatorKegiatan.id, { kodeKegiatan, baris: barisIndikator })
-    setSemuaIndikator(muatSemuaIndikator())
-    setViewMode('list')
+  const simpanIndikator = async () => {
+    const entri = submissions.find((s) => s.id === currentIndikatorKegiatan.id)
+    if (!entri) return
+    setGalat('')
+    try {
+      await simpanMetadata({
+        ...entri,
+        indikator: { kodeKegiatan, baris: barisIndikator },
+      })
+      await muatDaftar()
+      setViewMode('list')
+    } catch (e) {
+      setGalat(e.message || 'Gagal menyimpan data indikator.')
+    }
   }
 
   // Judul dokumen dipakai browser sebagai nama file PDF saat "Simpan sebagai PDF".
@@ -210,21 +260,21 @@ function PelaporanMetadata() {
       .trim()
   }
 
-  // Rakit dokumen cetak dari data tersimpan: MS-Keg (field `form`),
-  // MS-Var (`epss_metadata_variabel`), dan MS-Ind (`epss_metadata_indikator`).
+  // Rakit dokumen cetak dari data di memori: MS-Keg (field `form`),
+  // MS-Var (`variabel`), dan MS-Ind (`indikator`).
   // Seluruh langkah dijalankan sinkron di dalam handler klik: Chrome menentukan
   // nama berkas PDF saat print() dipanggil, jadi judul dokumen dan dokumennya
   // harus sudah terpasang sebelum itu (bukan setelah frame berikutnya).
   const handleCetakPdf = (item) => {
     const form = rakitFormLengkap(item)
-    const kolomTersimpan = muatVariabel(item.id)
+    const kolomTersimpan = item.variabel || []
     const variabelWajib = (form.blok3.variabel || [])
       .map((v) => ({
         variabel: v,
         kolom: kolomTersimpan.find((k) => k.vId === v.id) || {},
       }))
       .filter(({ kolom }) => barisDipakai(kolom))
-    const indikator = muatIndikator(item.id).baris.filter(indikatorDipakai)
+    const indikator = (item.indikator?.baris || []).filter(indikatorDipakai)
     const judul = judulCetak(item)
 
     // Judul <title> dipakai browser sebagai nama berkas saat "Simpan sebagai PDF".
@@ -256,37 +306,27 @@ function PelaporanMetadata() {
     }
   }, [dokumenCetak])
 
-  const handleSaveSuccess = (savedForm) => {
-    setSubmissions((prev) => {
-      const idx = prev.findIndex((s) => s.id === savedForm.id)
-      const submissionEntry = {
-        id: savedForm.id,
-        judulKegiatan: savedForm.halamanAwal?.judulKegiatan || 'Kegiatan Statistik Baru',
-        instansi: savedForm.blok1?.instansiPenyelenggara || 'Diskominfo Kota Bogor',
-        tahun: savedForm.halamanAwal?.tahun || new Date().getFullYear().toString(),
-        status: savedForm.status,
-        caraPengumpulan: savedForm.halamanAwal?.caraPengumpulan || 'Survei',
-        tanggalPengajuan: new Date().toLocaleDateString('id-ID', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        }),
-        skorKelengkapan: '100%',
-        aiAssisted: (savedForm.rekomendasiDiterapkan || []).length > 0,
-        // Isian lengkap ikut disimpan supaya "Simpan Sementara" tidak hilang
-        // saat form dibuka lagi, dan Blok 3 (sumber variabel MS-Var) tetap ada.
-        form: savedForm,
-      }
-
-      if (idx >= 0) {
-        const copy = [...prev]
-        copy[idx] = submissionEntry
-        return copy
-      }
-      return [submissionEntry, ...prev]
+  // Simpan ke server lalu perbarui daftar dari respons. Baris MS-Var & MS-Ind
+  // yang sudah ada dibawa kembali agar simpan formulir tidak menghapusnya.
+  // Error dilempar lagi supaya wizard bisa menampilkan pesan gagal.
+  const handleSaveSuccess = async (savedForm) => {
+    const lama = submissions.find((s) => s.id === savedForm.id)
+    const hasil = await simpanMetadata({
+      id: savedForm.id,
+      form: savedForm,
+      judulKegiatan: savedForm.halamanAwal?.judulKegiatan || 'Kegiatan Statistik Baru',
+      instansi: savedForm.blok1?.instansiPenyelenggara || 'Diskominfo Kota Bogor',
+      tahun: savedForm.halamanAwal?.tahun || new Date().getFullYear().toString(),
+      status: savedForm.status,
+      caraPengumpulan: savedForm.halamanAwal?.caraPengumpulan || 'Survei',
+      variabel: lama?.variabel || [],
+      indikator: lama?.indikator || { kodeKegiatan: '', baris: [] },
     })
+    gantiEntri(hasil)
     setViewMode('list')
   }
+
+  const isEditor = viewMode === 'variabel' || viewMode === 'indikator'
 
   return (
     <div
@@ -313,9 +353,23 @@ function PelaporanMetadata() {
         </p>
       </div>
 
+      {galat && (
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+          <span>{galat}</span>
+          <button
+            type="button"
+            onClick={muatDaftar}
+            className="shrink-0 rounded-full border border-red-300 bg-white px-3 py-1 font-semibold hover:bg-red-100"
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
+
       {viewMode === 'list' && (
         <DaftarMetadata
           submissions={submissions}
+          memuat={memuat}
           onOpenCreate={handleOpenCreate}
           onOpenEdit={handleOpenEdit}
           onOpenVariabel={handleOpenVariabel}
@@ -352,7 +406,7 @@ function PelaporanMetadata() {
           daftarVariabel={daftarVariabelKegiatan}
           kolomTambahan={kolomVariabel}
           onUbahKolom={handleUbahKolomVariabel}
-          onSimpan={handleSimpanVariabel}
+          onSimpan={simpanVariabel}
           onBack={() => setViewMode('list')}
         />
       )}
@@ -379,9 +433,13 @@ function PelaporanMetadata() {
           onTambah={handleTambahIndikator}
           onUbahBaris={handleUbahBarisIndikator}
           onHapus={handleHapusIndikator}
-          onSimpan={handleSimpanIndikator}
+          onSimpan={simpanIndikator}
           onBack={() => setViewMode('list')}
         />
+      )}
+      {/* Galat di editor tetap ditampilkan agar pengguna tahu simpan gagal. */}
+      {isEditor && galat && (
+        <p className="text-[13px] text-red-600">{galat}</p>
       )}
     </div>
   )

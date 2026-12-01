@@ -45,6 +45,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
   const [formData, setFormData] = useState(initialData || INITIAL_METADATA_FORM)
   const [toastMessage, setToastMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [galatSimpan, setGalatSimpan] = useState('')
   const [idForm, setIdForm] = useState(initialData?.id)
 
   // Wizard dipakai ulang untuk draft berbeda tanpa di-unmount. Kalau id data
@@ -56,6 +57,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
     setCurrentStepId('awal')
     setToastMessage(null)
     setIsSubmitting(false)
+    setGalatSimpan('')
   }
 
   // Posisi step disimpan sebagai id agar tidak bergeser saat step kondisional
@@ -170,30 +172,41 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
   const updateHalamanAwalDariRekomendasi = (fieldKey, nilai, label) =>
     terapkanRekomendasi('halamanAwal', fieldKey, nilai, label)
 
-  const handleSaveDraft = () => {
+  // Simpan ke server bisa gagal (mis. sesi habis atau validasi backend).
+  // Pesan kegagalan ditahan di state agar terlihat di wizard yang masih terbuka.
+  const handleSaveDraft = async () => {
     const saved = {
       ...formData,
       id: formData.id || `MSB-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
       status: 'Draft',
       updatedAt: new Date().toISOString(),
     }
-    showToast('Formulir berhasil disimpan sebagai Draft sementara!', 'success')
-    if (onSaveSuccess) onSaveSuccess(saved)
+    setGalatSimpan('')
+    try {
+      if (onSaveSuccess) await onSaveSuccess(saved)
+      showToast('Formulir berhasil disimpan sebagai Draft sementara!', 'success')
+    } catch (e) {
+      setGalatSimpan(e.message || 'Gagal menyimpan formulir ke server.')
+    }
   }
 
-  const handleSubmitForm = () => {
+  const handleSubmitForm = async () => {
     setIsSubmitting(true)
-    setTimeout(() => {
-      const submitted = {
-        ...formData,
-        id: formData.id || `MSB-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-        status: 'Sedang diperiksa',
-        updatedAt: new Date().toISOString(),
-      }
-      setIsSubmitting(false)
+    setGalatSimpan('')
+    const submitted = {
+      ...formData,
+      id: formData.id || `MSB-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
+      status: 'Sedang diperiksa',
+      updatedAt: new Date().toISOString(),
+    }
+    try {
+      if (onSaveSuccess) await onSaveSuccess(submitted)
       showToast('Laporan Metadata Berhasil Disubmit ke Walidata!', 'success')
-      if (onSaveSuccess) onSaveSuccess(submitted)
-    }, 900)
+    } catch (e) {
+      setGalatSimpan(e.message || 'Gagal mengirim laporan ke server.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const goToStep = (id) => {
@@ -276,6 +289,16 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
           </button>
         </div>
       </div>
+
+      {/* Kegagalan simpan ke server; wizard tetap terbuka agar isian tidak hilang. */}
+      {galatSimpan && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700"
+        >
+          {galatSimpan}
+        </div>
+      )}
 
       {/* Modern Stepper Tabs */}
       <div data-cetak-sembunyi className="flex overflow-x-auto gap-2 p-1.5 rounded-2xl bg-grey2-75 border border-grey-50 no-scrollbar">
