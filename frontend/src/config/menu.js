@@ -1,4 +1,3 @@
-import { ClipboardList, Users } from 'lucide-react'
 import dashboardIcon from '../assets/sidebar/dashboard-fill.svg'
 import bookIcon from '../assets/sidebar/book-2-fill.svg'
 import calendarIcon from '../assets/sidebar/calendar-fill.svg'
@@ -6,6 +5,8 @@ import folderIcon from '../assets/sidebar/folder-5-fill.svg'
 import scalesIcon from '../assets/sidebar/scales-3-fill.svg'
 import downloadIcon from '../assets/sidebar/download-fill.svg'
 import folderSettingsIcon from '../assets/sidebar/folder-settings-fill.svg'
+import userSettingsIcon from '../assets/sidebar/user-settings-fill.svg'
+import fileListIcon from '../assets/sidebar/file-list-3-fill.svg'
 
 // Role sesuai enum backend: app/Enums/UserRole.php
 export const ROLES = {
@@ -22,7 +23,7 @@ export const ROLE_LABELS = {
 
 const { SUPER_ADMIN_BIDANG, OPERATOR, VERIFIKATOR } = ROLES
 
-// icon: path SVG dari Figma, atau komponen React (untuk menu yang belum ada desainnya)
+// icon: path SVG Remix Icon (putih)
 export const menuSections = [
   {
     title: 'Menu Utama',
@@ -48,8 +49,8 @@ export const menuSections = [
           { label: 'Repositori Bukti Dukung', path: '/repositori-bukti-dukung/arsip' },
         ],
       },
-      { label: 'Kelola Pengguna', path: '/users', icon: Users, roles: [SUPER_ADMIN_BIDANG] },
-      { label: 'Log Aktivitas', path: '/log-aktivitas', icon: ClipboardList, roles: [SUPER_ADMIN_BIDANG] },
+      { label: 'Kelola Pengguna', path: '/users', icon: userSettingsIcon, roles: [SUPER_ADMIN_BIDANG] },
+      { label: 'Log Aktivitas', path: '/log-aktivitas', icon: fileListIcon, roles: [SUPER_ADMIN_BIDANG] },
       { label: 'Verifikasi Bukti Dukung', path: '/verifikasi-bukti-dukung', icon: scalesIcon, roles: [VERIFIKATOR] },
     ],
   },
