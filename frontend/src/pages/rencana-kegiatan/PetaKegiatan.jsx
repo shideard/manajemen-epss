@@ -128,7 +128,23 @@ function PetaKegiatan({ kegiatan, indikator = [], domains = [], onOpen }) {
   const fokus = hover ?? (pilihan || null)
   const jalur = fokus && terhubung(awal.edges, fokus)
   const ringkasan = jalur && JENIS.map(([jenis, judul]) => `${awal.nodes.filter((n) => n.data.jenis === jenis && jalur.has(n.id)).length} ${judul.toLowerCase()}`).join(' · ')
-  const tampilNodes = jalur ? nodes.map((n) => (n.type === 'peta' ? { ...n, data: { ...n.data, redup: !jalur.has(n.id), sorot: n.id === fokus } } : n)) : nodes
+  // Kotak peta = tombol bagi pembaca layar; namanya menyebut aksinya (buka kegiatan / tandai jalur)
+  const tampilNodes = nodes.map((n) =>
+    n.type !== 'peta'
+      ? n
+      : {
+          ...n,
+          ariaRole: 'button',
+          ariaLabel: n.data.kegiatan ? `Buka kegiatan ${n.data.label}` : `${n.data.chip} ${n.data.label}, tandai jalurnya`,
+          data: jalur ? { ...n.data, redup: !jalur.has(n.id), sorot: n.id === fokus } : n.data,
+        },
+  )
+
+  // Klik kegiatan membukanya; klik domain/aspek/indikator menjadikannya filter (klik lagi untuk melepas)
+  function klikNode(node) {
+    if (node.data.kegiatan) onOpen(node.data.kegiatan)
+    else if (node.type === 'peta') pilih(node.data.jenis, node.id === pilihan ? '' : node.id)
+  }
   const edges = awal.edges.map((e) => {
     const aktif = jalur?.has(e.source) && jalur.has(e.target)
     return {
@@ -175,10 +191,15 @@ function PetaKegiatan({ kegiatan, indikator = [], domains = [], onOpen }) {
           onNodeDragStop={kembali}
           onNodeMouseEnter={(_, node) => node.type === 'peta' && setHover(node.id)}
           onNodeMouseLeave={() => setHover(null)}
-          // Klik kegiatan membukanya; klik domain/aspek/indikator menjadikannya filter (klik lagi untuk melepas)
-          onNodeClick={(_, node) => {
-            if (node.data.kegiatan) onOpen(node.data.kegiatan)
-            else if (node.type === 'peta') pilih(node.data.jenis, node.id === pilihan ? '' : node.id)
+          onNodeClick={(_, node) => klikNode(node)}
+          // Enter/Spasi pada kotak yang difokus (Tab) = klik; React Flow sendiri tidak memicu onNodeClick dari keyboard
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            const id = e.target.closest?.('.react-flow__node')?.dataset.id
+            const node = id && nodes.find((n) => n.id === id)
+            if (!node) return
+            e.preventDefault()
+            klikNode(node)
           }}
           fitView
           fitViewOptions={{ maxZoom: 1 }}
@@ -192,7 +213,7 @@ function PetaKegiatan({ kegiatan, indikator = [], domains = [], onOpen }) {
           <Background color="var(--color-lime-500)" gap={22} size={1.5} />
           <Controls showInteractive={false} />
           <Panel position="bottom-right" className="rounded-sm bg-white/85 px-3 py-2 text-small text-grey-200 shadow-sm">
-            Klik kotak untuk menandai jalurnya · kotak bisa digeser
+            Klik atau Tab + Enter pada kotak untuk menandai jalurnya · kotak bisa digeser
           </Panel>
         </ReactFlow>
       </div>
