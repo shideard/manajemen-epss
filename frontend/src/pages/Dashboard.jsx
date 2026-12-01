@@ -232,9 +232,11 @@ function Dashboard() {
             unit="hari"
             // Warna tanggal mengikuti urgensi: merah ≤ 30 hari (atau lewat), kuning ≤ 90 hari
             footer={
-              <Badge tone={sisaHari <= 30 ? 'red' : sisaHari <= 90 ? 'yellow' : 'green'} className="self-start text-small">
-                {aktif.batas < today ? 'Batas lewat' : 'Batas'}: {formatTanggal(aktif.batas)}
-              </Badge>
+              aktif.batas && (
+                <Badge tone={sisaHari <= 30 ? 'red' : sisaHari <= 90 ? 'yellow' : 'green'} className="self-start text-small">
+                  {aktif.batas < today ? 'Batas lewat' : 'Batas'}: {formatTanggal(aktif.batas)}
+                </Badge>
+              )
             }
           />
         </div>
