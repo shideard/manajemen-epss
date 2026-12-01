@@ -54,7 +54,7 @@ function Topbar() {
           className="flex h-[45px] w-full items-center justify-between gap-3 rounded-sm bg-white px-4.5 focus-visible:outline-2 focus-visible:outline-grey-500"
         >
           <img src={dotIcon} alt="" width={13} height={13} className={aktif?.terkunci ? 'grayscale' : ''} />
-          <span className="truncate text-body font-semibold text-grey-500">Periode : {aktif ? periodeLabel(aktif) : '-'}</span>
+          <span className="truncate text-body font-semibold text-grey-500">Periode: {aktif ? periodeLabel(aktif) : '-'}</span>
           {/* Kotak abunya diam, hanya panah putih di dalamnya yang berputar */}
           <span className="shrink-0 rounded-xs bg-grey-200">
             <img

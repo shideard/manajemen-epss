@@ -113,7 +113,7 @@ export function PasswordInput({ className = '', ...props }) {
 // Hak cipta di setiap halaman (standar aplikasi Pemkot Bogor): atas nama Pemerintah Kota Bogor + tahun pembangunan
 export const TAHUN_PEMBANGUNAN = 2026
 export function HakCipta({ className = '' }) {
-  return <p className={`text-small text-grey-100 ${className}`}>Hak Cipta © {TAHUN_PEMBANGUNAN} Pemerintah Kota Bogor</p>
+  return <p className={`text-small text-grey-200 ${className}`}>Hak Cipta © {TAHUN_PEMBANGUNAN} Pemerintah Kota Bogor</p>
 }
 
 // Meter 4 ruas di bawah field password baru; warna ikut tingkat kekuatannya
@@ -226,7 +226,7 @@ export function Dropdown({ value, options, onChange, label, className = '', tomb
         aria-expanded={open}
         aria-label={`${label}: ${terpilih.label}${suffix}`}
         className={`flex w-full items-center gap-3 rounded-md bg-grey2-75 text-left focus-visible:outline-2 focus-visible:outline-grey-300 ${ukuran.pemicu} ${
-          value ? 'text-grey-500' : 'font-light text-grey-75 italic'
+          value ? 'text-grey-500' : 'font-light text-grey-200 italic'
         } ${tombolClass}`}
       >
         {icon || <span className="flex-1 truncate">{terpilih.label}{suffix}</span>}

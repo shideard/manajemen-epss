@@ -34,12 +34,12 @@ function AppLayout({ bare = false }) {
   const [menuMobile, setMenuMobile] = useState(false)
   // Panel samping kanan (detail berkas) terbuka → isi halaman menyempit, tidak tertimpa
   const [panelKanan, setPanelKanan] = useState(false)
-  // Sidebar ringkas (hanya logo + ikon) di layar besar secara default, pilihannya diingat per browser
+  // Sidebar lebar (nama menu terlihat) secara default; pilihan ringkas (hanya logo + ikon) diingat per browser
   const [ringkas, setRingkas] = useState(() => {
     try {
-      return localStorage.getItem(RINGKAS_KEY) !== '0'
+      return localStorage.getItem(RINGKAS_KEY) === '1'
     } catch {
-      return true
+      return false
     }
   })
 
@@ -88,8 +88,9 @@ function AppLayout({ bare = false }) {
           </BatasGalat>
         </div>
         <HakCipta className="relative mt-16 text-center" />
-        <button type="button" onClick={logout} title="Keluar" aria-label="Keluar" className="fixed bottom-[34px] left-[19px]">
+        <button type="button" onClick={logout} className="fixed bottom-[34px] left-[19px] flex items-center gap-2 font-semibold text-grey-500">
           <img src={accountIcon} alt="" width={53} height={53} className="brightness-0" />
+          Keluar
         </button>
         {dialogKonfirmasi}
       </main>
