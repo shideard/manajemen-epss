@@ -7,6 +7,7 @@ use App\Enums\StatusPeriode;
 use App\Enums\StatusVersiInstrumen;
 use App\Enums\UserRole;
 use App\Models\AjuanBukti;
+use App\Models\AuditLog;
 use App\Models\AspekEPSS;
 use App\Models\DokumenBukti;
 use App\Models\DomainEPSS;
@@ -270,6 +271,13 @@ class AjuanBuktiTest extends TestCase
             ->assertJsonPath('data.indikator.kode', '1');
 
         $this->assertDatabaseCount('ajuan_bukti', 1);
+        $log = AuditLog::query()
+            ->where('action', 'rencana-kegiatan.ajuan-bukti.update')
+            ->latest('created_at')
+            ->firstOrFail();
+        $this->assertSame('DRAFT', $log->context['before']['status']);
+        $this->assertSame('MENUNGGU', $log->context['after']['status']);
+        $this->assertSame(self::CHECKLIST, $log->context['after']['checklist']);
     }
 
     public function test_submit_requires_an_uploaded_document(): void

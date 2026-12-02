@@ -102,10 +102,14 @@ class PeriodeEvaluasiController extends Controller
     public function update(UpdatePeriodeEvaluasiRequest $request, PeriodeEvaluasi $periode): PeriodeEvaluasiResource 
     {
         $validated = $request->validated();
+        $stateSebelum = [];
+        $stateSesudah = [];
 
         $updatedPeriode = DB::transaction(function () use (
             $periode,
-            $validated
+            $validated,
+            &$stateSebelum,
+            &$stateSesudah,
         ): PeriodeEvaluasi {
             $lockedPeriode = PeriodeEvaluasi::query()
                 ->lockForUpdate()
@@ -128,11 +132,22 @@ class PeriodeEvaluasiController extends Controller
                 ],
             ])->validate();
 
+            $stateSebelum = collect(array_keys($validated))
+                ->mapWithKeys(fn (string $key) => [$key => $lockedPeriode->getAttribute($key)])
+                ->all();
             $lockedPeriode->fill($validated);
             $lockedPeriode->save();
+            $stateSesudah = collect(array_keys($validated))
+                ->mapWithKeys(fn (string $key) => [$key => $lockedPeriode->getAttribute($key)])
+                ->all();
 
             return $lockedPeriode;
         });
+
+        $request->attributes->set('audit_context', [
+            'before' => $stateSebelum,
+            'after' => $stateSesudah,
+        ]);
 
         return new PeriodeEvaluasiResource(
             $updatedPeriode->refresh()->load('versiInstrumen')

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -36,6 +37,10 @@ class UpdateUserStatusTest extends TestCase
         $response->assertNoContent();
 
         $this->assertFalse($operator->fresh()->status_aktif);
+
+        $log = AuditLog::query()->where('object_id', $operator->id)->latest('created_at')->firstOrFail();
+        $this->assertSame(['status_aktif' => true], $log->context['before']);
+        $this->assertSame(['status_aktif' => false], $log->context['after']);
     }
 
     public function test_admin_can_activate_an_inactive_verifikator(): void
