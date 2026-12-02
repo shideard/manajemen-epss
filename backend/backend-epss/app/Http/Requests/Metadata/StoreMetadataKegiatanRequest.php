@@ -46,11 +46,56 @@ class StoreMetadataKegiatanRequest extends FormRequest
         ];
     }
 
+    /**
+     * Pesan galat berbahasa Indonesia. Frontend mengirim `tahun` sebagai teks
+     * (lihat `bangunPayload`), tetapi bila sumber lain mengirim angka, pesan
+     * default Laravel berbunyi "The tahun field must be a string."; jadikan
+     * pesan ini satu-satunya sumber teks yang tampil ke pengguna.
+     */
     public function messages(): array
     {
         return [
             'kode.required' => 'Kode pengajuan wajib ada.',
+            'kode.string' => 'Kode pengajuan harus berupa teks.',
+            'kode.max' => 'Kode pengajuan maksimal 50 karakter.',
+
+            'periode_id.uuid' => 'Periode evaluasi yang dipilih tidak valid.',
+            'periode_id.exists' => 'Periode evaluasi yang dipilih tidak ditemukan.',
+
+            'judul_kegiatan.string' => 'Judul kegiatan harus berupa teks.',
+            'judul_kegiatan.max' => 'Judul kegiatan maksimal 255 karakter.',
+
+            'instansi.string' => 'Instansi penyelenggara harus berupa teks.',
+            'instansi.max' => 'Instansi penyelenggara maksimal 255 karakter.',
+
+            'tahun.string' => 'Tahun harus berupa teks, misalnya "2026".',
+            'tahun.max' => 'Tahun maksimal 4 karakter.',
+
+            'cara_pengumpulan.string' => 'Cara pengumpulan harus berupa teks.',
+            'cara_pengumpulan.max' => 'Cara pengumpulan maksimal 150 karakter.',
+
+            'status.string' => 'Status harus berupa teks.',
+            'status.max' => 'Status maksimal 30 karakter.',
+
+            'kode_kegiatan.string' => 'Kode kegiatan harus berupa teks.',
+            'kode_kegiatan.max' => 'Kode kegiatan maksimal 50 karakter.',
+
             'form.required' => 'Isian formulir wajib dikirim.',
+            'form.array' => 'Isian formulir tidak terbaca.',
+
+            'variabel.present' => 'Daftar variabel wajib dikirim (boleh kosong).',
+            'variabel.array' => 'Daftar variabel tidak terbaca.',
+            'variabel.*.array' => 'Setiap baris variabel harus berupa isian.',
+
+            'indikator.present' => 'Daftar indikator wajib dikirim (boleh kosong).',
+            'indikator.array' => 'Daftar indikator tidak terbaca.',
+            'indikator.kodeKegiatan.string' => 'Kode kegiatan indikator harus berupa teks.',
+            'indikator.kodeKegiatan.max' => 'Kode kegiatan indikator maksimal 50 karakter.',
+            'indikator.baris.present' => 'Baris indikator wajib dikirim (boleh kosong).',
+            'indikator.baris.array' => 'Baris indikator tidak terbaca.',
+            'indikator.baris.*.array' => 'Setiap baris indikator harus berupa isian.',
+
+            'created_by.missing' => 'Pemilik pengajuan ditentukan oleh server.',
         ];
     }
 }
