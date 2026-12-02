@@ -16,6 +16,7 @@ import arrowLime from '../assets/icons/arrow-long-lime.svg'
 import timeIcon from '../assets/icons/time-line.svg'
 import spamIcon from '../assets/icons/spam-2-line.svg'
 import checkCircleIcon from '../assets/icons/checkbox-circle-line.svg'
+import closeCircleIcon from '../assets/icons/close-circle-line.svg'
 import checkOn from '../assets/icons/check-fill.svg'
 import checkOff from '../assets/icons/check-fill-off.svg'
 import { buttonClass, fieldClass } from './classes'
@@ -29,7 +30,8 @@ export function BackButton({ fallback }) {
     <button
       type="button"
       onClick={() => (location.key === 'default' ? navigate(fallback, { replace: true }) : navigate(-1))}
-      className={buttonClass()}
+      // Kembali = navigasi, bukan aksi utama: outline kecil supaya tidak bersaing dengan judul dan tombol primary
+      className={`self-start ${buttonClass('outline', 'sm')}`}
     >
       <ArrowLeft aria-hidden="true" size={18} strokeWidth={2} />
       Kembali
@@ -345,7 +347,13 @@ export function Memuat({ dari, layar = false, bentuk = 'dashboard' }) {
   if (error)
     return (
       <Notice tone="red" role="alert">
-        {error.message ?? 'Gagal memuat data.'}
+        <span className="flex flex-wrap items-center justify-between gap-3">
+          {error.message ?? 'Gagal memuat data.'}
+          {/* ponytail: muat ulang seluruh halaman; ganti dengan refetch per hook kalau hook punya refresh */}
+          <button type="button" onClick={() => window.location.reload()} className={buttonClass('outline', 'sm')}>
+            Coba lagi
+          </button>
+        </span>
       </Notice>
     )
   if (!loading) return null
@@ -474,6 +482,8 @@ const TONES = {
   yellow: 'border-yellow-500 bg-yellow-50 text-yellow-500',
   blue: 'border-blue-500 bg-blue-50 text-blue-500',
   green: 'border-green-500 bg-green-50 text-green-600',
+  // Netral: belum ada data (mis. 0 dari 0), bukan status
+  grey: 'border-grey-75 bg-white text-grey-200',
 }
 
 // Contoh berkas satu output yang ditargetkan: bisa diunduh bila berkasnya sudah diunggah, selain itu hanya namanya
@@ -521,6 +531,21 @@ export function StatusBukti({ status = 'draft', label, className = '' }) {
   )
 }
 
+// Status jadwal rencana kegiatan (hasil statusOf): satu warna di tabel, dasbor, dan detail
+const STATUS_KEGIATAN = {
+  'Belum Mulai': { tone: 'red', icon: closeCircleIcon },
+  Berjalan: { tone: 'yellow', icon: timeIcon },
+  Selesai: { tone: 'green', icon: checkCircleIcon },
+}
+
+export function StatusKegiatan({ status, className = '' }) {
+  return (
+    <Badge {...STATUS_KEGIATAN[status]} className={`text-small ${className}`}>
+      {status}
+    </Badge>
+  )
+}
+
 // variant "white" untuk latar abu-abu halaman, "grey" untuk di dalam kotak lime
 export function SearchBox({ value, onChange, placeholder, variant = 'white', className = 'w-[330px]' }) {
   const white = variant === 'white'
@@ -548,6 +573,8 @@ export function SearchBox({ value, onChange, placeholder, variant = 'white', cla
 }
 
 export function Pagination({ page, pageCount, onChange }) {
+  // Satu halaman saja → tidak ada yang bisa dipilih, jangan tampilkan
+  if (pageCount <= 1) return null
   // Hanya halaman pertama, aktif, dan terakhir; sisanya diringkas jadi '…'
   const numbers = halamanTerlihat(page, pageCount)
   return (

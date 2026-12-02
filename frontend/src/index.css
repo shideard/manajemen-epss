@@ -149,6 +149,20 @@
 
 /* Di layer base supaya class utility (animate-*, scale-*, transition-*) tetap bisa menimpa */
 @layer base {
+  /* Ruang scrollbar selalu dipesan: halaman pendek dan panjang sama lebar, topbar tidak bergeser */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  /* Cincin fokus keyboard; di atas permukaan gelap jadi lime supaya tetap terlihat (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 2px solid var(--color-grey-500);
+    outline-offset: 2px;
+  }
+  :where(.bg-grey-500, .bg-grey-300, #sidebar) :focus-visible {
+    outline-color: var(--color-lime-300);
+  }
+
   /* Default teks halaman = text-body, warna teks utama, line-height Figma */
   body {
     font-size: var(--text-body);
