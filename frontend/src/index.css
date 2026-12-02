@@ -172,6 +172,10 @@
   html {
     scrollbar-gutter: stable;
   }
+  /* Pop-up terbuka → halaman di belakangnya tidak ikut tergulir (isi pop-up tetap bisa digulir sendiri) */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 
   /* Cincin fokus keyboard; di atas permukaan gelap jadi lime supaya tetap terlihat (WCAG 2.4.7) */
   :focus-visible {
