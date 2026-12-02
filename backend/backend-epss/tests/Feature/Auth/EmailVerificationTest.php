@@ -63,4 +63,36 @@ class EmailVerificationTest extends TestCase
         $this->assertNotContains('verified', $middleware('user.recovery-email.update'));
         $this->assertNotContains('verified', $middleware('user.password.update'));
     }
+
+    public function test_changing_a_verified_recovery_email_requires_current_password(): void
+    {
+        $user = User::factory()->create(['password' => 'password']);
+
+        $this->actingAs($user, 'web')
+            ->withSession(['auth.login_at' => now()->timestamp])
+            ->putJson('/api/user/recovery-email', ['email' => 'new@example.com'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('current_password');
+
+        $this->assertSame($user->email, $user->fresh()->email);
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_verified_user_can_change_recovery_email_after_confirming_current_password(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['password' => 'password']);
+
+        $this->actingAs($user, 'web')
+            ->withSession(['auth.login_at' => now()->timestamp])
+            ->putJson('/api/user/recovery-email', [
+                'email' => 'new@example.com',
+                'current_password' => 'password',
+            ])
+            ->assertOk();
+
+        $this->assertSame('new@example.com', $user->fresh()->email);
+        $this->assertNull($user->fresh()->email_verified_at);
+        Notification::assertSentTo($user->fresh(), VerifyEmail::class);
+    }
 }
