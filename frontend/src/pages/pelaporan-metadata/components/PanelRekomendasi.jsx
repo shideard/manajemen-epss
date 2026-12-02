@@ -37,10 +37,10 @@ function PanelRekomendasi({ judulKegiatan, rekomendasi, items, onTerapkan, label
             <Sparkles size={15} />
           </span>
           <span>
-            <span className="block text-[13.5px] font-bold text-grey-300">
+            <span className="block text-small font-bold text-grey-300">
               Lihat Rekomendasi ({items.length})
             </span>
-            <span className="block text-[12px] text-grey-100">
+            <span className="block text-small text-grey-200">
               Berdasarkan judul &ldquo;{judulKegiatan}&rdquo; &middot; kata kunci:{' '}
               {rekomendasi.keywordCocok.join(', ')}
             </span>
@@ -55,7 +55,7 @@ function PanelRekomendasi({ judulKegiatan, rekomendasi, items, onTerapkan, label
 
       {terbuka && (
         <div className="border-t border-lime-300/70 px-5 py-4">
-          <p className="mb-3 flex items-start gap-1.5 text-[12px] text-grey-100">
+          <p className="mb-3 flex items-start gap-1.5 text-small text-grey-200">
             <Info size={13} className="mt-0.5 shrink-0 text-lime-500" />
             Ini hanya saran dari kegiatan historis. Form tidak diisi otomatis &mdash; tekan
             &ldquo;Terapkan&rdquo; pada isian yang memang sesuai dengan kegiatan Anda.
@@ -66,22 +66,22 @@ function PanelRekomendasi({ judulKegiatan, rekomendasi, items, onTerapkan, label
               <div key={fieldKey} className="flex items-start justify-between gap-4 py-2.5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[13px] font-semibold text-grey-300">{label}</span>
+                    <span className="text-small font-semibold text-grey-300">{label}</span>
                     {diterapkan && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-green-100 px-1.5 py-0.5 text-caption font-bold text-green-600">
                         <Check size={10} />
                         dari rekomendasi
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[12.5px] text-grey-200">
+                  <p className="mt-0.5 text-small text-grey-200">
                     {formatNilaiRekomendasi(nilai, labelNilai)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onTerapkan(fieldKey, nilai)}
-                  className="shrink-0 rounded-full border border-grey-300 bg-white px-3 py-1 text-[11.5px] font-bold text-grey-300 hover:bg-grey-300 hover:text-lime-300 transition"
+                  className="shrink-0 rounded-full border border-grey-300 bg-white px-3 py-1 text-small font-bold text-grey-300 hover:bg-grey-300 hover:text-lime-300 transition"
                 >
                   Terapkan
                 </button>

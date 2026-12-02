@@ -157,6 +157,7 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 
 - `Badge tone="red|yellow|blue|green"` untuk status; `StatusBukti status="..."` untuk status bukti dukung.
   Makna: merah = belum/perlu perbaikan, kuning = menunggu/berjalan, biru = info/diunggah, hijau = selesai/terverifikasi.
+  `grey` khusus keadaan netral/draf yang belum diproses.
 - `Notice tone="..."` untuk pesan berkotak (periode terkunci, catatan verifikator, error muat).
 - `Memuat dari={[...]}` untuk status muat/error dari hook data.
 - Keadaan kosong: kalimat `text-grey-200` di tengah (`py-10 text-center`), di dalam kartu putih jika daftar berupa kartu.

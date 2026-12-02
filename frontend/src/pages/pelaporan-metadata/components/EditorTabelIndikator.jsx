@@ -85,9 +85,9 @@ const KOLOM = [
 ]
 
 function labelStatus(terpakai, lengkap) {
-  if (!terpakai) return { teks: 'Belum diisi', kelas: 'bg-grey2-75 text-grey-100 border-grey-50' }
-  if (lengkap) return { teks: 'Lengkap', kelas: 'bg-emerald-50 text-emerald-700 border-emerald-300' }
-  return { teks: 'Perlu dilengkapi', kelas: 'bg-amber-50 text-amber-700 border-amber-300' }
+  if (!terpakai) return { teks: 'Belum diisi', kelas: 'bg-grey2-75 text-grey-200 border-grey-50' }
+  if (lengkap) return { teks: 'Lengkap', kelas: 'bg-green-50 text-green-600 border-green-300' }
+  return { teks: 'Perlu dilengkapi', kelas: 'bg-yellow-50 text-yellow-500 border-yellow-300' }
 }
 
 function EditorTabelIndikator({
@@ -146,7 +146,7 @@ function EditorTabelIndikator({
   const renderSel = (indikator, kolom, nomor) => {
     const kurang = isiKurang(indikator).includes(kolom.key)
     const tampilSalah = (Boolean(touched[`${indikator.id}.${kolom.key}`]) || divalidasi) && kurang
-    const kelas = `w-full rounded-lg border px-2 py-1.5 text-[13px] text-grey-300 outline-none ${
+    const kelas = `w-full rounded-lg border px-2 py-1.5 text-small text-grey-300 outline-none ${
       tampilSalah ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
     }`
     const aria = `${kolom.label} indikator nomor ${nomor}`
@@ -155,7 +155,7 @@ function EditorTabelIndikator({
 
     if (nonaktif) {
       return (
-        <span className="block px-1 py-1.5 text-[12px] italic text-grey-75">
+        <span className="block px-1 py-1.5 text-small italic text-grey-75">
           Tidak diisi karena kolom (10) berkode 2
         </span>
       )
@@ -230,14 +230,14 @@ function EditorTabelIndikator({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-grey-100 hover:text-grey-300 transition"
+          className="inline-flex w-fit items-center gap-1.5 text-small font-semibold text-grey-200 hover:text-grey-300 transition"
         >
           <ArrowLeft size={15} />
           Kembali ke daftar metadata
         </button>
         <div>
-          <h2 className="text-[22px] font-bold text-grey-300">Metadata Statistik Indikator (MS-Ind)</h2>
-          <p className="mt-1 text-[13px] text-grey-100">
+          <h2 className="text-h3 font-bold text-grey-300">Metadata Statistik Indikator (MS-Ind)</h2>
+          <p className="mt-1 text-small text-grey-200">
             Tuliskan indikator yang dihasilkan kegiatan ini beserta penjelasannya. Setiap indikator
             diisi pada satu baris. Kolom (11)-(15) hanya diisi bila indikator merupakan indikator
             komposit.
@@ -250,26 +250,26 @@ function EditorTabelIndikator({
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
           <div className="md:col-span-2">
-            <dt className="text-[12px] font-medium text-grey-100">Nama Kegiatan</dt>
-            <dd className="text-[15px] font-semibold text-grey-300">{identitas.namaKegiatan || '-'}</dd>
+            <dt className="text-small font-medium text-grey-200">Nama Kegiatan</dt>
+            <dd className="text-body font-semibold text-grey-300">{identitas.namaKegiatan || '-'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] font-medium text-grey-100">
+            <dt className="text-small font-medium text-grey-200">
               <span className="inline-flex items-center gap-1">
                 Penyelenggara
               </span>
             </dt>
-            <dd className="text-[14px] text-grey-300">
+            <dd className="text-body text-grey-300">
               {identitas.penyelenggara || '-'}
               {identitas.unitKerja ? `, ${identitas.unitKerja}` : ''}
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] font-medium text-grey-100">Cara Pengumpulan Data</dt>
-            <dd className="text-[14px] text-grey-300">{identitas.caraPengumpulan || '-'}</dd>
+            <dt className="text-small font-medium text-grey-200">Cara Pengumpulan Data</dt>
+            <dd className="text-body text-grey-300">{identitas.caraPengumpulan || '-'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] font-medium text-grey-100">
+            <dt className="text-small font-medium text-grey-200">
               <span className="inline-flex items-center gap-1">
                 Kode Kegiatan
                 <IstilahTooltip id="mi-kode-kegiatan" />
@@ -283,7 +283,7 @@ function EditorTabelIndikator({
                 value={kodeKegiatan}
                 onChange={(e) => onUbahKodeKegiatan(e.target.value)}
                 disabled={hanyaBaca}
-                className="mt-1 w-full max-w-xs rounded-lg border border-grey-75/50 px-2 py-1.5 text-[13px] text-grey-300 outline-none focus:border-grey-300 disabled:bg-grey2-75/50 disabled:text-grey-200"
+                className="mt-1 w-full max-w-xs rounded-lg border border-grey-75/50 px-2 py-1.5 text-small text-grey-300 outline-none focus:border-grey-300 disabled:bg-grey2-75/50 disabled:text-grey-200"
               />
             </dd>
           </div>
@@ -294,8 +294,8 @@ function EditorTabelIndikator({
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h3 className="text-[15px] font-bold text-grey-300">Tabel Indikator</h3>
-            <p className="mt-1 text-[12px] text-grey-100">
+            <h3 className="text-body font-bold text-grey-300">Tabel Indikator</h3>
+            <p className="mt-1 text-small text-grey-200">
               Kolom bertanda <span className="text-red-500">*</span> wajib diisi untuk setiap indikator
               yang ditambahkan. Baris tanpa isian sama sekali diabaikan.
             </p>
@@ -305,7 +305,7 @@ function EditorTabelIndikator({
               <button
                 type="button"
                 onClick={onTambah}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-small font-semibold text-grey-300 hover:bg-grey2-75 transition"
               >
                 <Plus size={14} />
                 Tambah Indikator
@@ -313,14 +313,14 @@ function EditorTabelIndikator({
               <button
                 type="button"
                 onClick={() => setDivalidasi(true)}
-                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-small font-semibold text-grey-300 hover:bg-grey2-75 transition"
               >
                 Periksa kelengkapan
               </button>
               <button
                 type="button"
                 onClick={handleSimpan}
-                className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-[12px] font-bold text-lime-300 hover:bg-grey-500 transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-small font-bold text-lime-300 hover:bg-grey-500 transition"
               >
                 <Save size={14} />
                 Simpan
@@ -329,20 +329,20 @@ function EditorTabelIndikator({
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-small">
           <span className="rounded-full border border-grey-50 bg-grey2-75 px-2.5 py-0.5 font-semibold text-grey-200">
             {baris.length} indikator
           </span>
-          <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
+          <span className="rounded-full border border-green-300 bg-green-50 px-2.5 py-0.5 font-semibold text-green-600">
             {barisTerpakai.length - jumlahKurang} lengkap
           </span>
           {divalidasi && jumlahKurang > 0 && (
-            <span className="font-semibold text-amber-700">
+            <span className="font-semibold text-yellow-500">
               {jumlahKurang} indikator masih perlu dilengkapi.
             </span>
           )}
           {divalidasi && jumlahKurang === 0 && barisTerpakai.length > 0 && (
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-600">
+            <span className="inline-flex items-center gap-1 font-semibold text-green-600">
               <Check size={13} />
               Semua indikator yang diisi sudah lengkap.
             </span>
@@ -350,7 +350,7 @@ function EditorTabelIndikator({
         </div>
 
         {baris.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-grey-75 bg-grey2-75/40 p-6 text-center text-[13px] text-grey-100">
+          <div className="mt-4 rounded-xl border border-dashed border-grey-75 bg-grey2-75/40 p-6 text-center text-small text-grey-200">
             {hanyaBaca ? (
               <>Belum ada indikator pada kegiatan ini.</>
             ) : (
@@ -362,7 +362,7 @@ function EditorTabelIndikator({
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto rounded-xl border border-grey-50">
-            <table className="text-left text-[13px]">
+            <table className="text-left text-small">
               <thead className="bg-grey2-75 text-grey-300 font-semibold border-b border-grey-50">
                 <tr>
                   <th className="py-2.5 px-3 w-12 text-center">No</th>
@@ -389,7 +389,7 @@ function EditorTabelIndikator({
 
                   return (
                     <tr key={indikator.id} className="hover:bg-grey2-75/40 align-top">
-                      <td className="py-2 px-3 text-center font-medium text-grey-100">{nomor}</td>
+                      <td className="py-2 px-3 text-center font-medium text-grey-200">{nomor}</td>
                       {KOLOM.map((kolom) => (
                         <td key={kolom.key} className="py-2 px-3">
                           {renderSel(indikator, kolom, nomor)}
@@ -397,7 +397,7 @@ function EditorTabelIndikator({
                       ))}
                       <td className="py-2 px-3">
                         <span
-                          className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${status.kelas}`}
+                          className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-small font-semibold ${status.kelas}`}
                         >
                           {status.teks}
                         </span>
@@ -409,7 +409,7 @@ function EditorTabelIndikator({
                             onClick={() => setHapusTarget(indikator)}
                             aria-label={`Hapus indikator nomor ${nomor}`}
                             title="Hapus indikator ini"
-                            className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-100 hover:border-red-400 hover:text-red-500 transition"
+                            className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-200 hover:border-red-400 hover:text-red-500 transition"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -424,7 +424,7 @@ function EditorTabelIndikator({
         )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-grey-50 pt-4">
-          <p className="text-[12px] text-grey-75">
+          <p className="text-small text-grey-75">
             Menghapus indikator berlaku permanen untuk kegiatan ini karena daftar indikator tidak
             berasal dari formulir kegiatan.
           </p>
@@ -432,7 +432,7 @@ function EditorTabelIndikator({
             <button
               type="button"
               onClick={handleSimpan}
-              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 hover:bg-grey-500 transition"
+              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-small font-bold text-lime-300 hover:bg-grey-500 transition"
             >
               <Save size={15} />
               Simpan Data Indikator
@@ -451,17 +451,17 @@ function EditorTabelIndikator({
         >
           <div className="w-full max-w-md rounded-2xl border border-grey-50 bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="text-[16px] font-bold text-grey-300">Hapus indikator ini?</h3>
+              <h3 className="text-body font-bold text-grey-300">Hapus indikator ini?</h3>
               <button
                 type="button"
                 onClick={() => setHapusTarget(null)}
                 aria-label="Tutup"
-                className="shrink-0 text-grey-100 transition hover:text-grey-300"
+                className="shrink-0 text-grey-200 transition hover:text-grey-300"
               >
                 <X size={18} />
               </button>
             </div>
-            <p className="mt-2 text-[13px] text-grey-200">
+            <p className="mt-2 text-small text-grey-200">
               {hapusTarget.nama?.trim()
                 ? `Indikator "${hapusTarget.nama}" akan dihapus.`
                 : 'Indikator yang belum diberi nama ini akan dihapus.'}{' '}
@@ -471,14 +471,14 @@ function EditorTabelIndikator({
               <button
                 type="button"
                 onClick={() => setHapusTarget(null)}
-                className="rounded-lg border border-grey-75 bg-white px-4 py-2 text-[13px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+                className="rounded-lg border border-grey-75 bg-white px-4 py-2 text-small font-semibold text-grey-300 hover:bg-grey2-75 transition"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={konfirmasiHapus}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-4 py-2 text-[13px] font-bold text-white hover:bg-red-600 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-4 py-2 text-small font-bold text-white hover:bg-red-500 transition"
               >
                 <Trash2 size={14} />
                 Hapus

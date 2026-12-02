@@ -71,8 +71,8 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between border-b border-grey-50 pb-3">
         <div>
-          <h2 className="text-[18px] font-bold text-grey-300">IV. DESAIN KEGIATAN</h2>
-          <p className="text-[13px] text-grey-100">Karakteristik pelaksanaan, tipe pendekatan, metode survei, dan unit observasi.</p>
+          <h2 className="text-lead font-bold text-grey-300">IV. DESAIN KEGIATAN</h2>
+          <p className="text-small text-grey-200">Karakteristik pelaksanaan, tipe pendekatan, metode survei, dan unit observasi.</p>
         </div>
       </div>
 
@@ -88,12 +88,12 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs flex flex-col gap-6">
         {/* 4.1. Kegiatan Ini Dilakukan */}
         <div>
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             4.1. Kegiatan Ini Dilakukan:
           </label>
           <div className="flex gap-6">
             {['Hanya Sekali', 'Berulang'].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="radio"
                   name="frekuensiKegiatan"
@@ -112,7 +112,7 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
         {/* 4.2. Frekuensi Penyelenggaraan (hanya jika 4.1 = Berulang) */}
         {data.frekuensiKegiatan === 'Berulang' && (
           <div className="border-t border-grey-50 pt-5">
-            <label className="block text-[14px] font-bold text-grey-300 mb-2">
+            <label className="block text-body font-bold text-grey-300 mb-2">
               4.2. Frekuensi Penyelenggaraan:
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -126,7 +126,7 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
                 'Tahunan',
                 'Lebih Dari Dua Tahunan',
               ].map((opt) => (
-                <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+                <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                   <input
                     type="radio"
                     name="frekuensiPenyelenggaraan"
@@ -145,12 +145,12 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
 
         {/* 4.3. Tipe Pengumpulan Data */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             4.3. Tipe Pengumpulan Data:
           </label>
           <div className="flex flex-wrap gap-6">
             {['Longitudinal Panel', 'Longitudinal Cross Sectional', 'Cross Sectional'].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="radio"
                   name="tipePengumpulan"
@@ -169,17 +169,17 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
 
         {/* 4.4. Cakupan Wilayah Pengumpulan Data */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             4.4. Cakupan Wilayah Pengumpulan Data:
           </label>
-          <p className="text-[12px] text-grey-100 mb-2">
+          <p className="text-small text-grey-200 mb-2">
             Cukup 1 kabupaten/kota di Indonesia yang tidak tercakup, cakupan sudah dianggap
             sebagian wilayah Indonesia. Untuk kegiatan yang cakupannya kecamatan atau kelurahan,
             pada 4.5 cukup ditulis nama kabupaten/kota saja.
           </p>
           <div className="flex flex-wrap gap-6">
             {['Seluruh Wilayah Indonesia', 'Sebagian Wilayah Indonesia'].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="radio"
                   name="cakupanWilayah"
@@ -197,7 +197,7 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
 
         {/* 4.6. Metode Pengumpulan Data */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             4.6. Metode Pengumpulan Data:
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -208,7 +208,7 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
               'Pengumpulan Data Sekunder',
               'Lainnya',
             ].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="checkbox"
                   checked={data.metodePengumpulan?.includes(opt)}
@@ -224,7 +224,7 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
 
         {/* 4.7. Sarana Pengumpulan Data */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             4.7. Sarana Pengumpulan Data:
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -236,7 +236,7 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
               'Mail',
               'Lainnya',
             ].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="checkbox"
                   checked={data.saranaPengumpulan?.includes(opt)}
@@ -253,13 +253,13 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
 
         {/* 4.8. Unit Pengumpulan Data */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             4.8. Unit Pengumpulan Data:
             <IstilahTooltip id="unit-pengumpulan" className="ml-1.5" />
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {['Individu', 'Rumah Tangga', 'Usaha/Perusahaan', 'Lainnya'].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="checkbox"
                   checked={data.unitPengumpulan?.includes(opt)}

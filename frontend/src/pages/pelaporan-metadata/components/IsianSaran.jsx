@@ -70,7 +70,7 @@ function IsianSaran({ value, onChange, daftar = [], placeholder = '', id, maxTam
         placeholder={placeholder}
         value={value}
         disabled
-        className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-[14px] bg-grey2-75/50 text-grey-200 outline-none transition"
+        className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body bg-grey2-75/50 text-grey-200 outline-none transition"
       />
     )
   }
@@ -92,13 +92,13 @@ function IsianSaran({ value, onChange, daftar = [], placeholder = '', id, maxTam
           setTerbuka(true)
         }}
         onFocus={() => setTerbuka(true)}
-        className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 pr-10 text-[14px] text-grey-300 focus:border-grey-300 focus:ring-1 focus:ring-grey-300 outline-none transition"
+        className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 pr-10 text-body text-grey-300 focus:border-grey-300 focus:ring-1 focus:ring-grey-300 outline-none transition"
       />
       {daftar.length > 0 && (
         <ChevronDown
           size={16}
           aria-hidden
-          className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-grey-100 transition-transform ${tampilkan ? 'rotate-180' : ''}`}
+          className={`pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-grey-200 transition-transform ${tampilkan ? 'rotate-180' : ''}`}
         />
       )}
 
@@ -119,7 +119,7 @@ function IsianSaran({ value, onChange, daftar = [], placeholder = '', id, maxTam
                   role="option"
                   aria-selected={nama === value}
                   onClick={() => pilih(nama)}
-                  className={`w-full rounded-lg px-3 py-2 text-left text-[13px] text-grey-300 ${nama === value ? 'bg-lime-100 font-semibold' : 'hover:bg-grey2-75'}`}
+                  className={`w-full rounded-lg px-3 py-2 text-left text-small text-grey-300 ${nama === value ? 'bg-lime-100 font-semibold' : 'hover:bg-grey2-75'}`}
                 >
                   {nama}
                 </button>

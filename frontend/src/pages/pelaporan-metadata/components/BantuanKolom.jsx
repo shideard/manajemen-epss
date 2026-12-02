@@ -118,7 +118,7 @@ function BantuanKolom({
         aria-label={`Bantu tulis ${labelKecil}`}
         className="flex w-full items-center justify-between gap-2 px-2 py-1 text-left"
       >
-        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-grey-200">
+        <span className="inline-flex items-center gap-1 text-small font-semibold text-grey-200">
           <Sparkles size={12} className="shrink-0 text-lime-500" />
           Bantu tulis
         </span>
@@ -139,7 +139,7 @@ function BantuanKolom({
             className="overflow-hidden border-t border-lime-300/60"
           >
             <div className="px-2.5 py-2">
-              <p className="mb-2 text-[11px] leading-snug text-grey-100">
+              <p className="mb-2 text-small leading-snug text-grey-200">
                 Nilai awal yang bisa Anda ubah — bukan jawaban otomatis maupun definisi resmi.
               </p>
 
@@ -153,7 +153,7 @@ function BantuanKolom({
                       role="tab"
                       aria-selected={aktif}
                       onClick={() => bukaPola(pola.id)}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      className={`rounded-full border px-2.5 py-1 text-small font-semibold transition ${
                         aktif
                           ? 'border-lime-400 bg-lime-300 text-grey-300'
                           : 'border-grey-75 bg-white text-grey-200 hover:border-lime-400 hover:text-grey-300'
@@ -169,7 +169,7 @@ function BantuanKolom({
                     role="tab"
                     aria-selected={tampilContoh}
                     onClick={() => setPolaAktif(tampilContoh ? BELUM_DIPILIH : null)}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`rounded-full border px-2.5 py-1 text-small font-semibold transition ${
                       tampilContoh
                         ? 'border-lime-400 bg-lime-300 text-grey-300'
                         : 'border-grey-75 bg-white text-grey-200 hover:border-lime-400 hover:text-grey-300'
@@ -181,7 +181,7 @@ function BantuanKolom({
               </div>
 
               {polaAktif === BELUM_DIPILIH && (
-                <p className="mt-2 rounded-lg border border-dashed border-grey-75 bg-white/60 px-2.5 py-2 text-[11px] leading-snug text-grey-100">
+                <p className="mt-2 rounded-lg border border-dashed border-grey-75 bg-white/60 px-2.5 py-2 text-small leading-snug text-grey-200">
                   Pilih pola atau tab contoh di atas untuk melihat isinya.
                 </p>
               )}
@@ -189,19 +189,19 @@ function BantuanKolom({
               {tampilContoh && (
                 <div className="mt-2 flex flex-col gap-1.5">
                   {kataCocok.length > 0 && (
-                    <p className="text-[11px] text-grey-100">
+                    <p className="text-small text-grey-200">
                       Kata yang mirip dengan indikator Anda:{' '}
                       <span className="font-semibold text-grey-200">{kataCocok.join(', ')}</span>
                     </p>
                   )}
-                  <p className="text-[11px] leading-snug text-grey-100">{catatanContoh}</p>
+                  <p className="text-small leading-snug text-grey-200">{catatanContoh}</p>
                   {contohTampil.map((contoh) => (
                     <div key={contoh.id} className="rounded-lg border border-grey-50 bg-white p-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-[11px] font-semibold text-grey-200">
+                        <p className="text-small font-semibold text-grey-200">
                           {contoh.opd}
                           {contoh.jumlahOpd > 1 && (
-                            <span className="ml-1 font-normal text-grey-100">
+                            <span className="ml-1 font-normal text-grey-200">
                               ({contoh.jumlahOpd} OPD memakai isian serupa)
                             </span>
                           )}
@@ -209,20 +209,20 @@ function BantuanKolom({
                         <button
                           type="button"
                           onClick={() => ajukanTeks(contoh.teks)}
-                          className="shrink-0 rounded-md border border-lime-400 px-2 py-0.5 text-[10.5px] font-bold text-lime-500 transition hover:bg-lime-75"
+                          className="shrink-0 rounded-md border border-lime-400 px-2 py-0.5 text-caption font-bold text-lime-500 transition hover:bg-lime-75"
                           aria-label={`Salin contoh dari ${contoh.opd} ke isian ${labelKecil}`}
                         >
                           Salin
                         </button>
                       </div>
-                      <p className="mt-1 text-[12px] leading-relaxed text-grey-300">{contoh.teks}</p>
+                      <p className="mt-1 text-small leading-relaxed text-grey-300">{contoh.teks}</p>
                     </div>
                   ))}
                   {sisaContoh > 0 && (
                     <button
                       type="button"
                       onClick={() => setSemuaContoh(true)}
-                      className="self-start rounded-md border border-grey-75 bg-white px-2.5 py-1 text-[11px] font-semibold text-grey-200 transition hover:text-grey-300"
+                      className="self-start rounded-md border border-grey-75 bg-white px-2.5 py-1 text-small font-semibold text-grey-200 transition hover:text-grey-300"
                     >
                       Tampilkan {sisaContoh} contoh lainnya
                     </button>
@@ -232,7 +232,7 @@ function BantuanKolom({
 
               {template && (
                 <div className="mt-2 rounded-lg border border-grey-50 bg-white p-2.5">
-                  <p className="text-[11px] text-grey-100">
+                  <p className="text-small text-grey-200">
                     Isi bagian yang kosong, lalu pakai kalimatnya:
                   </p>
                   <div className="mt-2 flex flex-col gap-1.5">
@@ -240,7 +240,7 @@ function BantuanKolom({
                       <div key={slot.key}>
                         <label
                           htmlFor={`${idDasar}-${slot.key}`}
-                          className="mb-0.5 block text-[11px] font-semibold text-grey-200"
+                          className="mb-0.5 block text-small font-semibold text-grey-200"
                         >
                           {slot.label}
                           {slot.otomatis && (nilaiSlot[slot.key] || '').trim() !== '' && (
@@ -254,33 +254,33 @@ function BantuanKolom({
                           onChange={(e) =>
                             setNilaiSlot((prev) => ({ ...prev, [slot.key]: e.target.value }))
                           }
-                          className="w-full rounded-md border border-grey-75/60 px-2 py-1 text-[12px] text-grey-300 outline-none transition focus:border-grey-300"
+                          className="w-full rounded-md border border-grey-75/60 px-2 py-1 text-small text-grey-300 outline-none transition focus:border-grey-300"
                         />
                       </div>
                     ))}
                   </div>
 
                   {pratinjau && (
-                    <p className="mt-2 rounded-md bg-lime-75 px-2 py-1.5 text-[12px] leading-relaxed text-grey-300">
+                    <p className="mt-2 rounded-md bg-lime-75 px-2 py-1.5 text-small leading-relaxed text-grey-300">
                       {kalimat}
                     </p>
                   )}
 
-                  <p className="mt-1.5 text-[11px] leading-snug text-grey-100">{template.catatan}</p>
+                  <p className="mt-1.5 text-small leading-snug text-grey-200">{template.catatan}</p>
 
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       disabled={!sudahLengkap}
                       onClick={() => ajukanTeks(kalimat)}
-                      className="rounded-md bg-lime-500 px-2.5 py-1 text-[11px] font-bold text-white transition enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="rounded-md bg-lime-500 px-2.5 py-1 text-small font-bold text-white transition enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Pakai kalimat ini
                     </button>
                     <button
                       type="button"
                       onClick={() => setPratinjau((prev) => !prev)}
-                      className="rounded-md border border-grey-75 bg-white px-2.5 py-1 text-[11px] font-semibold text-grey-200 transition hover:text-grey-300"
+                      className="rounded-md border border-grey-75 bg-white px-2.5 py-1 text-small font-semibold text-grey-200 transition hover:text-grey-300"
                     >
                       {pratinjau ? 'Sembunyikan pratinjau' : 'Tampilkan pratinjau'}
                     </button>
@@ -302,28 +302,28 @@ function BantuanKolom({
         >
           <div className="w-full max-w-sm rounded-2xl border border-grey-50 bg-white p-5 shadow-lg">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-[13.5px] font-bold text-grey-300">Ganti isi {label}?</p>
+              <p className="text-small font-bold text-grey-300">Ganti isi {label}?</p>
               <button
                 type="button"
                 onClick={() => setTeksMenunggu(null)}
                 aria-label="Tutup dialog"
-                className="shrink-0 text-grey-100 transition hover:text-grey-300"
+                className="shrink-0 text-grey-200 transition hover:text-grey-300"
               >
                 <X className="size-4" />
               </button>
             </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-grey-200">
+            <p className="mt-1.5 text-small leading-relaxed text-grey-200">
               Kolom ini sudah berisi teks lain. Pilih apakah teks bantuan di bawah akan
               menggantikannya atau ditambahkan di akhir.
             </p>
-            <p className="mt-2 max-h-28 overflow-y-auto rounded-lg bg-lime-75 px-3 py-2 text-[12.5px] leading-relaxed text-grey-300">
+            <p className="mt-2 max-h-28 overflow-y-auto rounded-lg bg-lime-75 px-3 py-2 text-small leading-relaxed text-grey-300">
               {teksMenunggu}
             </p>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setTeksMenunggu(null)}
-                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-200 transition hover:text-grey-300"
+                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-small font-semibold text-grey-200 transition hover:text-grey-300"
               >
                 Batal
               </button>
@@ -333,7 +333,7 @@ function BantuanKolom({
                   onGanti(`${(nilai || '').trim()}\n${teksMenunggu}`)
                   setTeksMenunggu(null)
                 }}
-                className="rounded-lg border border-lime-400 bg-white px-3 py-1.5 text-[12px] font-bold text-lime-500 transition hover:bg-lime-75"
+                className="rounded-lg border border-lime-400 bg-white px-3 py-1.5 text-small font-bold text-lime-500 transition hover:bg-lime-75"
               >
                 Tambahkan di akhir
               </button>
@@ -343,7 +343,7 @@ function BantuanKolom({
                   onGanti(teksMenunggu)
                   setTeksMenunggu(null)
                 }}
-                className="rounded-lg bg-lime-500 px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:opacity-90"
+                className="rounded-lg bg-lime-500 px-3.5 py-1.5 text-small font-bold text-white transition hover:opacity-90"
               >
                 Ganti isi
               </button>

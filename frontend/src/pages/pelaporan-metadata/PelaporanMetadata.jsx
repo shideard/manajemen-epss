@@ -378,17 +378,17 @@ function PelaporanMetadata() {
       )}
 
       {/* Page Title & Subtitle in EPSS Kota Bogor layout */}
-      <div className="flex flex-col gap-[7px] leading-[1.2] text-heading">
-        <h1 className="text-[31px] font-bold text-grey-300">
+      <div className="flex flex-col gap-2 text-lead">
+        <h1 className="text-h1 font-bold text-grey-300">
           Pelaporan Metadata Statistik Sektoral
         </h1>
-        <p className="text-[18px] font-medium text-grey-100">
+        <p className="text-lead font-medium text-grey-200">
           Kelola formulir pengajuan Metadata Statistik Sektoral (MSB) terintegrasi dengan rekomendasi cerdas.
         </p>
       </div>
 
       {galat && (
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-small text-red-500">
           <span>{galat}</span>
           <button
             type="button"
@@ -484,7 +484,7 @@ function PelaporanMetadata() {
       )}
       {/* Galat di editor tetap ditampilkan agar pengguna tahu simpan gagal. */}
       {isEditor && galat && (
-        <p className="text-[13px] text-red-600">{galat}</p>
+        <p className="text-small text-red-500">{galat}</p>
       )}
     </div>
   )

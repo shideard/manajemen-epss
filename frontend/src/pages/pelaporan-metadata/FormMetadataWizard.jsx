@@ -265,7 +265,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
         <div data-cetak-sembunyi className="fixed top-6 right-6 z-50 overflow-hidden rounded-2xl bg-grey-300 text-white shadow-2xl border border-lime-300/80 max-w-md">
           <div className="flex items-start gap-3 px-5 py-3.5">
             <Sparkles size={19} className="text-lime-300 shrink-0 mt-0.5" />
-            <span className="text-[13px] font-medium leading-snug">{toastMessage.msg}</span>
+            <span className="text-small font-medium leading-snug">{toastMessage.msg}</span>
           </div>
           <div className="h-1 w-full bg-grey-200/80">
             <div className="h-full bg-lime-300 animate-[toast-progress_3500ms_linear_forwards]" />
@@ -280,19 +280,19 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
             type="button"
             onClick={onBack}
             data-cetak-sembunyi
-            className="flex size-10 items-center justify-center rounded-xl bg-grey2-75 text-grey-200 hover:bg-grey-50 hover:text-black transition"
+            className="flex size-10 items-center justify-center rounded-xl bg-grey2-75 text-grey-200 hover:bg-grey-50 hover:text-grey-500 transition"
             title="Kembali ke Daftar"
           >
             <ArrowLeft size={20} />
           </button>
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-[22px] font-bold text-grey-300">Lapor Metadata Kegiatan Baru</h1>
-              <span className="rounded-full bg-grey-50 px-2.5 py-0.5 text-[11px] font-bold text-grey-200 border border-grey-75/40">
+              <h1 className="text-h3 font-bold text-grey-300">Lapor Metadata Kegiatan Baru</h1>
+              <span className="rounded-full bg-grey-50 px-2.5 py-0.5 text-small font-bold text-grey-200 border border-grey-75/40">
                 Status: {formData.status || 'Draft'}
               </span>
             </div>
-            <p className="text-[13px] text-grey-100">
+            <p className="text-small text-grey-200">
               Harap baca panduan terlebih dahulu, agar pelaporan kegiatan statistik Anda dapat menjadi lebih mudah.
             </p>
           </div>
@@ -304,7 +304,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
               type="button"
               onClick={handleSaveDraft}
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 rounded-full border border-grey-75 bg-white px-4 py-2 text-[13px] font-semibold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-full border border-grey-75 bg-white px-4 py-2 text-small font-semibold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-50"
             >
               <Save size={16} />
               Simpan Sementara
@@ -319,7 +319,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
                 }
               }}
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2 text-[13px] font-bold text-lime-300 shadow hover:bg-grey-500 transition disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2 text-small font-bold text-lime-300 shadow hover:bg-grey-500 transition disabled:opacity-50"
             >
               <Send size={16} />
               {isLastStep ? 'Submit Laporan' : 'Periksa & Submit'}
@@ -333,16 +333,16 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
         <div
           data-cetak-sembunyi
           role="status"
-          className={`flex items-start gap-3 rounded-2xl border px-5 py-4 text-[13px] ${
+          className={`flex items-start gap-3 rounded-2xl border px-5 py-4 text-small ${
             statusSaatIni === 'Ditolak'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-amber-300 bg-amber-50 text-amber-900'
+              ? 'border-red-300 bg-red-50 text-red-500'
+              : 'border-yellow-300 bg-yellow-50 text-yellow-500'
           }`}
         >
           {statusSaatIni === 'Ditolak' ? (
-            <XCircle size={20} className="shrink-0 mt-0.5 text-red-600" />
+            <XCircle size={20} className="shrink-0 mt-0.5 text-red-500" />
           ) : (
-            <AlertTriangle size={20} className="shrink-0 mt-0.5 text-amber-600" />
+            <AlertTriangle size={20} className="shrink-0 mt-0.5 text-yellow-500" />
           )}
           <div className="flex flex-col gap-1">
             <p className="font-bold">
@@ -360,9 +360,9 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
       {(statusTerkunci || !isOperator) && (
         <div
           data-cetak-sembunyi
-          className="flex items-center gap-3 rounded-2xl border border-grey-75/70 bg-grey2-75 px-5 py-3.5 text-[13px] text-grey-200"
+          className="flex items-center gap-3 rounded-2xl border border-grey-75/70 bg-grey2-75 px-5 py-3.5 text-small text-grey-200"
         >
-          <Lock size={17} className="shrink-0 text-grey-100" />
+          <Lock size={17} className="shrink-0 text-grey-200" />
           <span>
             {statusSaatIni === 'Sedang diperiksa'
               ? 'Pengajuan ini sedang diperiksa oleh verifikator dan tidak dapat diubah.'
@@ -379,7 +379,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
       {galatSimpan && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-small text-red-500"
         >
           {galatSimpan}
         </div>
@@ -396,21 +396,21 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
               key={step.id}
               type="button"
               onClick={() => goToStep(step.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition ${
+              className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-small font-semibold transition ${
                 isActive
                   ? 'bg-grey-300 text-lime-300 shadow-sm'
                   : isPassed
                   ? 'bg-white text-grey-300 hover:bg-grey-50'
-                  : 'text-grey-100 hover:text-grey-300 hover:bg-white/60'
+                  : 'text-grey-200 hover:text-grey-300 hover:bg-white/60'
               }`}
             >
               <span
-                className={`flex size-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                className={`flex size-5 items-center justify-center rounded-full text-caption font-bold ${
                   isActive
                     ? 'bg-lime-300 text-grey-500'
                     : isPassed
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-grey-50 text-grey-100'
+                    ? 'bg-green-100 text-green-600'
+                    : 'bg-grey-50 text-grey-200'
                 }`}
               >
                 {isPassed ? <Check size={12} /> : idx + 1}
@@ -503,13 +503,13 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
           type="button"
           onClick={prevStep}
           disabled={activeIndex === 0}
-          className="flex items-center gap-2 rounded-full border border-grey-75 bg-white px-5 py-2.5 text-[13px] font-bold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-40 disabled:pointer-events-none"
+          className="flex items-center gap-2 rounded-full border border-grey-75 bg-white px-5 py-2.5 text-small font-bold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-40 disabled:pointer-events-none"
         >
           <ArrowLeft size={16} />
           Sebelumnya
         </button>
 
-        <span className="text-[13px] text-grey-100 font-medium">
+        <span className="text-small text-grey-200 font-medium">
           Langkah <strong className="text-grey-300">{activeIndex + 1}</strong> dari {visibleSteps.length}
         </span>
 
@@ -517,7 +517,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
           <button
             type="button"
             onClick={nextStep}
-            className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-[13px] font-bold text-lime-300 shadow hover:bg-grey-500 transition"
+            className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-small font-bold text-lime-300 shadow hover:bg-grey-500 transition"
           >
             Selanjutnya
             <ArrowRight size={16} />
@@ -527,7 +527,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
             type="button"
             onClick={handleSubmitForm}
             disabled={isSubmitting}
-            className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-[13px] font-bold text-lime-300 shadow-md hover:bg-grey-500 transition disabled:opacity-50"
+            className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-small font-bold text-lime-300 shadow-md hover:bg-grey-500 transition disabled:opacity-50"
           >
             <Send size={16} />
             {isSubmitting ? 'Mengirim...' : 'Submit Laporan'}

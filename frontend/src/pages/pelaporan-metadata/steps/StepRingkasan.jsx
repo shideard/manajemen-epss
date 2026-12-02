@@ -9,8 +9,8 @@ function SummaryItem({ label, value }) {
     : value || '-'
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between py-2 border-b border-grey-50/70 text-[13px] gap-1">
-      <span className="text-grey-100 font-medium">{label}</span>
+    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between py-2 border-b border-grey-50/70 text-small gap-1">
+      <span className="text-grey-200 font-medium">{label}</span>
       <span className="text-grey-300 font-semibold text-right">{displayValue}</span>
     </div>
   )
@@ -48,14 +48,14 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
     <div className="flex flex-col gap-6">
       <div className="border-b border-grey-50 pb-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h2 className="text-[18px] font-bold text-grey-300">RINGKASAN PELAPORAN METADATA</h2>
-          <p className="text-[13px] text-grey-100">
+          <h2 className="text-lead font-bold text-grey-300">RINGKASAN PELAPORAN METADATA</h2>
+          <p className="text-small text-grey-200">
             Periksa kembali seluruh isian formulir sebelum melakukan pengajuan (Submit) ke Walidata / Pembina Data BPS.
           </p>
         </div>
 
         {(formData.rekomendasiDiterapkan || []).length > 0 && (
-          <div className="flex items-center gap-1.5 rounded-full bg-lime-100 border border-lime-300 px-3.5 py-1.5 text-[12px] font-bold text-grey-300 shadow-xs">
+          <div className="flex items-center gap-1.5 rounded-full bg-lime-100 border border-lime-300 px-3.5 py-1.5 text-small font-bold text-grey-300 shadow-xs">
             <Sparkles size={15} className="text-lime-500" />
             <span>{formData.rekomendasiDiterapkan.length} rekomendasi diterapkan</span>
           </div>
@@ -64,7 +64,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
 
       {/* Ringkasan Halaman Awal */}
       <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+        <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
           <Sliders size={18} className="text-lime-500" />
           <span>Informasi Dasar Kegiatan</span>
         </div>
@@ -80,7 +80,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
       {/* Ringkasan Blok I & II */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
             <Building size={18} className="text-lime-500" />
             <span>I. Penyelenggara</span>
           </div>
@@ -91,7 +91,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
         </div>
 
         <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
             <User size={18} className="text-lime-500" />
             <span>II. Penanggung Jawab</span>
           </div>
@@ -105,7 +105,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
 
       {/* Ringkasan Blok III */}
       <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+        <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
           <Calendar size={18} className="text-lime-500" />
           <span>III. Perencanaan & Persiapan</span>
         </div>
@@ -113,21 +113,21 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
           <SummaryItem label="Latar Belakang" value={blok3.latarBelakang} />
           <SummaryItem label="Tujuan" value={blok3.tujuan} />
           <div>
-            <span className="text-grey-100 font-medium text-[13px] block mb-2">Jadwal Tahapan:</span>
+            <span className="text-grey-200 font-medium text-small block mb-2">Jadwal Tahapan:</span>
             <div className="flex flex-col gap-3">
               {JADWAL_GRUP.map((grup) => {
                 const baris = blok3.jadwal.filter((j) => j.grup === grup.kode)
                 if (baris.length === 0) return null
                 return (
                   <div key={grup.kode}>
-                    <p className="text-[12px] font-bold text-grey-300 mb-1">
+                    <p className="text-small font-bold text-grey-300 mb-1">
                       {grup.kode}. {grup.nama}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                       {baris.map((j) => (
-                        <div key={j.id} className="rounded-lg bg-grey2-75 p-2.5 text-[12px]">
+                        <div key={j.id} className="rounded-lg bg-grey2-75 p-2.5 text-small">
                           <p className="font-semibold text-grey-300">{j.tahapan || '-'}</p>
-                          <p className="text-grey-100">
+                          <p className="text-grey-200">
                             {formatBulanTahun(j.mulaiBulan, j.mulaiTahun, j.mulai) || '-'} s.d.{' '}
                             {formatBulanTahun(j.selesaiBulan, j.selesaiTahun, j.selesai) || '-'}
                           </p>
@@ -140,12 +140,12 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
             </div>
           </div>
           <div className="mt-2">
-            <span className="text-grey-100 font-medium text-[13px] block mb-2">
+            <span className="text-grey-200 font-medium text-small block mb-2">
               Variabel yang Dikumpulkan ({blok3.variabel.length} Variabel):
             </span>
             <div className="flex flex-wrap gap-2">
               {blok3.variabel.map((v, idx) => (
-                <span key={idx} className="rounded-lg border border-grey-50 bg-grey2-75/60 px-3 py-1 text-[12px] font-medium text-grey-300">
+                <span key={idx} className="rounded-lg border border-grey-50 bg-grey2-75/60 px-3 py-1 text-small font-medium text-grey-300">
                   {v.nama || `Variabel #${idx + 1}`}
                 </span>
               ))}
@@ -157,7 +157,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
       {/* Ringkasan Blok IV & VI */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
             <Sliders size={18} className="text-lime-500" />
             <span>IV. Desain Kegiatan</span>
           </div>
@@ -173,7 +173,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
         </div>
 
         <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
             <Layers size={18} className="text-lime-500" />
             <span>VI. Pengumpulan Data</span>
           </div>
@@ -191,7 +191,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
       {/* Ringkasan Blok V — hanya untuk kegiatan Survei */}
       {isSurvei && (
         <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
             <Sliders size={18} className="text-lime-500" />
             <span>V. Desain Sampel</span>
           </div>
@@ -215,7 +215,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
       {/* Ringkasan Blok VII & VIII */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
             <Database size={18} className="text-lime-500" />
             <span>VII. Pengolahan & Analisis</span>
           </div>
@@ -231,7 +231,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
         </div>
 
         <div className="rounded-2xl border border-grey-50 bg-white p-6 shadow-xs">
-          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-[15px]">
+          <div className="flex items-center gap-2 mb-3 text-grey-300 font-bold text-body">
             <CheckCircle2 size={18} className="text-lime-500" />
             <span>VIII. Diseminasi Hasil</span>
           </div>
@@ -246,8 +246,8 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
       {!hanyaBaca && (
         <div data-cetak-sembunyi className="rounded-2xl border border-lime-300 bg-lime-100/50 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h4 className="text-[15px] font-bold text-grey-300">Sudah Memastikan Semua Data Sesuai?</h4>
-            <p className="text-[13px] text-grey-100 mt-0.5">
+            <h4 className="text-body font-bold text-grey-300">Sudah Memastikan Semua Data Sesuai?</h4>
+            <p className="text-small text-grey-200 mt-0.5">
               Formulir yang disubmit akan dikirimkan ke antrean verifikasi Walidata dan Pembina Data Statistik BPS Kota Bogor.
             </p>
           </div>
@@ -256,7 +256,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
               type="button"
               onClick={onSaveDraft}
               disabled={isSubmitting}
-              className="rounded-full border border-grey-75 bg-white px-5 py-2.5 text-[13px] font-bold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-50"
+              className="rounded-full border border-grey-75 bg-white px-5 py-2.5 text-small font-bold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-50"
             >
               Simpan Draft
             </button>
@@ -264,7 +264,7 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hany
               type="button"
               onClick={onSubmitForm}
               disabled={isSubmitting}
-              className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-[13px] font-bold text-lime-300 shadow-md hover:bg-grey-500 transition disabled:opacity-50"
+              className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-small font-bold text-lime-300 shadow-md hover:bg-grey-500 transition disabled:opacity-50"
             >
               <Send size={16} />
               {isSubmitting ? 'Mengirim...' : 'Submit Laporan'}

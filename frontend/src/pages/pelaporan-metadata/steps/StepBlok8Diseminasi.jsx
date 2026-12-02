@@ -81,8 +81,8 @@ function StepBlok8Diseminasi({ formData, updateBlok8, caraPengumpulan, onTerapka
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between border-b border-grey-50 pb-3">
         <div>
-          <h2 className="text-[18px] font-bold text-grey-300">VIII. DISEMINASI HASIL</h2>
-          <p className="text-[13px] text-grey-100">Bentuk produk penyebarluasan publikasi atau output statistik untuk umum.</p>
+          <h2 className="text-lead font-bold text-grey-300">VIII. DISEMINASI HASIL</h2>
+          <p className="text-small text-grey-200">Bentuk produk penyebarluasan publikasi atau output statistik untuk umum.</p>
         </div>
       </div>
 
@@ -98,7 +98,7 @@ function StepBlok8Diseminasi({ formData, updateBlok8, caraPengumpulan, onTerapka
 
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs flex flex-col gap-6">
         <div>
-          <label className="block text-[14px] font-bold text-grey-300 mb-3">
+          <label className="block text-body font-bold text-grey-300 mb-3">
             8.1. Produk Kegiatan yang Tersedia untuk Umum:
           </label>
           <div className="flex flex-col gap-3.5 max-w-md">
@@ -108,10 +108,10 @@ function StepBlok8Diseminasi({ formData, updateBlok8, caraPengumpulan, onTerapka
               { key: 'dataMikro', label: 'Data Mikro' },
             ].map(({ key, label }) => (
               <div key={key} className="flex items-center justify-between gap-4 py-1 border-b border-grey-50/70 last:border-0">
-                <span className="text-[14px] text-grey-300">{label}</span>
+                <span className="text-body text-grey-300">{label}</span>
                 <div className="flex gap-4">
                   {['Ya', 'Tidak'].map((val) => (
-                    <label key={val} className="flex items-center gap-1.5 cursor-pointer text-[13px] font-medium text-grey-200">
+                    <label key={val} className="flex items-center gap-1.5 cursor-pointer text-small font-medium text-grey-200">
                       <input
                         type="radio"
                         name={`produk_${key}`}
@@ -132,14 +132,14 @@ function StepBlok8Diseminasi({ formData, updateBlok8, caraPengumpulan, onTerapka
 
         {adaProdukUmum && (
           <div>
-            <label className="block text-[14px] font-bold text-grey-300">
+            <label className="block text-body font-bold text-grey-300">
               8.2. Rencana Penerbitan Publikasi:
             </label>
-            <p className="text-[12px] text-grey-100 mt-1 mb-3">
+            <p className="text-small text-grey-200 mt-1 mb-3">
               Tuliskan waktu rencana penerbitan publikasi sesuai kode produk yang dipilih pada 8.1.
             </p>
             <div className="overflow-x-auto rounded-xl border border-grey-50">
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full text-left text-small">
                 <thead className="bg-grey2-75 text-grey-300 font-semibold border-b border-grey-50">
                   <tr>
                     <th className="py-2.5 px-3">Produk Publikasi</th>
@@ -156,16 +156,16 @@ function StepBlok8Diseminasi({ formData, updateBlok8, caraPengumpulan, onTerapka
 
                     return (
                       <tr key={key} className={dipilih ? 'hover:bg-grey2-75/40' : 'bg-grey2-75/20'}>
-                        <td className={`py-2 px-3 ${dipilih ? 'font-medium text-grey-300' : 'text-grey-100'}`}>
+                        <td className={`py-2 px-3 ${dipilih ? 'font-medium text-grey-300' : 'text-grey-200'}`}>
                           {label}
                         </td>
                         <td className="py-2 px-3 text-center">
                           <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-small font-semibold ${
                               dipilih
-                                ? 'bg-lime-100 text-lime-700'
+                                ? 'bg-lime-100 text-lime-500'
                                 : status === 'Tidak'
-                                  ? 'bg-grey2-100 text-grey-100'
+                                  ? 'bg-grey2-100 text-grey-200'
                                   : 'bg-grey2-100 text-grey-75'
                             }`}
                           >
@@ -180,12 +180,12 @@ function StepBlok8Diseminasi({ formData, updateBlok8, caraPengumpulan, onTerapka
                                 value={tanggal}
                                 onChange={(e) => handlePenerbitanChange(key, e.target.value)}
                                 aria-label={`Tanggal rencana terbit ${label}`}
-                                className={`w-full rounded-lg border px-2 py-1.5 text-[13px] text-grey-300 outline-none ${
+                                className={`w-full rounded-lg border px-2 py-1.5 text-small text-grey-300 outline-none ${
                                   wajibTanggal ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
                                 }`}
                               />
                               {wajibTanggal && (
-                                <p className="text-[10px] text-red-500 mt-0.5">Tanggal rencana terbit belum diisi</p>
+                                <p className="text-caption text-red-500 mt-0.5">Tanggal rencana terbit belum diisi</p>
                               )}
                             </>
                           ) : (

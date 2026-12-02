@@ -85,8 +85,8 @@ function StepBlok7Pengolahan({ formData, updateBlok7, caraPengumpulan, onTerapka
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between border-b border-grey-50 pb-3">
         <div>
-          <h2 className="text-[18px] font-bold text-grey-300">VII. PENGOLAHAN DAN ANALISIS</h2>
-          <p className="text-[13px] text-grey-100">Tahapan pembersihan data, metode analisis statistik, dan level penyajian hasil.</p>
+          <h2 className="text-lead font-bold text-grey-300">VII. PENGOLAHAN DAN ANALISIS</h2>
+          <p className="text-small text-grey-200">Tahapan pembersihan data, metode analisis statistik, dan level penyajian hasil.</p>
         </div>
       </div>
 
@@ -103,7 +103,7 @@ function StepBlok7Pengolahan({ formData, updateBlok7, caraPengumpulan, onTerapka
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs flex flex-col gap-6">
         {/* 7.1. Tahapan Pengolahan Data */}
         <div>
-          <label className="block text-[14px] font-bold text-grey-300 mb-3">
+          <label className="block text-body font-bold text-grey-300 mb-3">
             7.1. Tahapan Pengolahan Data:
           </label>
           <div className="flex flex-col gap-3.5 max-w-md">
@@ -114,13 +114,13 @@ function StepBlok7Pengolahan({ formData, updateBlok7, caraPengumpulan, onTerapka
               { key: 'validasi', label: 'Penyahihan (Validasi)' },
             ].map(({ key, label }) => (
               <div key={key} className="flex items-center justify-between gap-4 py-1 border-b border-grey-50/70 last:border-0">
-                <span className="text-[14px] text-grey-300">
+                <span className="text-body text-grey-300">
                   {label}
                   <IstilahTooltip id={ID_TAHAPAN[key]} className="ml-1.5" />
                 </span>
                 <div className="flex gap-4">
                   {['Ya', 'Tidak'].map((val) => (
-                    <label key={val} className="flex items-center gap-1.5 cursor-pointer text-[13px] font-medium text-grey-200">
+                    <label key={val} className="flex items-center gap-1.5 cursor-pointer text-small font-medium text-grey-200">
                       <input
                         type="radio"
                         name={`tahapan_${key}`}
@@ -141,12 +141,12 @@ function StepBlok7Pengolahan({ formData, updateBlok7, caraPengumpulan, onTerapka
 
         {/* 7.2. Metode Analisis */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             7.2. Metode Analisis:
           </label>
           <div className="flex flex-wrap gap-6">
             {['Deskriptif', 'Inferensia', 'Deskriptif Dan Inferensia'].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="radio"
                   name="metodeAnalisis"
@@ -165,13 +165,13 @@ function StepBlok7Pengolahan({ formData, updateBlok7, caraPengumpulan, onTerapka
 
         {/* 7.3. Unit Analisis */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             7.3. Unit Analisis:
             <IstilahTooltip id="unit-analisis" className="ml-1.5" />
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {['Individu', 'Rumah Tangga', 'Usaha/Perusahaan', 'Lainnya'].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="checkbox"
                   checked={data.unitAnalisis?.includes(opt)}
@@ -187,13 +187,13 @@ function StepBlok7Pengolahan({ formData, updateBlok7, caraPengumpulan, onTerapka
 
         {/* 7.4. Tingkat Penyajian Hasil Analisis */}
         <div className="border-t border-grey-50 pt-5">
-          <label className="block text-[14px] font-bold text-grey-300 mb-2">
+          <label className="block text-body font-bold text-grey-300 mb-2">
             7.4. Tingkat Penyajian Hasil Analisis:
             <IstilahTooltip id="tingkat-penyajian" className="ml-1.5" />
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {['Nasional', 'Provinsi', 'Kabupaten/Kota', 'Lainnya'].map((opt) => (
-              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-[14px] font-medium text-grey-200">
+              <label key={opt} className="flex items-center gap-2.5 cursor-pointer text-body font-medium text-grey-200">
                 <input
                   type="checkbox"
                   checked={data.tingkatPenyajian?.includes(opt)}

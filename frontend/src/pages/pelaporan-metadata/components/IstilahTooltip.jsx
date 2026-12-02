@@ -71,7 +71,7 @@ function IstilahTooltip({ id, istilah, className = '', align = 'left' }) {
         aria-controls={`istilah-${id}`}
         aria-label={`Penjelasan istilah ${judul}`}
         title={`Penjelasan istilah ${judul}`}
-        className="inline-flex size-4 items-center justify-center rounded-full text-grey-100 transition hover:text-lime-500 focus:text-lime-500 focus:outline-none"
+        className="inline-flex size-4 items-center justify-center rounded-full text-grey-200 transition hover:text-lime-500 focus:text-lime-500 focus:outline-none"
       >
         <Info className="size-4" strokeWidth={2.2} />
       </button>
@@ -86,18 +86,18 @@ function IstilahTooltip({ id, istilah, className = '', align = 'left' }) {
           }`}
         >
           <div className="flex items-start justify-between gap-3">
-            <p className="text-[13px] font-bold text-grey-300">{judul}</p>
+            <p className="text-small font-bold text-grey-300">{judul}</p>
             <button
               type="button"
               onClick={() => setTerbuka(false)}
               aria-label="Tutup penjelasan"
-              className="shrink-0 text-grey-100 transition hover:text-grey-300"
+              className="shrink-0 text-grey-200 transition hover:text-grey-300"
             >
               <X className="size-3.5" />
             </button>
           </div>
 
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-grey-200">{entri.definisi}</p>
+          <p className="mt-1.5 text-small leading-relaxed text-grey-200">{entri.definisi}</p>
         </div>
       )}
     </span>

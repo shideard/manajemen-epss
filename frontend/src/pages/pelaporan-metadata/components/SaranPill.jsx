@@ -26,12 +26,12 @@ function SaranPill({ saran }) {
       aria-label={`${label}: ${formatDetailSaran(saran)}`}
       className={
         tidakDicentang
-          ? 'inline-flex items-center gap-1 rounded-full border border-grey-75/40 bg-grey2-100 px-2 py-0.5 text-[10.5px] font-bold leading-tight text-grey-300'
-          : 'inline-flex items-center gap-1 rounded-full border border-lime-300 bg-lime-100 px-2 py-0.5 text-[10.5px] font-bold leading-tight text-grey-300'
+          ? 'inline-flex items-center gap-1 rounded-full border border-grey-75/40 bg-grey2-100 px-2 py-0.5 text-caption font-bold leading-tight text-grey-300'
+          : 'inline-flex items-center gap-1 rounded-full border border-lime-300 bg-lime-100 px-2 py-0.5 text-caption font-bold leading-tight text-grey-300'
       }
     >
       {tidakDicentang ? (
-        <CircleOff size={11} className="text-grey-100" />
+        <CircleOff size={11} className="text-grey-200" />
       ) : (
         <Lightbulb size={11} className="text-lime-500" />
       )}

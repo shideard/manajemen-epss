@@ -31,9 +31,9 @@ const KOLOM_OPSIONAL = [
 
 // Label untuk ringkasan status baris di bar atas editor.
 function labelStatus(terpakai, lengkap) {
-  if (!terpakai) return { teks: 'Belum diisi', kelas: 'bg-grey2-75 text-grey-100 border-grey-50' }
-  if (lengkap) return { teks: 'Lengkap', kelas: 'bg-emerald-50 text-emerald-700 border-emerald-300' }
-  return { teks: 'Perlu dilengkapi', kelas: 'bg-amber-50 text-amber-700 border-amber-300' }
+  if (!terpakai) return { teks: 'Belum diisi', kelas: 'bg-grey2-75 text-grey-200 border-grey-50' }
+  if (lengkap) return { teks: 'Lengkap', kelas: 'bg-green-50 text-green-600 border-green-300' }
+  return { teks: 'Perlu dilengkapi', kelas: 'bg-yellow-50 text-yellow-500 border-yellow-300' }
 }
 
 function EditorTabelVariabel({
@@ -107,14 +107,14 @@ function EditorTabelVariabel({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-grey-100 hover:text-grey-300 transition"
+          className="inline-flex w-fit items-center gap-1.5 text-small font-semibold text-grey-200 hover:text-grey-300 transition"
         >
           <ArrowLeft size={15} />
           Kembali ke daftar metadata
         </button>
         <div>
-          <h2 className="text-[22px] font-bold text-grey-300">Metadata Statistik Variabel (MS-Var)</h2>
-          <p className="mt-1 text-[13px] text-grey-100">
+          <h2 className="text-h3 font-bold text-grey-300">Metadata Statistik Variabel (MS-Var)</h2>
+          <p className="mt-1 text-small text-grey-200">
             Lengkapi karakteristik setiap variabel yang dikumpulkan pada kegiatan ini. Daftar variabel
             diambil dari Blok 3 formulir kegiatan, sehingga variabel baru yang ditambahkan di sana otomatis
             muncul di sini.
@@ -126,23 +126,23 @@ function EditorTabelVariabel({
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
           <div className="md:col-span-2">
-            <dt className="text-[12px] font-medium text-grey-100">Nama Kegiatan</dt>
-            <dd className="text-[15px] font-semibold text-grey-300">{identitas.namaKegiatan || '-'}</dd>
+            <dt className="text-small font-medium text-grey-200">Nama Kegiatan</dt>
+            <dd className="text-body font-semibold text-grey-300">{identitas.namaKegiatan || '-'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] font-medium text-grey-100">Penyelenggara</dt>
-            <dd className="text-[14px] text-grey-300">
+            <dt className="text-small font-medium text-grey-200">Penyelenggara</dt>
+            <dd className="text-body text-grey-300">
               {identitas.penyelenggara || '-'}
               {identitas.unitKerja ? `, ${identitas.unitKerja}` : ''}
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] font-medium text-grey-100">Cara Pengumpulan Data</dt>
-            <dd className="text-[14px] text-grey-300">{identitas.caraPengumpulan || '-'}</dd>
+            <dt className="text-small font-medium text-grey-200">Cara Pengumpulan Data</dt>
+            <dd className="text-body text-grey-300">{identitas.caraPengumpulan || '-'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] font-medium text-grey-100">Kode Kegiatan</dt>
-            <dd className="text-[14px] italic text-grey-75">
+            <dt className="text-small font-medium text-grey-200">Kode Kegiatan</dt>
+            <dd className="text-body italic text-grey-75">
               Belum tersedia - diisi oleh petugas BPS setelah kegiatan dilaporkan.
             </dd>
           </div>
@@ -153,8 +153,8 @@ function EditorTabelVariabel({
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h3 className="text-[15px] font-bold text-grey-300">Tabel Variabel</h3>
-            <p className="mt-1 text-[12px] text-grey-100">
+            <h3 className="text-body font-bold text-grey-300">Tabel Variabel</h3>
+            <p className="mt-1 text-small text-grey-200">
               Kolom Nama Variabel, Konsep, Definisi, dan Referensi Waktu diisi di Blok 3 formulir kegiatan.
               Kolom lain diisi di sini. Baris baru dianggap terpakai setelah salah satu kolom diisi.
               Alias boleh dikosongkan atau diisi tanda &quot;-&quot;. Kolom Ukuran dan Satuan tidak ada
@@ -166,14 +166,14 @@ function EditorTabelVariabel({
               <button
                 type="button"
                 onClick={() => setDivalidasi(true)}
-                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-small font-semibold text-grey-300 hover:bg-grey2-75 transition"
               >
                 Periksa kelengkapan
               </button>
               <button
                 type="button"
                 onClick={onSimpan}
-                className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-[12px] font-bold text-lime-300 hover:bg-grey-500 transition"
+                className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-small font-bold text-lime-300 hover:bg-grey-500 transition"
               >
                 <Save size={14} />
                 Simpan
@@ -182,20 +182,20 @@ function EditorTabelVariabel({
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-small">
           <span className="rounded-full border border-grey-50 bg-grey2-75 px-2.5 py-0.5 font-semibold text-grey-200">
             {baris.length} variabel
           </span>
-          <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700">
+          <span className="rounded-full border border-green-300 bg-green-50 px-2.5 py-0.5 font-semibold text-green-600">
             {barisTerpakai.length - jumlahKurang} lengkap
           </span>
           {divalidasi && jumlahKurang > 0 && (
-            <span className="font-semibold text-amber-700">
+            <span className="font-semibold text-yellow-500">
               {jumlahKurang} variabel masih perlu dilengkapi.
             </span>
           )}
           {divalidasi && jumlahKurang === 0 && barisTerpakai.length > 0 && (
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-600">
+            <span className="inline-flex items-center gap-1 font-semibold text-green-600">
               <Check size={13} />
               Semua variabel yang diisi sudah lengkap.
             </span>
@@ -203,13 +203,13 @@ function EditorTabelVariabel({
         </div>
 
         {!adaVariabel ? (
-          <div className="mt-4 rounded-xl border border-dashed border-grey-75 bg-grey2-75/40 p-6 text-center text-[13px] text-grey-100">
+          <div className="mt-4 rounded-xl border border-dashed border-grey-75 bg-grey2-75/40 p-6 text-center text-small text-grey-200">
             Belum ada variabel pada kegiatan ini. Tambahkan variabel di Blok 3 formulir kegiatan
             terlebih dahulu; baris akan otomatis muncul di sini.
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto rounded-xl border border-grey-50">
-            <table className="text-left text-[13px]">
+            <table className="text-left text-small">
               <thead className="bg-grey2-75 text-grey-300 font-semibold border-b border-grey-50">
                 <tr>
                   <th className="py-2.5 px-3 w-12 text-center">No</th>
@@ -253,14 +253,14 @@ function EditorTabelVariabel({
                     const wajibKurang =
                       (Boolean(touched[`${variabel.id}.${key}`]) || divalidasi) &&
                       kurang.includes(key)
-                    return `w-full rounded-lg border px-2 py-1.5 text-[13px] text-grey-300 outline-none ${
+                    return `w-full rounded-lg border px-2 py-1.5 text-small text-grey-300 outline-none ${
                       wajibKurang ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
                     }`
                   }
 
                   return (
                     <tr key={variabel.id} className="hover:bg-grey2-75/40 align-top">
-                      <td className="py-2 px-3 text-center font-medium text-grey-100">{nomor}</td>
+                      <td className="py-2 px-3 text-center font-medium text-grey-200">{nomor}</td>
                       {/* Kolom dari MS-Keg: hanya baca. */}
                       <td className="py-2 px-3">
                         <span className="font-medium text-grey-300">
@@ -374,7 +374,7 @@ function EditorTabelVariabel({
                       </td>
                       <td className="py-2 px-3">
                         <span
-                          className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${status.kelas}`}
+                          className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-small font-semibold ${status.kelas}`}
                         >
                           {status.teks}
                         </span>
@@ -387,7 +387,7 @@ function EditorTabelVariabel({
                             disabled={!terpakai}
                             aria-label={`Kosongkan isian MS-Var variabel nomor ${nomor}`}
                             title="Kosongkan isian MS-Var untuk baris ini (variabel di Blok 3 tidak terhapus)"
-                            className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-100 hover:border-grey-300 hover:text-grey-300 disabled:opacity-40 disabled:hover:border-grey-75/60 disabled:hover:text-grey-100 transition"
+                            className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-200 hover:border-grey-300 hover:text-grey-300 disabled:opacity-40 disabled:hover:border-grey-75/60 disabled:hover:text-grey-200 transition"
                           >
                             <Eraser size={14} />
                           </button>
@@ -402,7 +402,7 @@ function EditorTabelVariabel({
         )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-grey-50 pt-4">
-          <p className="text-[12px] text-grey-75">
+          <p className="text-small text-grey-75">
             Menambah atau menghapus variabel dilakukan di Blok 3 formulir kegiatan agar MS-Keg dan MS-Var
             tetap konsisten.
           </p>
@@ -413,7 +413,7 @@ function EditorTabelVariabel({
                 setDivalidasi(true)
                 onSimpan(jumlahKurang === 0)
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 hover:bg-grey-500 transition"
+              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-small font-bold text-lime-300 hover:bg-grey-500 transition"
             >
               <Save size={15} />
               Simpan Data Variabel

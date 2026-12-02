@@ -203,13 +203,13 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="border-b border-grey-50 pb-3">
-        <h2 className="text-[18px] font-bold text-grey-300">III. PERENCANAAN DAN PERSIAPAN</h2>
-        <p className="text-[13px] text-grey-100">Uraian latar belakang, tujuan, timeline pelaksanaan tahapan, dan karakteristik variabel data.</p>
+        <h2 className="text-lead font-bold text-grey-300">III. PERENCANAAN DAN PERSIAPAN</h2>
+        <p className="text-small text-grey-200">Uraian latar belakang, tujuan, timeline pelaksanaan tahapan, dan karakteristik variabel data.</p>
       </div>
 
       <div className="rounded-2xl border border-grey-50 bg-white p-7 shadow-xs flex flex-col gap-6">
         <div className="flex flex-col gap-3">
-          <label className="block text-[14px] font-bold text-grey-300">
+          <label className="block text-body font-bold text-grey-300">
             3.1. Latar Belakang Kegiatan <span className="text-red-500">*</span>
           </label>
           <BantuanNarasi
@@ -223,12 +223,12 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
             placeholder="Tuliskan latar belakang kegiatan statistik"
             value={data.latarBelakang}
             onChange={(e) => updateBlok3('latarBelakang', e.target.value)}
-            className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-[14px] text-grey-300 focus:border-grey-300 outline-none transition"
+            className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body text-grey-300 focus:border-grey-300 outline-none transition"
           />
         </div>
 
         <div className="flex flex-col gap-3">
-          <label className="block text-[14px] font-bold text-grey-300">
+          <label className="block text-body font-bold text-grey-300">
             3.2. Tujuan Kegiatan <span className="text-red-500">*</span>
           </label>
           <BantuanNarasi
@@ -242,14 +242,14 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
             placeholder="Tuliskan tujuan kegiatan statistik"
             value={data.tujuan}
             onChange={(e) => updateBlok3('tujuan', e.target.value)}
-            className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-[14px] text-grey-300 focus:border-grey-300 outline-none transition"
+            className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body text-grey-300 focus:border-grey-300 outline-none transition"
           />
         </div>
 
         {/* 3.3. Rencana Jadwal Kegiatan */}
         <div>
-          <h3 className="text-[14px] font-bold text-grey-300 mb-2">3.3. Rencana Jadwal Kegiatan</h3>
-          <p className="text-[12px] text-grey-100 mb-3">
+          <h3 className="text-body font-bold text-grey-300 mb-2">3.3. Rencana Jadwal Kegiatan</h3>
+          <p className="text-small text-grey-200 mb-3">
             Bulan dan tahun wajib diisi; tanggal (hari) boleh dikosongkan. Tahapan wajib berurutan: bulan mulai
             tiap tahapan tidak boleh lebih awal dari tahapan sebelumnya.
           </p>
@@ -258,17 +258,17 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
             <button
               type="button"
               onClick={() => setJadwalDivalidasi(true)}
-              className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+              className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-small font-semibold text-grey-300 hover:bg-grey2-75 transition"
             >
               Periksa kelengkapan jadwal
             </button>
             {jadwalDivalidasi && jumlahJadwalBermasalah > 0 && (
-              <span className="text-[12px] font-semibold text-red-500">
+              <span className="text-small font-semibold text-red-500">
                 {jumlahJadwalBermasalah} tahapan perlu dilengkapi/diperbaiki.
               </span>
             )}
             {jadwalDivalidasi && jumlahJadwalBermasalah === 0 && (
-              <span className="text-[12px] font-semibold text-emerald-600">
+              <span className="text-small font-semibold text-green-600">
                 Semua tahapan sudah lengkap dan berurutan.
               </span>
             )}
@@ -286,10 +286,10 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
 
               return (
                 <div key={grup.kode} className="overflow-x-auto rounded-xl border border-grey-50">
-                  <div className="bg-grey2-75 px-4 py-2 text-[13px] font-bold text-grey-300 border-b border-grey-50">
+                  <div className="bg-grey2-75 px-4 py-2 text-small font-bold text-grey-300 border-b border-grey-50">
                     {grup.kode}. {grup.nama}
                   </div>
-                  <table className="w-full text-left text-[13px]">
+                  <table className="w-full text-left text-small">
                     <thead className="text-grey-300 font-semibold border-b border-grey-50">
                       <tr>
                         <th className="py-2.5 px-3 w-14 text-center">No</th>
@@ -323,7 +323,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
 
                         return (
                           <tr key={item.id} className="hover:bg-grey2-75/40 align-top">
-                            <td className="py-2 px-3 text-center font-medium text-grey-100">
+                            <td className="py-2 px-3 text-center font-medium text-grey-200">
                               {nomorTampil[item.id]}
                             </td>
                             <td className="py-2 px-3">
@@ -333,7 +333,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                                   placeholder="Nama tahapan"
                                   value={item.tahapan}
                                   onChange={(e) => handleJadwalChange(item.id, 'tahapan', e.target.value)}
-                                  className="w-full rounded-lg border border-grey-75/50 px-2.5 py-1.5 text-[13px] text-grey-300 outline-none focus:border-grey-300"
+                                  className="w-full rounded-lg border border-grey-75/50 px-2.5 py-1.5 text-small text-grey-300 outline-none focus:border-grey-300"
                                 />
                               ) : (
                                 <span className="font-medium text-grey-300">{item.tahapan}</span>
@@ -344,7 +344,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                                 <select
                                   value={item.mulaiBulan}
                                   onChange={(e) => handleJadwalChange(item.id, 'mulaiBulan', e.target.value)}
-                                  className={`flex-1 min-w-0 rounded-lg border px-2 py-1.5 text-[13px] text-grey-300 outline-none ${
+                                  className={`flex-1 min-w-0 rounded-lg border px-2 py-1.5 text-small text-grey-300 outline-none ${
                                     urutBermasalah ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
                                   }`}
                                 >
@@ -359,7 +359,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                                   title="Tahun mulai"
                                   value={item.mulaiTahun}
                                   onChange={(e) => handleJadwalChange(item.id, 'mulaiTahun', e.target.value)}
-                                  className={`w-[92px] rounded-lg border px-2 py-1.5 text-[13px] text-grey-300 bg-white outline-none ${
+                                  className={`w-[92px] rounded-lg border px-2 py-1.5 text-small text-grey-300 bg-white outline-none ${
                                     urutBermasalah ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
                                   }`}
                                 >
@@ -379,16 +379,16 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                                 title="Tanggal (opsional)"
                                 value={item.mulai}
                                 onChange={(e) => handleJadwalTanggalChange(item, 'mulai', e.target.value)}
-                                className="mt-1 w-full rounded-lg border border-grey-75/50 px-2 py-1 text-[12px] text-grey-100 outline-none focus:border-grey-300"
+                                className="mt-1 w-full rounded-lg border border-grey-75/50 px-2 py-1 text-small text-grey-200 outline-none focus:border-grey-300"
                               />
-                              <p className="text-[10px] text-grey-75 mt-0.5">Tanggal opsional</p>
+                              <p className="text-caption text-grey-75 mt-0.5">Tanggal opsional</p>
                             </td>
                             <td className="py-2 px-3 min-w-[220px]">
                               <div className="flex items-center gap-1.5">
                                 <select
                                   value={item.selesaiBulan}
                                   onChange={(e) => handleJadwalChange(item.id, 'selesaiBulan', e.target.value)}
-                                  className={`flex-1 min-w-0 rounded-lg border px-2 py-1.5 text-[13px] text-grey-300 outline-none ${
+                                  className={`flex-1 min-w-0 rounded-lg border px-2 py-1.5 text-small text-grey-300 outline-none ${
                                     wajibSelesai || salahRentang ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
                                   }`}
                                 >
@@ -403,7 +403,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                                   title="Tahun selesai"
                                   value={item.selesaiTahun}
                                   onChange={(e) => handleJadwalChange(item.id, 'selesaiTahun', e.target.value)}
-                                  className={`w-[92px] rounded-lg border px-2 py-1.5 text-[13px] text-grey-300 bg-white outline-none ${
+                                  className={`w-[92px] rounded-lg border px-2 py-1.5 text-small text-grey-300 bg-white outline-none ${
                                     wajibSelesai || salahRentang ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
                                   }`}
                                 >
@@ -422,24 +422,24 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                                 title="Tanggal (opsional)"
                                 value={item.selesai}
                                 onChange={(e) => handleJadwalTanggalChange(item, 'selesai', e.target.value)}
-                                className="mt-1 w-full rounded-lg border border-grey-75/50 px-2 py-1 text-[12px] text-grey-100 outline-none focus:border-grey-300"
+                                className="mt-1 w-full rounded-lg border border-grey-75/50 px-2 py-1 text-small text-grey-200 outline-none focus:border-grey-300"
                               />
-                              <p className="text-[10px] text-grey-75 mt-0.5">Tanggal opsional</p>
+                              <p className="text-caption text-grey-75 mt-0.5">Tanggal opsional</p>
                               {(wajibMulai || wajibSelesai) && (
-                                <p className="text-[11px] text-red-500 mt-1">Bulan & tahun wajib diisi.</p>
+                                <p className="text-small text-red-500 mt-1">Bulan & tahun wajib diisi.</p>
                               )}
                               {salahRentang && (
-                                <p className="text-[11px] text-red-500 mt-1">
+                                <p className="text-small text-red-500 mt-1">
                                   Tidak boleh lebih awal dari bulan mulai.
                                 </p>
                               )}
                               {salahUrut && (
-                                <p className="text-[11px] text-red-500 mt-1">
+                                <p className="text-small text-red-500 mt-1">
                                   Tidak boleh lebih awal dari tahapan sebelumnya ({sebelum.tahapan}).
                                 </p>
                               )}
                               {urutBermasalah && !salahUrut && (
-                                <p className="text-[11px] text-red-500 mt-1">
+                                <p className="text-small text-red-500 mt-1">
                                   Urutan bulan bertabrakan dengan {urutBermasalah.dengan}.
                                 </p>
                               )}
@@ -450,7 +450,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                                   type="button"
                                   onClick={() => handleAddJadwal(induk)}
                                   title="Tambah tahapan"
-                                  className="text-grey-100 hover:text-black bg-lime-100 hover:bg-lime-200 p-1 rounded-md transition"
+                                  className="text-grey-200 hover:text-grey-500 bg-lime-100 hover:bg-lime-200 p-1 rounded-md transition"
                                 >
                                   <Plus size={14} />
                                 </button>
@@ -480,26 +480,26 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
         {/* 3.4. Variabel yang Dikumpulkan */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-[14px] font-bold text-grey-300">
+            <h3 className="text-body font-bold text-grey-300">
               3.4. Variabel (Karakteristik) yang Dikumpulkan
             </h3>
             <button
               type="button"
               onClick={handleAddVariabel}
-              className="flex items-center gap-1.5 text-[12px] font-semibold text-grey-300 hover:text-black bg-lime-100 hover:bg-lime-200 px-3 py-1.5 rounded-lg transition"
+              className="flex items-center gap-1.5 text-small font-semibold text-grey-300 hover:text-grey-500 bg-lime-100 hover:bg-lime-200 px-3 py-1.5 rounded-lg transition"
             >
               <Plus size={15} />
               Tambah Variabel
             </button>
           </div>
 
-          <p className="text-[12px] text-grey-100 mb-3">
+          <p className="text-small text-grey-200 mb-3">
             Nama variabel, konsep, definisi, dan referensi waktu (periode enumerasi) wajib diisi untuk setiap baris
             yang digunakan. Contoh referensi waktu: "setahun yang lalu", "seminggu terakhir", "2025".
           </p>
 
           <div className="overflow-x-auto rounded-xl border border-grey-50">
-            <table className="w-full text-left text-[13px]">
+            <table className="w-full text-left text-small">
               <thead className="bg-grey2-75 text-grey-300 font-semibold border-b border-grey-50">
                 <tr>
                   <th className="py-2.5 px-3 w-10 text-center">No</th>
@@ -519,13 +519,13 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                   const wajib = (field) =>
                     (barisTerisi || variabelTouched[`${v.id}.${field}`]) && !String(v[field] || '').trim()
                   const kelasInput = (field) =>
-                    `w-full rounded-lg border px-2.5 py-1.5 text-[13px] outline-none ${
+                    `w-full rounded-lg border px-2.5 py-1.5 text-small outline-none ${
                       wajib(field) ? 'border-red-400' : 'border-grey-75/50 focus:border-grey-300'
                     }`
 
                   return (
                     <tr key={v.id || idx} className="align-top">
-                      <td className="py-2 px-3 text-center font-medium text-grey-100">{idx + 1}</td>
+                      <td className="py-2 px-3 text-center font-medium text-grey-200">{idx + 1}</td>
                       <td className="py-2 px-3">
                         <input
                           type="text"
@@ -534,7 +534,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                           onChange={(e) => handleVariabelChange(v.id, 'nama', e.target.value)}
                           className={kelasInput('nama')}
                         />
-                        {wajib('nama') && <p className="text-[11px] text-red-500 mt-1">Wajib diisi.</p>}
+                        {wajib('nama') && <p className="text-small text-red-500 mt-1">Wajib diisi.</p>}
                       </td>
                       <td className="py-2 px-3">
                         <textarea
@@ -544,7 +544,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                           onChange={(e) => handleVariabelChange(v.id, 'konsep', e.target.value)}
                           className={kelasInput('konsep')}
                         />
-                        {wajib('konsep') && <p className="text-[11px] text-red-500 mt-1">Wajib diisi.</p>}
+                        {wajib('konsep') && <p className="text-small text-red-500 mt-1">Wajib diisi.</p>}
                       </td>
                       <td className="py-2 px-3">
                         <textarea
@@ -562,7 +562,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                           onGanti={(teks) => handleVariabelChange(v.id, 'definisi', teks)}
                           helper={HELPER_TEMPLATE}
                         />
-                        {wajib('definisi') && <p className="text-[11px] text-red-500 mt-1">Wajib diisi.</p>}
+                        {wajib('definisi') && <p className="text-small text-red-500 mt-1">Wajib diisi.</p>}
                       </td>
                       <td className="py-2 px-3">
                         <input
@@ -573,7 +573,7 @@ function StepBlok3Perencanaan({ formData, updateBlok3 }) {
                           className={kelasInput('referensiWaktu')}
                         />
                         {wajib('referensiWaktu') && (
-                          <p className="text-[11px] text-red-500 mt-1">Wajib diisi.</p>
+                          <p className="text-small text-red-500 mt-1">Wajib diisi.</p>
                         )}
                       </td>
                       <td className="py-2 px-3 text-center">
