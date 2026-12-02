@@ -30,7 +30,14 @@ class RecordUserActivity
 
         if (! $request->isMethodSafe() || in_array($routeName, self::GET_DICATAT, true)) {
             $action = $routeName ?? ($request->method().' '.$request->route()?->uri());
-            AuditLog::record($request, $request->user(), $action, $response->getStatusCode());
+            $auditContext = $request->attributes->get('audit_context', []);
+            AuditLog::record(
+                $request,
+                $request->user(),
+                $action,
+                $response->getStatusCode(),
+                is_array($auditContext) ? $auditContext : [],
+            );
         }
 
         // Request id tetap dikirim balik untuk semua request, termasuk GET yang tidak dicatat

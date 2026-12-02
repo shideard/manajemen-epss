@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -11,6 +13,7 @@ use Throwable;
 class ErrorLog extends Model
 {
     use HasUuids;
+    use MassPrunable;
 
     public $timestamps = false;
 
@@ -22,6 +25,12 @@ class ErrorLog extends Model
     protected function casts(): array
     {
         return ['created_at' => 'immutable_datetime'];
+    }
+
+    // Error operasional disimpan 90 hari; dipangkas harian oleh `model:prune`.
+    public function prunable(): Builder
+    {
+        return static::query()->where('created_at', '<', now('UTC')->subDays(90));
     }
 
     public static function capture(Throwable $exception): self
