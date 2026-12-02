@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNotifikasi } from '../lib/store'
 import { formatTanggal, SEED_PENGINGAT } from '../lib/epss'
-import { Modal, ModalActions, PageHeader } from '../components/ui'
+import { toast } from '../lib/toast'
+import { BellOff, CheckCheck } from 'lucide-react'
+import { KeadaanKosong, Memuat, Modal, ModalActions, PageHeader } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import settingsIcon from '../assets/icons/settings-3-line.svg'
 import checkDouble from '../assets/icons/check-double-fill.svg'
@@ -30,7 +32,8 @@ function PengaturanNotifikasi({ hariPengingat, onSave, onClose }) {
 }
 
 function Notifikasi() {
-  const { list, dibaca, tandaiDibaca, tandaiSemuaDibaca, belumDibaca, hariPengingat, setHariPengingat } = useNotifikasi()
+  const notifikasi = useNotifikasi()
+  const { list, dibaca, tandaiDibaca, tandaiSemuaDibaca, belumDibaca, hariPengingat, setHariPengingat, loading } = notifikasi
   const [pengaturan, setPengaturan] = useState(false)
   // Filter tampilan saja: daftar dan status dibacanya tidak berubah
   const [hanyaBelum, setHanyaBelum] = useState(false)
@@ -39,10 +42,18 @@ function Notifikasi() {
 
   return (
     <div className="flex w-full flex-col gap-8">
+      <Memuat dari={[notifikasi]} bentuk="daftar" />
       <PageHeader title="Semua Notifikasi" subtitle={belumDibaca > 0 ? `${belumDibaca} pengingat kegiatan belum dibaca.` : 'Semua pengingat kegiatan sudah dibaca.'}>
         <div className="flex flex-wrap gap-3">
           {belumDibaca > 0 && (
-            <button type="button" onClick={tandaiSemuaDibaca} className={buttonClass('outline')}>
+            <button
+              type="button"
+              onClick={() => {
+                tandaiSemuaDibaca()
+                toast('Semua notifikasi ditandai sudah dibaca.')
+              }}
+              className={buttonClass('outline')}
+            >
               <img src={checkDouble} alt="" width={20} height={20} />
               Tandai semua dibaca
             </button>
@@ -74,8 +85,10 @@ function Notifikasi() {
         </div>
       )}
 
-      {list.length === 0 && <p className="py-10 text-center text-grey-200">Belum ada notifikasi. Pengingat muncul menjelang tanggal mulai rencana kegiatan.</p>}
-      {list.length > 0 && tampil.length === 0 && <p className="py-10 text-center text-grey-200">Tidak ada notifikasi yang belum dibaca.</p>}
+      {!loading && list.length === 0 && <KeadaanKosong Ikon={BellOff} judul="Belum ada notifikasi" pesan="Pengingat muncul menjelang tanggal mulai rencana kegiatan." />}
+      {list.length > 0 && tampil.length === 0 && (
+        <KeadaanKosong Ikon={CheckCheck} judul="Semua sudah dibaca" pesan="Tidak ada pengingat yang belum dibaca." aksi={{ label: 'Tampilkan semua', onClick: () => setHanyaBelum(false) }} />
+      )}
 
       {Object.entries(perTanggal).map(([tanggal, items]) => (
         <section key={tanggal} className="flex flex-col gap-5">

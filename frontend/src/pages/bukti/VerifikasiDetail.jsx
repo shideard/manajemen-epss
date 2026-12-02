@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { TidakTersedia } from '../../components/HalamanGalat'
 import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode } from '../../lib/store'
 import { bolehUbah } from '../../config/menu'
 import { buktiKey, LEVELS, metaBerkas } from '../../lib/epss'
@@ -62,7 +63,7 @@ function VerifikasiDetail() {
   }, [file?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- dokumen.url baru tiap render; cukup unduh ulang saat berkasnya ganti
 
   if ((!bukti || !k || !indikator) && muat.some((d) => d.loading || d.error)) return <Memuat dari={muat} bentuk="detail" />
-  if (!bukti || !k || !indikator) return <Navigate to="/verifikasi-bukti-dukung" replace />
+  if (!bukti || !k || !indikator) return <TidakTersedia apa="Ajuan" kembaliKe="/verifikasi-bukti-dukung" kembaliLabel="Kembali ke Verifikasi" />
 
   // Hanya ajuan berstatus "menunggu" yang bisa diputuskan, dan tidak saat periode dikunci
   const bolehPutuskan = bolehUbah(user, 'verifikasiBukti', aktif) && bukti.status === 'menunggu'

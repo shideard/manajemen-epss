@@ -104,6 +104,9 @@
   --animate-drop: drop 280ms var(--ease-out-quint) backwards;
   --animate-settle: settle 2400ms var(--ease-out-quint) backwards;
   --animate-slide-in: slide-in 320ms var(--ease-out-quint) backwards;
+  /* Kilau kerangka muat dan bilah muat tanpa persentase */
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-muat: muat 1.4s var(--ease-out-quint) infinite;
 
   @keyframes rise {
     from {
@@ -138,6 +141,22 @@
     from {
       opacity: 0;
       scale: 1.08;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  @keyframes muat {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
     }
   }
   @keyframes fade {

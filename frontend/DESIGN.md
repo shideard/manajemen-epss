@@ -167,7 +167,10 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 ### Dialog
 
 - `Modal` (judul `text-h3` putih di `DialogHeader` gelap, `shadow-lg`, backdrop `grey-500/40`).
-- `ConfirmDialog` lewat `useConfirm()` untuk konfirmasi; `danger` untuk tindakan merusak.
+- `ConfirmDialog` lewat `useConfirm()` untuk konfirmasi (ikon peringatan merah bila `danger`, tanda tanya lime bila tidak); `berhasil: 'pesan'` menampilkan toast setelah sukses.
+- `toast('pesan')` dari `lib/toast.js` untuk umpan balik setelah tindakan berhasil; galat tetap ditulis di dekat form/aksinya. `<Toaster />` sudah dipasang di `AppLayout`.
+- `KeadaanKosong` untuk daftar kosong (nada `netral`) dan data gagal dimuat (nada `merah`, dengan aksi Coba lagi). Jangan teks abu polos.
+- Halaman galat: `TidakDitemukan` (404, layar penuh), `BatasGalat` (galat tampilan), `TidakTersedia` (data detail sudah dihapus/tidak bisa diakses, di dalam layout, bukan dialihkan diam-diam).
 - Pop-up yang tidak memakai `Modal` (form Rencana Kegiatan) tetap memakai `DialogHeader`.
 
 ### Tabel

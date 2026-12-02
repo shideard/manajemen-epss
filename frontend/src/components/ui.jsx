@@ -1,9 +1,10 @@
 // Komponen kecil yang dipakai ulang di banyak halaman. Aturan pemakaiannya ada di frontend/DESIGN.md
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, Eye, EyeOff, X } from 'lucide-react'
+import { ArrowLeft, Check, CircleCheck, CircleHelp, CloudOff, Eye, EyeOff, TriangleAlert, X } from 'lucide-react'
 import { animate, AnimatePresence, motion } from 'motion/react'
 import { unduhBerkas } from '../lib/api'
+import { dengarToast, toast } from '../lib/toast'
 import { KEKUATAN_PASSWORD, kekuatanPassword, SYARAT_PASSWORD } from '../lib/epss'
 import closeIcon from '../assets/rencana/close-line.svg'
 import triangle from '../assets/rencana/dropdown-triangle.svg'
@@ -16,6 +17,7 @@ import arrowLime from '../assets/icons/arrow-long-lime.svg'
 import timeIcon from '../assets/icons/time-line.svg'
 import spamIcon from '../assets/icons/spam-2-line.svg'
 import checkCircleIcon from '../assets/icons/checkbox-circle-line.svg'
+import logoBogor from '../assets/sidebar/logo-kota-bogor.png'
 import closeCircleIcon from '../assets/icons/close-circle-line.svg'
 import checkOn from '../assets/icons/check-fill.svg'
 import checkOff from '../assets/icons/check-fill-off.svg'
@@ -74,6 +76,59 @@ export function Notice({ tone, role = 'status', children, className = '' }) {
     <p role={role} className={`rounded-md border px-5 py-3 ${TONES[tone]} ${className}`}>
       {children}
     </p>
+  )
+}
+
+// Toast (lihat lib/toast.js): muncul di bawah tengah, maksimal 3 sekaligus, hilang sendiri setelah 4 detik
+
+export function Toaster() {
+  const [daftar, setDaftar] = useState([])
+  useEffect(() => {
+    const tutup = (id) => setDaftar((l) => l.filter((t) => t.id !== id))
+    const dengar = (t) => {
+      setDaftar((l) => [...l.slice(-2), t])
+      setTimeout(() => tutup(t.id), 4000)
+    }
+    return dengarToast(dengar)
+  }, [])
+  return (
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex flex-col items-center gap-2 px-4">
+      {daftar.map((t) => (
+        <div key={t.id} role="status" className="pointer-events-auto flex max-w-md items-center gap-3 rounded-lg bg-grey-500 py-3 pr-3 pl-4 text-white shadow-lg motion-safe:animate-rise">
+          {t.nada === 'gagal' ? <TriangleAlert aria-hidden size={20} className="shrink-0 text-red-100" /> : <CircleCheck aria-hidden size={20} className="shrink-0 text-lime-300" />}
+          <span className="text-small">{t.pesan}</span>
+          <button type="button" onClick={() => setDaftar((l) => l.filter((x) => x.id !== t.id))} aria-label="Tutup pesan" className="grid size-8 shrink-0 place-items-center rounded-sm hover:bg-grey-300">
+            <X aria-hidden size={16} />
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// Keadaan kosong / gagal di dalam halaman: ikon dalam kotak, judul, penjelasan, dan (opsional) satu aksi.
+// nada "netral" (lime) untuk data kosong, "merah" untuk gagal. aksi = { label, onClick | to }
+const NADA_KOSONG = { netral: 'bg-lime-100 text-grey-500', merah: 'bg-red-50 text-red-400' }
+export function KeadaanKosong({ Ikon, judul, pesan, aksi, nada = 'netral', role = 'status', className = '' }) {
+  const cls = `mt-2 ${buttonClass(nada === 'merah' ? 'outline' : 'primary', 'sm')}`
+  return (
+    <div role={role} className={`flex flex-col items-center gap-3 rounded-lg border border-dashed border-grey-75 bg-white px-6 py-12 text-center motion-safe:animate-rise ${className}`}>
+      <span className={`grid size-14 place-items-center rounded-lg ${NADA_KOSONG[nada]}`}>
+        <Ikon aria-hidden size={26} strokeWidth={1.75} />
+      </span>
+      <p className="text-h3 font-semibold">{judul}</p>
+      {pesan && <p className="max-w-md leading-normal text-grey-200">{pesan}</p>}
+      {aksi &&
+        (aksi.to ? (
+          <Link to={aksi.to} className={cls}>
+            {aksi.label}
+          </Link>
+        ) : (
+          <button type="button" onClick={aksi.onClick} className={cls}>
+            {aksi.label}
+          </button>
+        ))}
+    </div>
   )
 }
 
@@ -346,22 +401,32 @@ export function Memuat({ dari, layar = false, bentuk = 'dashboard' }) {
 
   if (error)
     return (
-      <Notice tone="red" role="alert">
-        <span className="flex flex-wrap items-center justify-between gap-3">
-          {error.message ?? 'Gagal memuat data.'}
-          {/* ponytail: muat ulang seluruh halaman; ganti dengan refetch per hook kalau hook punya refresh */}
-          <button type="button" onClick={() => window.location.reload()} className={buttonClass('outline', 'sm')}>
-            Coba lagi
-          </button>
-        </span>
-      </Notice>
+      <KeadaanKosong
+        role="alert"
+        Ikon={CloudOff}
+        nada="merah"
+        judul="Data gagal dimuat"
+        pesan={error.message ?? 'Periksa koneksi internet Anda, lalu coba lagi.'}
+        // ponytail: muat ulang seluruh halaman; ganti dengan refetch per hook kalau hook punya refresh
+        aksi={{ label: 'Coba lagi', onClick: () => window.location.reload() }}
+      />
     )
   if (!loading) return null
   if (layar)
     return (
-      <div role="status" aria-live="polite" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-grey2-100 font-sans text-grey-500">
-        <Spinner className="size-8" />
-        <span className="text-grey-200">Memuat…</span>
+      // Layar muat bermerek: logo, nama aplikasi, dan bilah muat lime tanpa persentase
+      <div role="status" aria-live="polite" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-grey2-100 font-sans text-grey-500">
+        <div className="flex items-center gap-3 motion-safe:animate-rise">
+          <img src={logoBogor} alt="" width={45} height={45} className="size-[45px] object-cover" />
+          <span className="flex flex-col">
+            <span className="text-h3 font-semibold">{NAMA_APLIKASI}</span>
+            <span className="text-small text-grey-200">Diskominfo Kota Bogor</span>
+          </span>
+        </div>
+        <span aria-hidden className="relative h-1.5 w-56 overflow-hidden rounded-full bg-grey-50">
+          <span className="absolute inset-y-0 left-0 w-2/5 rounded-full bg-grey-500 motion-safe:animate-muat" />
+        </span>
+        <span className="sr-only">Memuat…</span>
       </div>
     )
   if (pernahSiap)
@@ -430,13 +495,20 @@ const KERANGKA = {
   kanban: <div className="grid min-w-[920px] grid-cols-4 gap-3">{ulang(4, 'h-64')}</div>,
 }
 
+// Kerangka muat: kilau bergerak dari kanan ke kiri (diam bila pengguna memilih gerak dikurangi)
 function Tulang({ className }) {
-  return <div className={`animate-pulse rounded-lg bg-grey-50 ${className}`} />
+  return <div className={`rounded-lg bg-grey-50 bg-linear-to-r from-grey-50 via-grey2-50 to-grey-50 bg-size-[200%_100%] motion-safe:animate-shimmer ${className}`} />
 }
 
-export function ConfirmDialog({ title, message, confirmLabel = 'Ya, lanjutkan', danger = false, onConfirm, onClose }) {
+// berhasil = pesan toast setelah onConfirm sukses (opsional)
+export function ConfirmDialog({ title, message, confirmLabel = 'Ya, lanjutkan', danger = false, berhasil, onConfirm, onClose }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const dialogRef = useRef(null)
+
+  useEffect(() => {
+    dialogRef.current.showModal()
+  }, [])
 
   async function lanjut() {
     setLoading(true)
@@ -444,6 +516,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Ya, lanjutkan', 
     try {
       await onConfirm()
       onClose()
+      if (berhasil) toast(berhasil)
     } catch (err) {
       setError(err.message)
       setLoading(false)
@@ -453,12 +526,26 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Ya, lanjutkan', 
   // Selama proses berjalan tombol Tutup/Batal diabaikan (Esc tetap menyembunyikan pop-up, prosesnya tetap selesai)
   const tutup = loading ? () => {} : onClose
   return (
-    <Modal title={title} width={520} onClose={tutup}>
-      <div className="flex flex-col gap-4 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8">
-        <p className="leading-snug">{message}</p>
+    // Pop-up konfirmasi ringkas: ikon sesuai sifat tindakan, judul, penjelasan, lalu Batal + aksi
+    <dialog
+      ref={dialogRef}
+      onClose={tutup}
+      aria-labelledby="judul-konfirmasi"
+      className="m-auto w-[min(460px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] rounded-xl bg-white font-sans shadow-lg backdrop:bg-grey-500/40 backdrop:backdrop-blur-xs"
+    >
+      <div className="flex flex-col gap-5 px-6 pt-8 pb-6 sm:px-8">
+        <span className={`grid size-12 place-items-center rounded-full ring-8 ${danger ? 'bg-red-50 text-red-400 ring-red-50/50' : 'bg-lime-100 text-grey-500 ring-lime-50'}`}>
+          {danger ? <TriangleAlert aria-hidden size={22} /> : <CircleHelp aria-hidden size={22} />}
+        </span>
+        <div className="flex flex-col gap-2">
+          <h2 id="judul-konfirmasi" className="text-h3">
+            {title}
+          </h2>
+          <p className="leading-normal text-grey-200">{message}</p>
+        </div>
         <FormError>{error}</FormError>
-        <div className="flex flex-wrap justify-end gap-4 pt-4">
-          <button type="button" onClick={tutup} disabled={loading} className={`min-w-30 max-sm:grow ${buttonClass('secondary')}`}>
+        <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <button type="button" onClick={tutup} disabled={loading} className={`min-w-30 max-sm:grow ${buttonClass('outline')}`}>
             Batal
           </button>
           <button
@@ -473,7 +560,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Ya, lanjutkan', 
           </button>
         </div>
       </div>
-    </Modal>
+    </dialog>
   )
 }
 

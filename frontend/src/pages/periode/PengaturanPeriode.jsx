@@ -135,6 +135,7 @@ function PengaturanPeriode() {
       message: `Apakah kamu yakin ingin menghapus periode "${p.nama}"?`,
       confirmLabel: 'Hapus',
       danger: true,
+      berhasil: `Periode "${p.nama}" dihapus.`,
       onConfirm: async () => {
         hapusPeriode(p.id)
       },

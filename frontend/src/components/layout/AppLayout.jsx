@@ -6,7 +6,7 @@ import Topbar from './Topbar'
 import { menuPathsForRole, ROLES } from '../../config/menu'
 import { useAuth } from '../../lib/store'
 import { wajibGantiPassword } from '../../lib/epss'
-import { HakCipta, Memuat } from '../ui'
+import { HakCipta, Memuat, Toaster } from '../ui'
 import { BatasGalat } from '../HalamanGalat'
 import { useConfirm } from '../useConfirm'
 import { buttonClass } from '../classes'
@@ -113,6 +113,7 @@ function AppLayout({ bare = false }) {
           Keluar
         </button>
         {dialogKonfirmasi}
+        <Toaster />
       </main>
     )
   }
@@ -158,6 +159,7 @@ function AppLayout({ bare = false }) {
         <HakCipta className="mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
       </main>
       {dialogKonfirmasi}
+      <Toaster />
     </div>
   )
 }

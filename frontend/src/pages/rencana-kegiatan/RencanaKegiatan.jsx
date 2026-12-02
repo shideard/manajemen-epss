@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownUp, Check, Trash2 } from 'lucide-react'
+import { ArrowDownUp, CalendarX, Check, SearchX, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import KegiatanForm from './KegiatanForm'
 import KalenderKegiatan from './KalenderKegiatan'
 import KanbanKegiatan from './KanbanKegiatan'
 import { usePeriode, useRencanaKegiatan } from '../../lib/store'
 import { formatTanggal, statusOf } from '../../lib/epss'
+import { toast } from '../../lib/toast'
 import { matches, PILIHAN_URUTAN, urutkanKegiatan } from './kegiatan'
 import { bolehUbah } from '../../config/menu'
-import { Dropdown, StatusKegiatan, Memuat, PageHeader, Pagination, SearchBox } from '../../components/ui'
+import { Dropdown, KeadaanKosong, StatusKegiatan, Memuat, PageHeader, Pagination, SearchBox } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
 import addIcon from '../../assets/rencana/add-circle-fill.svg'
@@ -178,6 +179,7 @@ function RencanaKegiatan() {
     const saved = await rencana.simpan(editing.id, data)
     setEditing(null)
     if (kegiatanBaru) setKegiatanBaruId(saved.id)
+    toast(kegiatanBaru ? 'Rencana kegiatan ditambahkan.' : 'Perubahan kegiatan disimpan.')
   }
 
   async function buka(k) {
@@ -196,6 +198,7 @@ function RencanaKegiatan() {
       message: `Hapus "${k.nama}"? Kegiatan akan dihapus dari daftar. Dokumen bukti yang sudah tersimpan tetap ada.`,
       confirmLabel: 'Hapus Kegiatan',
       danger: true,
+      berhasil: `"${k.nama}" dihapus.`,
       onConfirm: async () => {
         await rencana.hapus(k.id)
         if (rows.length === 1 && page > 1) setPage(page - 1)
@@ -362,7 +365,11 @@ function RencanaKegiatan() {
         <>
         {/* Ponsel: tabel 1200px tidak muat, jadi tiap kegiatan jadi kartu (pola sama dengan Kegiatan Terdekat di Dasbor) */}
         <ul className="flex flex-col gap-2.5 md:hidden">
-          {rows.length === 0 && <li className="rounded-lg bg-grey2-50 px-5 py-10 text-center text-small text-grey-200">{kosong}</li>}
+          {rows.length === 0 && (
+            <li>
+              <KeadaanKosong Ikon={kegiatan.length ? SearchX : CalendarX} judul={kegiatan.length ? 'Tidak ada yang cocok' : 'Belum ada rencana kegiatan'} pesan={kosong} />
+            </li>
+          )}
           {rows.map((k) => (
             <li key={k.id} className="flex flex-col gap-3 rounded-lg bg-grey2-50 px-4 py-4 text-small">
               <div className="flex items-start justify-between gap-3">
@@ -400,8 +407,8 @@ function RencanaKegiatan() {
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-grey-200">
-                    {kosong}
+                  <td colSpan={8} className="py-6">
+                    <KeadaanKosong Ikon={kegiatan.length ? SearchX : CalendarX} judul={kegiatan.length ? 'Tidak ada yang cocok' : 'Belum ada rencana kegiatan'} pesan={kosong} className="border-0" />
                   </td>
                 </tr>
               )}

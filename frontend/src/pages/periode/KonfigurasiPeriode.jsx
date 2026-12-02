@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { TidakTersedia } from '../../components/HalamanGalat'
 import { PeriodeFields } from './PengaturanPeriode'
 import { useBukti, useInstrumen, usePeriode, useVersiInstrumen } from '../../lib/store'
 import { predikat, PREDIKAT_TONE, riwayatIps, validasiPeriode } from '../../lib/epss'
+import { toast } from '../../lib/toast'
 import { Badge, Memuat, PageHeader } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
@@ -23,7 +25,7 @@ function KonfigurasiPeriode() {
 
   const p = periode.find((item) => item.id === id)
   if (!p && muat.some((d) => d.loading || d.error)) return <Memuat dari={muat} bentuk="detail" />
-  if (!p) return <Navigate to="/pengaturan-periode" replace />
+  if (!p) return <TidakTersedia apa="Periode" kembaliKe="/pengaturan-periode" kembaliLabel="Kembali ke Pengaturan Periode" />
 
   const lainnya = periode.filter((item) => item.id !== id && item.actual != null)
   const riwayat = riwayatIps(Object.values(bukti), instrumen.indikator)
@@ -44,7 +46,8 @@ function KonfigurasiPeriode() {
 
     try {
       await ubah(data)
-      setPesan('Konfigurasi berhasil disimpan.')
+      setPesan('')
+      toast('Konfigurasi berhasil disimpan.')
     } catch (error) {
       setPesan(error.message || 'Gagal menyimpan konfigurasi.')
     }
@@ -59,7 +62,8 @@ function KonfigurasiPeriode() {
       onConfirm: async () => {
         try {
           await kunciPeriode(p.id)
-          setPesan('Periode berhasil dikunci.')
+          setPesan('')
+          toast('Periode berhasil dikunci.')
         } catch (error) {
           setPesan(error.message || 'Gagal mengunci periode.')
         }
@@ -75,7 +79,8 @@ function KonfigurasiPeriode() {
       confirmLabel: terkunci ? 'Aktifkan Kembali' : 'Aktifkan',
       onConfirm: async () => {
         await aktifkanPeriode(p.id)
-        setPesan(terkunci ? 'Periode berhasil diaktifkan kembali.' : 'Periode berhasil diaktifkan.')
+        setPesan('')
+        toast(terkunci ? 'Periode berhasil diaktifkan kembali.' : 'Periode berhasil diaktifkan.')
       },
     })
   }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Building2, CalendarDays, UserRound } from 'lucide-react'
-import { Navigate, useOutletContext, useParams } from 'react-router-dom'
+import { Building2, CalendarDays, CloudOff, UserRound } from 'lucide-react'
+import { useOutletContext, useParams } from 'react-router-dom'
+import { TidakTersedia } from '../../components/HalamanGalat'
 import KegiatanForm from './KegiatanForm'
 import RepositoriDetail from '../bukti/RepositoriDetail'
 import { bolehUbah, ROLES } from '../../config/menu'
@@ -8,7 +9,7 @@ import { buttonClass } from '../../components/classes'
 import editIcon from '../../assets/rencana/edit-2-fill.svg'
 import { usePeriode, useRencanaKegiatan } from '../../lib/store'
 import { formatTanggal, kelompokOutput, LEVELS, statusOf } from '../../lib/epss'
-import { Badge, ContohOutput, StatusKegiatan, Memuat, PageHeader } from '../../components/ui'
+import { Badge, ContohOutput, KeadaanKosong, StatusKegiatan, Memuat, PageHeader } from '../../components/ui'
 
 function RencanaKegiatanDetailVerifikator() {
   const { kegiatanId } = useParams()
@@ -33,8 +34,19 @@ function RencanaKegiatanDetailVerifikator() {
   const k = detailLoading ? null : hasil.item
   const setK = (item) => setHasil({ id: kegiatanId, item })
   if ((!k && detailLoading) || muat.some((data) => data.loading)) return <Memuat dari={muat} bentuk="detail" />
-  if (k?.error) return <p role="alert" className="text-red-500">{k.error.message}</p>
-  if (!k) return <Navigate to="/rencana-kegiatan" replace />
+  // 4xx (id tidak dikenal/dihapus/bukan hak akses) = tidak tersedia; selain itu galat server/jaringan yang bisa dicoba lagi
+  if (k?.error && !(k.error.status >= 400 && k.error.status < 500))
+    return (
+      <KeadaanKosong
+        role="alert"
+        Ikon={CloudOff}
+        nada="merah"
+        judul="Detail kegiatan gagal dimuat"
+        pesan={k.error.message}
+        aksi={{ label: 'Coba lagi', onClick: () => window.location.reload() }}
+      />
+    )
+  if (!k || k.error) return <TidakTersedia apa="Rencana Kegiatan" kembaliKe="/rencana-kegiatan" kembaliLabel="Kembali ke Rencana Kegiatan" />
 
   const indikator = k.indikator ?? []
   const bolehEdit = bolehUbah(user, 'kelolaRencana', aktif)
