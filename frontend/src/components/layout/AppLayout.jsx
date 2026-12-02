@@ -111,7 +111,7 @@ function AppLayout({ bare = false }) {
   if (wajibGantiPassword(user)) return <Navigate to="/ganti-password" replace />
   // Halaman di luar menu role ini → ke menu pertama (mis. superadmin → Kelola Pengguna)
   const menuPaths = menuPathsForRole(user.role)
-  // Superadmin hanya kelola pengguna: tidak bekerja per periode dan tidak menerima pengingat kegiatan
+  // Superadmin mengelola pengguna & versi instrumen: tidak bekerja per periode dan tidak menerima pengingat kegiatan
   const superadmin = user.role === ROLES.SUPER_ADMIN_BIDANG
   const allowed = [...menuPaths, ...(superadmin ? [] : COMMON_PATHS)].some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`))
   // Halaman tujuan otomatis (setelah login / buka "/") yang bukan milik role ini → alihkan diam-diam ke berandanya

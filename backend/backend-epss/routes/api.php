@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserPasswordResetController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ErrorLogController;
+use App\Http\Controllers\Admin\VersiInstrumenController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RecoveryEmailController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -90,6 +91,26 @@ Route::middleware(['auth:sanctum', EnforceSessionAge::class, 'active', RecordUse
 
         Route::get('/users', [UserController::class, 'index'])
         ->name('users.index');
+
+        // Versi instrumen EPSS: dikelola Super Admin Bidang (impor CSV/XLSX & sunting isi per indikator)
+        Route::get('/versi-instrumen', [VersiInstrumenController::class, 'index'])
+            ->name('versi-instrumen.index');
+
+        Route::post('/versi-instrumen', [VersiInstrumenController::class, 'store'])
+            ->name('versi-instrumen.store');
+
+        Route::get('/versi-instrumen/{versiInstrumen}', [VersiInstrumenController::class, 'show'])
+            ->whereUuid('versiInstrumen')
+            ->name('versi-instrumen.show');
+
+        Route::patch('/versi-instrumen/{versiInstrumen}', [VersiInstrumenController::class, 'update'])
+            ->whereUuid('versiInstrumen')
+            ->name('versi-instrumen.update');
+
+        Route::put('/versi-instrumen/{versiInstrumen}/indikator/{indikator}', [VersiInstrumenController::class, 'updateIndikator'])
+            ->whereUuid('versiInstrumen')
+            ->whereUuid('indikator')
+            ->name('versi-instrumen.indikator.update');
 
         Route::get('/periode-evaluasi', [
             PeriodeEvaluasiController::class,
