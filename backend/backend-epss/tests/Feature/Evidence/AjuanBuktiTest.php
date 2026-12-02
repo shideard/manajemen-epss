@@ -12,8 +12,10 @@ use App\Models\DokumenBukti;
 use App\Models\DomainEPSS;
 use App\Models\IndikatorEPSS;
 use App\Models\KegiatanIndikator;
+use App\Models\KriteriaLevel;
 use App\Models\Opd;
 use App\Models\PeriodeEvaluasi;
+use App\Models\PersyaratanBukti;
 use App\Models\RencanaKegiatan;
 use App\Models\User;
 use App\Models\VersiInstrumenEPSS;
@@ -27,7 +29,7 @@ class AjuanBuktiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const CHECKLIST = ['1' => [true, true], '2' => [true, false]];
+    private const CHECKLIST = ['3' => [true, true]];
 
     private function createUser(UserRole $role): User
     {
@@ -88,6 +90,21 @@ class AjuanBuktiTest extends TestCase
             'bobot' => '50.0000',
         ]);
 
+        // Level target (3) punya dua persyaratan bukti, sesuai self::CHECKLIST
+        $kriteria = KriteriaLevel::create([
+            'indikator_id' => $indikator->id,
+            'level' => 3,
+            'nama_level' => 'Level 3',
+            'deskripsi' => 'Kriteria level pengujian.',
+        ]);
+        foreach ([1, 2] as $urutan) {
+            PersyaratanBukti::create([
+                'kriteria_level_id' => $kriteria->id,
+                'urutan' => $urutan,
+                'deskripsi' => "Persyaratan {$urutan}",
+            ]);
+        }
+
         $verifikator = $this->createUser(UserRole::VERIFIKATOR);
         $pic = $this->createUser(UserRole::OPERATOR);
 
@@ -109,11 +126,13 @@ class AjuanBuktiTest extends TestCase
         KegiatanIndikator::create([
             'kegiatan_id' => $kegiatan->id,
             'indikator_id' => $indikator->id,
+            'level' => 3,
             'created_by' => $verifikator->id,
         ]);
 
         if ($denganDokumen) {
-            DokumenBukti::forceCreate([
+            // Pengajuan mensyaratkan berkas yang tertaut ke indikatornya
+            $dokumen = DokumenBukti::forceCreate([
                 'kegiatan_id' => $kegiatan->id,
                 'uploaded_by' => $pic->id,
                 'version_number' => 1,
@@ -125,6 +144,7 @@ class AjuanBuktiTest extends TestCase
                 'size_bytes' => 1024,
                 'sha256_hash' => str_repeat('a', 64),
             ]);
+            $dokumen->indikator()->attach($indikator->id);
         }
 
         return compact('periode', 'indikator', 'verifikator', 'pic', 'kegiatan');
@@ -144,6 +164,93 @@ class AjuanBuktiTest extends TestCase
         return AjuanBukti::firstOrFail();
     }
 
+    public function test_checklist_is_limited_to_the_target_level(): void
+    {
+        $s = $this->createScenario();
+
+        $this->sebagai($s['pic'], 'web')
+            ->putJson($this->updateUrl($s), ['checklist' => ['2' => [true]], 'ajukan' => false])
+            ->assertStatus(422);
+
+        $this->sebagai($s['pic'], 'web')
+            ->putJson($this->updateUrl($s), ['checklist' => ['3' => [true, false]], 'ajukan' => true])
+            ->assertStatus(422);
+
+        $ajuan = $this->ajuanMenunggu($s);
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->patchJson('/api/ajuan-bukti/' . $ajuan->id . '/verifikasi', [
+                'keputusan' => 'TERVERIFIKASI',
+                'checklist' => ['3' => [true, false]],
+            ])
+            ->assertStatus(422);
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->patchJson('/api/ajuan-bukti/' . $ajuan->id . '/verifikasi', [
+                'keputusan' => 'TERVERIFIKASI',
+                'checklist' => self::CHECKLIST,
+                'level' => 5,
+            ])
+            ->assertJsonValidationErrors(['level']);
+    }
+
+    public function test_sync_stores_target_level_and_locks_submitted_mapping(): void
+    {
+        $s = $this->createScenario();
+        $url = '/api/rencana-kegiatan/' . $s['kegiatan']->id . '/indikator';
+        $id = $s['indikator']->id;
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => [$id], 'levels' => [$id => 4]])
+            ->assertNoContent();
+        $this->assertDatabaseHas('kegiatan_indikator', ['indikator_id' => $id, 'level' => 4]);
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->getJson('/api/rencana-kegiatan/' . $s['kegiatan']->id)
+            ->assertJsonPath('data.indikator.0.level', 4);
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => [$id], 'levels' => [$id => 3]])
+            ->assertNoContent();
+        $this->ajuanMenunggu($s);
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => [$id], 'levels' => [$id => 2]])
+            ->assertStatus(409);
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => []])
+            ->assertStatus(409);
+        $this->assertDatabaseHas('kegiatan_indikator', ['indikator_id' => $id, 'level' => 3]);
+    }
+
+    public function test_indicator_level_can_only_be_mapped_to_one_activity_per_period(): void
+    {
+        $s = $this->createScenario();
+        $id = $s['indikator']->id;
+        $lain = $s['kegiatan']->replicate();
+        $lain->nama_kegiatan = 'Kegiatan Lain';
+        $lain->save();
+        $url = '/api/rencana-kegiatan/' . $lain->id . '/indikator';
+
+        // Level 3 sudah dipakai kegiatan skenario
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => [$id], 'levels' => [$id => 3]])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Indikator 1 Level 3 sudah dipakai kegiatan "Kegiatan Pengujian".');
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => [$id], 'levels' => [$id => 2]])
+            ->assertNoContent();
+
+        // Mengubah ke level yang sudah dipakai juga ditolak; menyimpan ulang tanpa perubahan tetap boleh
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => [$id], 'levels' => [$id => 3]])
+            ->assertStatus(422);
+        $this->sebagai($s['verifikator'], 'web')
+            ->putJson($url, ['indikator_ids' => [$id], 'levels' => [$id => 2]])
+            ->assertNoContent();
+    }
+
     public function test_pic_can_save_draft_checklist_then_submit(): void
     {
         $s = $this->createScenario();
@@ -152,7 +259,7 @@ class AjuanBuktiTest extends TestCase
             ->putJson($this->updateUrl($s), ['checklist' => self::CHECKLIST, 'ajukan' => false])
             ->assertCreated()
             ->assertJsonPath('data.status', 'DRAFT')
-            ->assertJsonPath('data.checklist.1', [true, true])
+            ->assertJsonPath('data.checklist.3', [true, true])
             ->assertJsonPath('data.pengaju', null);
 
         $this->sebagai($s['pic'], 'web')
@@ -223,11 +330,10 @@ class AjuanBuktiTest extends TestCase
             ->patchJson('/api/ajuan-bukti/' . $ajuan->id . '/verifikasi', [
                 'keputusan' => 'TERVERIFIKASI',
                 'checklist' => self::CHECKLIST,
-                'level' => 1,
             ])
             ->assertOk()
             ->assertJsonPath('data.status', 'TERVERIFIKASI')
-            ->assertJsonPath('data.level', 1)
+            ->assertJsonPath('data.level', 3)
             ->assertJsonPath('data.catatan', null)
             ->assertJsonPath('data.verifikator', $s['verifikator']->name);
     }
@@ -274,7 +380,6 @@ class AjuanBuktiTest extends TestCase
             ->patchJson('/api/ajuan-bukti/' . AjuanBukti::firstOrFail()->id . '/verifikasi', [
                 'keputusan' => 'TERVERIFIKASI',
                 'checklist' => self::CHECKLIST,
-                'level' => 1,
             ])
             ->assertStatus(409);
     }
@@ -283,7 +388,7 @@ class AjuanBuktiTest extends TestCase
     {
         $s = $this->createScenario();
         $ajuan = $this->ajuanMenunggu($s);
-        $payload = ['keputusan' => 'TERVERIFIKASI', 'checklist' => self::CHECKLIST, 'level' => 1];
+        $payload = ['keputusan' => 'TERVERIFIKASI', 'checklist' => self::CHECKLIST];
 
         $this->sebagai($s['pic'], 'web')
             ->patchJson('/api/ajuan-bukti/' . $ajuan->id . '/verifikasi', $payload)
@@ -309,6 +414,7 @@ class AjuanBuktiTest extends TestCase
             ->post($base, [
                 'file' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
                 'evidence_date' => today()->toDateString(),
+                'indikator_ids' => [$s['indikator']->id],
             ], ['Accept' => 'application/json'])
             ->assertCreated()
             ->json('data.id');
@@ -328,11 +434,74 @@ class AjuanBuktiTest extends TestCase
             ->patchJson('/api/ajuan-bukti/' . AjuanBukti::firstOrFail()->id . '/verifikasi', [
                 'keputusan' => 'TERVERIFIKASI',
                 'checklist' => self::CHECKLIST,
-                'level' => 1,
             ])
             ->assertOk()
             ->assertJsonPath('data.status', 'TERVERIFIKASI')
-            ->assertJsonPath('data.level', 1);
+            ->assertJsonPath('data.level', 3);
+    }
+
+    public function test_period_zip_export_contains_files_per_domain_and_indicator(): void
+    {
+        Storage::fake();
+        $s = $this->createScenario(denganDokumen: false);
+
+        $this->sebagai($s['pic'], 'web')
+            ->post('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti', [
+                'file' => UploadedFile::fake()->create('SK Tim.pdf', 10, 'application/pdf'),
+                'evidence_date' => today()->toDateString(),
+                'indikator_ids' => [$s['indikator']->id],
+            ], ['Accept' => 'application/json'])
+            ->assertCreated();
+
+        $response = $this->sebagai($s['pic'], 'web')
+            ->get('/api/periode-evaluasi/' . $s['periode']->id . '/ekspor-bukti')
+            ->assertOk();
+
+        $zip = new \ZipArchive();
+        $zip->open($response->baseResponse->getFile()->getPathname());
+        $nama = $zip->getNameIndex(0);
+        $zip->close();
+
+        $this->assertStringStartsWith('Domain 1 - Domain Pengujian/Indikator 1 - Indikator Pengujian/Kegiatan Pengujian/', $nama);
+        $this->assertStringEndsWith('-SK Tim.pdf', $nama);
+
+        $this->sebagai($this->createUser(UserRole::SUPER_ADMIN_BIDANG), 'web')
+            ->get('/api/periode-evaluasi/' . $s['periode']->id . '/ekspor-bukti')
+            ->assertForbidden();
+    }
+
+    public function test_period_zip_export_works_on_disks_without_local_path(): void
+    {
+        // Tiruan disk S3/MinIO: path() tidak tersedia, berkas hanya bisa dibaca lewat stream
+        $fake = Storage::fake();
+        Storage::set(config('filesystems.default'), new class($fake->getDriver(), $fake->getAdapter(), $fake->getConfig()) extends \Illuminate\Filesystem\FilesystemAdapter {
+            public function path($path)
+            {
+                throw new \LogicException('Disk ini tidak punya path lokal.');
+            }
+        });
+        $s = $this->createScenario(denganDokumen: false);
+
+        $this->sebagai($s['pic'], 'web')
+            ->post('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti', [
+                'file' => UploadedFile::fake()->createWithContent('SK Tim.pdf', '%PDF-1.4 isi bukti'),
+                'evidence_date' => today()->toDateString(),
+                'indikator_ids' => [$s['indikator']->id],
+            ], ['Accept' => 'application/json'])
+            ->assertCreated();
+
+        $response = $this->sebagai($s['pic'], 'web')
+            ->get('/api/periode-evaluasi/' . $s['periode']->id . '/ekspor-bukti')
+            ->assertOk();
+
+        $zip = new \ZipArchive();
+        $zip->open($response->baseResponse->getFile()->getPathname());
+        $isi = $zip->getFromIndex(0);
+        $nama = $zip->getNameIndex(0);
+        $zip->close();
+
+        $this->assertStringEndsWith('-SK Tim.pdf', $nama);
+        $this->assertSame('%PDF-1.4 isi bukti', $isi);
     }
 
     public function test_period_listing_returns_its_submissions(): void
@@ -350,5 +519,146 @@ class AjuanBuktiTest extends TestCase
         $this->sebagai($this->createUser(UserRole::SUPER_ADMIN_BIDANG), 'web')
             ->getJson('/api/periode-evaluasi/' . $s['periode']->id . '/ajuan-bukti')
             ->assertForbidden();
+    }
+
+    public function test_operator_cannot_list_submissions_for_draft_period(): void
+    {
+        $scenario = $this->createScenario(StatusPeriode::DRAFT);
+
+        AjuanBukti::forceCreate([
+            'kegiatan_id' => $scenario['kegiatan']->id,
+            'indikator_id' => $scenario['indikator']->id,
+            'status' => StatusAjuanBukti::DRAFT->value,
+            'checklist' => [],
+        ]);
+
+        $this->sebagai($scenario['pic'], 'web')
+            ->getJson(
+                '/api/periode-evaluasi/' . $scenario['periode']->id . '/ajuan-bukti'
+            )
+            ->assertForbidden();
+    }
+
+    // Kegiatan kedua milik PIC yang sama, berkas skenario ditautkan ke sana
+    private function denganTautan(array $s): array
+    {
+        Storage::fake();
+        $dokumen = DokumenBukti::firstOrFail();
+        Storage::put($dokumen->storage_key, 'isi');
+        $kedua = $s['kegiatan']->replicate();
+        $kedua->nama_kegiatan = 'Kegiatan Kedua';
+        $kedua->save();
+
+        $this->sebagai($s['pic'], 'web')
+            ->postJson('/api/rencana-kegiatan/' . $kedua->id . '/dokumen-bukti/' . $dokumen->id . '/tautan')
+            ->assertCreated();
+
+        return [$dokumen, $kedua, DokumenBukti::where('kegiatan_id', $kedua->id)->firstOrFail()];
+    }
+
+    public function test_unlink_removes_only_that_activitys_copy(): void
+    {
+        $s = $this->createScenario();
+        [$dokumen, $kedua, $tautan] = $this->denganTautan($s);
+
+        $this->sebagai($s['pic'], 'web')
+            ->deleteJson('/api/rencana-kegiatan/' . $kedua->id . '/dokumen-bukti/' . $tautan->id . '/tautan')
+            ->assertNoContent();
+
+        $this->assertModelMissing($tautan);
+        $this->assertModelExists($dokumen);
+        Storage::assertExists($dokumen->storage_key);
+    }
+
+    public function test_linked_file_points_to_its_original(): void
+    {
+        $s = $this->createScenario();
+        [$dokumen, $kedua] = $this->denganTautan($s);
+
+        $this->sebagai($s['pic'], 'web')
+            ->getJson('/api/rencana-kegiatan/' . $kedua->id . '/dokumen-bukti')
+            ->assertJsonPath('data.0.sumber.dokumen_id', $dokumen->id)
+            ->assertJsonPath('data.0.sumber.nama_kegiatan', 'Kegiatan Pengujian');
+        $this->getJson('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti')
+            ->assertJsonPath('data.0.sumber', null);
+    }
+
+    public function test_destroy_removes_every_linked_copy_and_the_file(): void
+    {
+        $s = $this->createScenario();
+        [$dokumen, , $tautan] = $this->denganTautan($s);
+
+        $this->sebagai($s['pic'], 'web')
+            ->deleteJson('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti/' . $dokumen->id)
+            ->assertNoContent();
+
+        $this->assertModelMissing($tautan);
+        $this->assertModelMissing($dokumen);
+        Storage::assertMissing($dokumen->storage_key);
+    }
+
+    public function test_document_cannot_be_deleted_after_verification_or_period_lock(): void
+    {
+        $s = $this->createScenario();
+        $ajuan = $this->ajuanMenunggu($s);
+        $dokumen = DokumenBukti::firstOrFail();
+        $url = '/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti/' . $dokumen->id;
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->patchJson('/api/ajuan-bukti/' . $ajuan->id . '/verifikasi', ['keputusan' => 'TERVERIFIKASI', 'checklist' => self::CHECKLIST])
+            ->assertOk();
+        $this->sebagai($s['pic'], 'web')->deleteJson($url)->assertStatus(409);
+        $this->sebagai($s['pic'], 'web')->deleteJson($url . '/tautan')->assertStatus(409);
+
+        $terkunci = $this->createScenario(StatusPeriode::TERKUNCI);
+        $dokumenTerkunci = DokumenBukti::where('kegiatan_id', $terkunci['kegiatan']->id)->firstOrFail();
+        $this->sebagai($terkunci['pic'], 'web')
+            ->deleteJson('/api/rencana-kegiatan/' . $terkunci['kegiatan']->id . '/dokumen-bukti/' . $dokumenTerkunci->id)
+            ->assertStatus(409);
+        $this->assertModelExists($dokumen);
+        $this->assertModelExists($dokumenTerkunci);
+    }
+
+    public function test_deleting_a_file_withdraws_a_waiting_submission(): void
+    {
+        $s = $this->createScenario();
+        Storage::fake();
+        $ajuan = $this->ajuanMenunggu($s);
+        $dokumen = DokumenBukti::firstOrFail();
+
+        $this->sebagai($s['pic'], 'web')
+            ->deleteJson('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti/' . $dokumen->id . '/tautan')
+            ->assertNoContent();
+
+        $ajuan->refresh();
+        $this->assertSame(StatusAjuanBukti::DRAFT, $ajuan->status);
+        $this->assertNull($ajuan->diajukan_pada);
+    }
+
+    public function test_verifikator_can_revoke_a_verified_submission_back_to_revision(): void
+    {
+        $s = $this->createScenario();
+        $ajuan = $this->ajuanMenunggu($s);
+        $cabut = '/api/ajuan-bukti/' . $ajuan->id . '/cabut';
+
+        // Belum terverifikasi: tidak bisa dicabut
+        $this->sebagai($s['verifikator'], 'web')->patchJson($cabut, ['catatan' => 'Salah'])->assertStatus(409);
+
+        $this->patchJson('/api/ajuan-bukti/' . $ajuan->id . '/verifikasi', ['keputusan' => 'TERVERIFIKASI', 'checklist' => self::CHECKLIST])
+            ->assertOk();
+        $this->patchJson($cabut, [])->assertJsonValidationErrors(['catatan']);
+        $this->sebagai($s['pic'], 'web')->patchJson($cabut, ['catatan' => 'Salah'])->assertForbidden();
+
+        $this->sebagai($s['verifikator'], 'web')
+            ->patchJson($cabut, ['catatan' => 'Berkas ternyata dari tahun lalu.'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'PERBAIKAN')
+            ->assertJsonPath('data.level', null)
+            ->assertJsonPath('data.catatan', 'Berkas ternyata dari tahun lalu.');
+
+        // Operator bisa memperbaiki lalu mengajukan ulang
+        $this->sebagai($s['pic'], 'web')
+            ->putJson($this->updateUrl($s), ['checklist' => self::CHECKLIST, 'ajukan' => true])
+            ->assertSuccessful();
     }
 }

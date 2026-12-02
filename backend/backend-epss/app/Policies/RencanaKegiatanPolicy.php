@@ -41,9 +41,10 @@ class RencanaKegiatanPolicy
                 ->exists();
     }
 
+    // Periode terkunci = hanya-baca: hapus kegiatan dan kelola output mengikuti aturan update
     public function delete(User $user, RencanaKegiatan $rencanaKegiatan): bool
     {
-        return $user->role === UserRole::VERIFIKATOR;
+        return $this->update($user, $rencanaKegiatan);
     }
 
     public function uploadEvidence(User $user, RencanaKegiatan $rencanaKegiatan): bool 
@@ -54,5 +55,12 @@ class RencanaKegiatanPolicy
         && $rencanaKegiatan->periode()
             ->where('status', StatusPeriode::AKTIF->value)
             ->exists();
+    }
+
+    public function manageOutputs(
+    User $user,
+    RencanaKegiatan $rencanaKegiatan
+    ): bool {
+        return $this->update($user, $rencanaKegiatan);
     }
 }

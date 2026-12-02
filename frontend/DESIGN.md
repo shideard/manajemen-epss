@@ -25,7 +25,7 @@ dulu ke Figma lalu ke `@theme`.
 | `red` | `#fdecec` | `#f5b1b1` | `#f19191` | `#ea6161` | `#e64141` | `#a12e2e` | `#8c2828` |
 | `yellow` | `#fefbec` | `#f9edb2` | `#f6e591` | `#f3da62` | `#f0d342` | `#a8942e` | `#806104` |
 
-Ditambah `white` dan satu pengecualian: `blue-50` `#c8ebfa` / `blue-500` `#2b51bb` untuk status *info* (komponen Status
+Ditambah `white` dan dua pengecualian: `green-600` `#2f7521` untuk teks hijau (`green-500` hanya 4.2:1 di putih, di bawah AA), dan `blue-50` `#c8ebfa` / `blue-500` `#2b51bb` untuk status *info* (komponen Status
 Kegiatan di Figma memakai biru walau tidak ada di color style). Warna kategori kegiatan di kalender/peta (`WARNA` di
 `lib/epss.js`) adalah warna data, bukan warna UI, dan tidak dipakai di luar itu.
 
@@ -39,10 +39,11 @@ Kegiatan di Figma memakai biru walau tidak ada di color style). Warna kategori k
 | Area kerja (kotak list/peta) | `bg-lime-300` + `border-5 border-dashed border-lime-500` |
 | Teks utama | `grey-500` (default `body`, tidak perlu ditulis) |
 | Teks sekunder (subjudul, meta, kosong, bantuan) | `grey-200` |
-| Placeholder, ikon/garis nonaktif | `grey-75` |
+| Placeholder | `grey-200` (`font-light`, `grey-75` hanya 2.6:1) |
+| Ikon/garis nonaktif, dekorasi | `grey-75` |
 | Teks di permukaan gelap | judul/aksen `lime-300`, isi `white` atau `grey-50` |
-| Garis | `grey-75` (input, `hr`, kepala tabel), `grey-75/50` (pemisah baris), `grey-500` (tegas/terpilih) |
-| Status | `red` / `yellow` / `blue` / `green`: latar `-50`, teks & garis `-500` (lewat `Badge` / `Notice`) |
+| Garis | `grey-100` (input dan checkbox mati, harus 3:1), `grey-75` (`hr`, kepala tabel), `grey-75/50` (pemisah baris), `grey-500` (tegas/terpilih) |
+| Status | `red` / `yellow` / `blue` / `green`: latar `-50`, teks & garis `-500`, kecuali teks hijau `green-600` (lewat `Badge` / `Notice`) |
 | Error teks | `red-400` (lewat `FormError`) |
 | Aksi merusak | `red-400` (tombol `danger`), ikon hapus di `red-200` |
 
@@ -82,7 +83,7 @@ Skala Tailwind (1 = 4px) dengan langkah setengah (2px): `gap-2`, `px-2.5`, `py-3
 | Jarak antar field form | `gap-6` |
 | Label → field | `gap-2` (di `Field`) |
 | Padding kartu | `p-6` (kartu besar `px-6 py-8`) |
-| Padding modal | `px-8.5 pt-7 pb-8` |
+| Padding modal | `px-8.5 pt-7 pb-8` (mobile: `px-4 pt-6 pb-6`) |
 | Item list/tabel | `px-7 py-4` (baris), `py-2.5`–`py-3.5` (sel tabel) |
 | Antar tombol | `gap-4` (aksi modal), `gap-2` (ikon aksi di tabel) |
 
@@ -144,7 +145,7 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 ### Form
 
 - `Field` (label `font-semibold` + `gap-2`) membungkus `Input`, `Select`, atau `<textarea className={`${fieldClass} ...`}>`.
-- Field = garis 1px `grey-75`, latar putih, `rounded-md`, placeholder `font-light grey-75`, fokus garis `grey-500`.
+- Field = garis 1px `grey-100`, latar putih, `rounded-md`, placeholder `font-light grey-200`, fokus garis `grey-500`.
 - `Select`: opsi `value=""` yang terpilih otomatis tampil seperti placeholder.
 - `Dropdown` untuk filter di atas area kerja (tahun, domain/aspek/indikator): latar `grey2-75`, daftar opsi sendiri
   (panel putih `rounded-lg shadow-lg`, opsi terpilih `bg-lime-300`), bukan daftar native browser.
@@ -186,7 +187,7 @@ Panel gelap (`rounded-lg bg-grey-500`) dengan judul `text-h3 text-lime-300`, isi
 
 Satu kurva untuk semua gerak: `ease-out-quint`. Animasi yang tersedia: `animate-rise` (blok halaman muncul berurutan
 lewat class `stagger` di layout), `animate-pop` (dialog), `animate-drop`, `animate-reveal-x` (bar skor),
-`animate-settle` (gambar login). Tombol mengecil 3% saat ditekan dan warnanya berganti halus saat hover (global di
+`animate-settle` (gambar login), `animate-slide-in` (panel samping dari kanan). Tombol mengecil 3% saat ditekan dan warnanya berganti halus saat hover (global di
 `index.css`). Semua animasi mati jika pengguna memilih *kurangi gerak* (`prefers-reduced-motion`).
 
 ## 8. Larangan

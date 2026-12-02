@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { useBukti, useDetailKegiatan, useDokumenBukti, usePeriode } from '../../lib/store'
+import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode } from '../../lib/store'
 import { bolehUbah } from '../../config/menu'
-import { buktiKey, indikatorById, LEVELS, levelTerpenuhi, metaBerkas } from '../../lib/epss'
+import { buktiKey, LEVELS, metaBerkas } from '../../lib/epss'
 import { ChecklistItem, Field, FormError, Memuat, Notice, PageHeader, StatusBukti } from '../../components/ui'
 import { buttonClass, fieldClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
@@ -19,11 +19,13 @@ function VerifikasiDetail() {
   const { aktif } = usePeriode()
   const detail = useDetailKegiatan(kegiatanId)
   const dokumen = useDokumenBukti(kegiatanId)
-  const muat = [detail, useBukti(), dokumen]
-  const [{ kegiatan: k }, { bukti: semuaBukti, verifikasi }] = muat
+  const buktiData = useBukti()
+  const instrumenData = useInstrumen(aktif?.id)
+  const muat = [detail, buktiData, dokumen, instrumenData]
+  const { kegiatan: k } = detail
+  const { bukti: semuaBukti, verifikasi, cabut } = buktiData
   const [dipilih, setDipilih] = useState(0)
   const [pratinjau, setPratinjau] = useState({ id: null })
-  const [level, setLevel] = useState(null)
   const [catatan, setCatatan] = useState('')
   const [pedoman, setPedoman] = useState(false)
   const [error, setError] = useState('')
@@ -33,9 +35,11 @@ function VerifikasiDetail() {
 
   const key = buktiKey(kegiatanId, indikatorId)
   const bukti = semuaBukti[key]
-  const indikator = indikatorById[indikatorId]
+  const indikator = instrumenData.byId[indikatorId]
+  // Hanya berkas yang tertaut ke indikator ajuan ini (id API indikator dicari dari kode di URL).
   // Pengunggah berkas = PIC kegiatan (hanya PIC yang bisa mengunggah)
-  const files = dokumen.dokumen.map((f) => ({ ...f, oleh: k?.pic }))
+  const indikatorApiId = k?.indikator.find((i) => String(i.kode) === String(indikatorId))?.id
+  const files = dokumen.dokumen.filter((f) => f.indikatorIds.includes(indikatorApiId)).map((f) => ({ ...f, oleh: k?.pic }))
   const file = files[dipilih]
 
   // Isi berkas terpilih diunduh dari API → object URL untuk iframe; dicabut saat ganti berkas / keluar halaman
@@ -57,26 +61,29 @@ function VerifikasiDetail() {
     }
   }, [file?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- dokumen.url baru tiap render; cukup unduh ulang saat berkasnya ganti
 
-  if ((!bukti || !k) && muat.some((d) => d.loading || d.error)) return <Memuat dari={muat} bentuk="detail" />
+  if ((!bukti || !k || !indikator) && muat.some((d) => d.loading || d.error)) return <Memuat dari={muat} bentuk="detail" />
   if (!bukti || !k || !indikator) return <Navigate to="/verifikasi-bukti-dukung" replace />
 
   // Hanya ajuan berstatus "menunggu" yang bisa diputuskan, dan tidak saat periode dikunci
   const bolehPutuskan = bolehUbah(user, 'verifikasiBukti', aktif) && bukti.status === 'menunggu'
-  const semuaChecked = draft ?? bukti.checked ?? {}
-  const terpenuhi = levelTerpenuhi(indikator.levels, semuaChecked)
-  // Berjenjang: hanya boleh membuka level sampai satu di atas level terpenuhi
-  const levelAktif = level ?? Math.min(terpenuhi + 1, LEVELS.length)
-  const checked = semuaChecked[levelAktif] ?? []
+  // Ajuan terverifikasi bisa dicabut (kembali ke perbaikan) selama periode belum dikunci
+  const bolehCabut = bolehUbah(user, 'verifikasiBukti', aktif) && bukti.status === 'terverifikasi'
+  // Hanya level yang ditargetkan verifikator untuk kegiatan ini yang diperiksa
+  const levelAktif = k.levelTarget[indikatorId] ?? 1
+  const syarat = indikator.levels[levelAktif - 1]?.syarat ?? []
+  const checked = syarat.map((_, i) => Boolean((draft ?? bukti.checked?.[levelAktif])?.[i]))
+  const lengkap = checked.length > 0 && checked.every(Boolean)
 
   const simpan = async (perubahan) => {
-    await verifikasi(bukti, { ...perubahan, checked: semuaChecked })
-    navigate('/verifikasi-bukti-dukung')
+    try {
+      await verifikasi(bukti, { ...perubahan, checked: { [levelAktif]: checked } })
+      navigate('/verifikasi-bukti-dukung')
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
-  function centang(index, value) {
-    const baris = indikator.levels[levelAktif - 1].syarat.map((_, i) => (i === index ? value : Boolean(checked[i])))
-    setDraft({ ...semuaChecked, [levelAktif]: baris })
-  }
+  const centang = (index, value) => setDraft(checked.map((v, i) => (i === index ? value : v)))
 
   function kirimRevisi() {
     if (!catatan.trim()) return setError('Isi catatan perbaikan untuk operator terlebih dahulu.')
@@ -89,12 +96,26 @@ function VerifikasiDetail() {
   }
 
   function setujui() {
-    if (terpenuhi === 0) return setError('Belum ada level yang terpenuhi. Centang persyaratan level 1 terlebih dahulu.')
+    if (!lengkap) return setError(`Seluruh persyaratan Level ${levelAktif} harus terpenuhi untuk menyetujui. Jika belum, kirim revisi ke operator.`)
     konfirmasi({
-      title: 'Setujui & Tetapkan Level',
-      message: `Tetapkan "${k.nama}" untuk Indikator ${indikator.nomor} pada Level ${terpenuhi} (${LEVELS[terpenuhi - 1]})? Ajuan akan berstatus Terverifikasi.`,
+      title: 'Setujui Level',
+      message: `Nyatakan "${k.nama}" memenuhi Indikator ${indikator.nomor} Level ${levelAktif} (${LEVELS[levelAktif - 1]})? Ajuan akan berstatus Terverifikasi.`,
       confirmLabel: 'Setujui',
-      onConfirm: () => simpan({ keputusan: 'terverifikasi', level: terpenuhi }),
+      onConfirm: () => simpan({ keputusan: 'terverifikasi' }),
+    })
+  }
+
+  function cabutVerifikasi() {
+    if (!catatan.trim()) return setError('Isi alasan pencabutan untuk operator terlebih dahulu.')
+    konfirmasi({
+      title: 'Cabut Verifikasi',
+      message: `Cabut status terverifikasi "${k.nama}" pada Indikator ${indikator.nomor} Level ${levelAktif}? Ajuan kembali ke operator dengan status Perlu Perbaikan.`,
+      confirmLabel: 'Cabut',
+      danger: true,
+      onConfirm: async () => {
+        await cabut(bukti, catatan.trim())
+        navigate('/verifikasi-bukti-dukung')
+      },
     })
   }
 
@@ -105,8 +126,8 @@ function VerifikasiDetail() {
       <Memuat dari={muat} bentuk="detail" />
       <PageHeader back="/verifikasi-bukti-dukung" title="Verifikasi Bukti Dukung Kegiatan" />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(440px,2fr)_3fr]">
-        <div className="flex flex-col gap-6 rounded-lg bg-white p-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(440px,2fr)_3fr]">
+        <div className="flex flex-col gap-6 rounded-lg bg-white p-4 sm:p-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <h2 className="text-h3">{k.nama}</h2>
@@ -114,7 +135,7 @@ function VerifikasiDetail() {
                 Indikator {indikator.nomor}: {indikator.nama}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center gap-6 max-sm:gap-y-3">
               <StatusBukti status={bukti.status} label={bukti.status === 'menunggu' ? 'Belum diverifikasi' : undefined} className="text-small" />
               <p className="font-light text-grey-200">Pengaju: <span className="font-semibold">{bukti.pengaju ?? '-'}</span></p>
             </div>
@@ -122,18 +143,18 @@ function VerifikasiDetail() {
           <hr className="border-grey-75" />
 
           <section className="flex flex-col gap-3">
-            <h3 className="font-semibold">Bukti dukung yang dilampirkan</h3>
-            {files.length === 0 && <p className="text-small text-grey-200">Belum ada berkas.</p>}
+            <h3 className="font-semibold">Bukti dukung untuk indikator ini</h3>
+            {files.length === 0 && <p className="text-small text-grey-200">Belum ada berkas yang tertaut ke indikator ini.</p>}
             {files.map((f, i) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setDipilih(i)}
                 aria-pressed={i === dipilih}
-                className={`rounded-md p-5 text-left ${i === dipilih ? 'border-2 border-grey-500 bg-lime-300' : 'border border-grey-75 bg-white'}`}
+                className={`rounded-md p-4 text-left sm:p-5 ${i === dipilih ? 'border-2 border-grey-500 bg-lime-300' : 'border border-grey-75 bg-white'}`}
               >
                 <span className="flex items-center gap-2">
-                  <img src={fileIcon} alt="" width={24} height={24} />
+                  <img src={fileIcon} alt="" width={24} height={24} className="shrink-0" />
                   <span className="flex min-w-0 flex-col gap-2">
                     <span className="truncate text-small font-semibold">{f.nama}</span>
                     <span className="text-caption whitespace-pre-wrap text-grey-200">{metaBerkas(f)}</span>
@@ -146,11 +167,11 @@ function VerifikasiDetail() {
 
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <h3 className="font-semibold">Checklist per Level</h3>
-              {/* Tombol level hanya membuka checklist; level yang ditetapkan selalu Level Terpenuhi */}
-              <p className="text-small text-grey-200">Pilih level untuk melihat syaratnya. Level yang ditetapkan saat disetujui adalah Level Terpenuhi.</p>
+              <h3 className="font-semibold">Daftar Periksa per Level</h3>
+              <p className="text-small text-grey-200">Kegiatan ini diajukan untuk Level {levelAktif}. Level lain tidak dapat dipilih.</p>
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            {/* Di mobile hanya level yang diajukan yang menampilkan nama, karena lima nama tidak muat sebaris */}
+            <div className="flex gap-2 sm:grid sm:grid-cols-5">
               {LEVELS.map((nama, i) => {
                 const n = i + 1
                 const aktif = n === levelAktif
@@ -158,16 +179,15 @@ function VerifikasiDetail() {
                   <button
                     key={n}
                     type="button"
-                    onClick={() => setLevel(n)}
-                    disabled={n > terpenuhi + 1}
+                    disabled={!aktif}
                     aria-pressed={aktif}
                     className={`flex h-[65px] flex-col items-center justify-center gap-1 rounded-md disabled:opacity-40 ${
-                      aktif ? 'border-2 border-grey-500 bg-lime-300 text-grey-500' : 'bg-grey-500 text-lime-300'
+                      aktif ? 'border-2 border-grey-500 bg-lime-300 text-grey-500 max-sm:px-3' : 'bg-grey-500 text-lime-300 max-sm:flex-1'
                     }`}
                   >
                     <span className="font-semibold">{n}</span>
-                    <span className="text-caption">{nama}</span>
-                    {n <= terpenuhi && <span className="text-caption font-semibold">Terpenuhi</span>}
+                    <span className={`text-caption ${aktif ? '' : 'max-sm:sr-only'}`}>{nama}</span>
+                    {aktif && <span className="text-caption font-semibold">Diajukan</span>}
                   </button>
                 )
               })}
@@ -176,32 +196,34 @@ function VerifikasiDetail() {
 
           <section className="flex flex-col gap-2.5">
             <div className="flex flex-col gap-1">
-              <h3 className="font-semibold">Checklist Persyaratan Bukti Dukung:</h3>
-              <p className="text-small text-grey-200">Anda bisa lanjut ke level selanjutnya jika seluruh persyaratan pada level {levelAktif} sudah terpenuhi.</p>
+              <h3 className="font-semibold">Daftar Periksa Persyaratan Bukti Dukung:</h3>
+              <p className="text-small text-grey-200">Setujui jika seluruh persyaratan Level {levelAktif} terpenuhi; jika belum, kirim revisi ke operator.</p>
             </div>
-            {indikator.levels[levelAktif - 1].syarat.map((syarat, i) => (
-              <ChecklistItem key={syarat} checked={Boolean(checked[i])} onChange={(value) => centang(i, value)} disabled={!bolehPutuskan}>
-                {syarat}
+            {syarat.map((item, i) => (
+              <ChecklistItem key={item} checked={checked[i]} onChange={(value) => centang(i, value)} disabled={!bolehPutuskan}>
+                {item}
               </ChecklistItem>
             ))}
           </section>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-semibold">Level Terpenuhi : {terpenuhi}</p>
-            <button type="button" onClick={() => setPedoman(true)} className={buttonClass('secondary', 'sm')}>
+            <p className="font-semibold">
+              Persyaratan Level {levelAktif} : {checked.filter(Boolean).length} dari {checked.length} terpenuhi
+            </p>
+            <button type="button" onClick={() => setPedoman(true)} className={`${buttonClass('secondary', 'sm')} max-sm:h-10 max-sm:w-full`}>
               <img src={bookIcon} alt="" width={19} height={19} />
               Lihat Pedoman Indikator
             </button>
           </div>
 
-          {!bolehPutuskan && (
+          {!bolehPutuskan && !bolehCabut && (
             <Notice tone="yellow" className="text-small">
               {aktif.terkunci ? 'Periode aktif sudah dikunci. Ajuan hanya dapat dilihat.' : 'Ajuan ini tidak sedang menunggu verifikasi, sehingga tidak dapat diputuskan.'}
             </Notice>
           )}
 
-          {bolehPutuskan && (
-            <Field label="Catatan perbaikan untuk operator">
+          {(bolehPutuskan || bolehCabut) && (
+            <Field label={bolehCabut ? 'Alasan pencabutan untuk operator' : 'Catatan perbaikan untuk operator'}>
               <textarea
                 value={catatan}
                 onChange={(e) => {
@@ -221,20 +243,26 @@ function VerifikasiDetail() {
                 Kirim Revisi ke Operator
               </button>
               <button type="button" onClick={setujui} className={buttonClass()}>
-                Setujui &amp; Tetapkan Level {terpenuhi || ''}
+                Setujui Level {levelAktif}
               </button>
             </div>
           )}
+
+          {bolehCabut && (
+            <button type="button" onClick={cabutVerifikasi} className={buttonClass('danger')}>
+              Cabut Verifikasi Level {levelAktif}
+            </button>
+          )}
         </div>
 
-        <section className="sticky top-6 flex min-h-[600px] flex-col overflow-hidden rounded-lg bg-grey-500 xl:h-[909px]">
-          <header className="flex items-center justify-between gap-4 px-8 py-6">
+        <section className="sticky top-6 flex min-h-[480px] flex-col overflow-hidden rounded-lg bg-grey-500 sm:min-h-[600px] xl:h-[909px]">
+          <header className="flex items-center justify-between gap-4 px-4 py-4 sm:px-8 sm:py-6">
             <p className="flex min-w-0 items-center gap-4 text-white">
-              <img src={fileWhite} alt="" width={24} height={24} />
+              <img src={fileWhite} alt="" width={24} height={24} className="shrink-0" />
               <span className="truncate">{file?.nama ?? 'Tidak ada berkas'}</span>
             </p>
             {url && (
-              <a href={url} target="_blank" rel="noreferrer" aria-label="Buka berkas di tab baru">
+              <a href={url} target="_blank" rel="noreferrer" aria-label="Buka berkas di tab baru" className="shrink-0">
                 <img src={externalIcon} alt="" width={24} height={24} />
               </a>
             )}

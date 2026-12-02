@@ -4,8 +4,11 @@ namespace App\Http\Requests\Evidence;
 
 use App\Enums\StatusAjuanBukti;
 use App\Models\AjuanBukti;
+use App\Models\KegiatanIndikator;
+use App\Support\Evidence\ChecklistBuktiValidator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class VerifyAjuanBuktiRequest extends FormRequest
 {
@@ -31,13 +34,8 @@ class VerifyAjuanBuktiRequest extends FormRequest
             'checklist' => ['present', 'array'],
             'checklist.*' => ['array'],
             'checklist.*.*' => ['boolean'],
-            'level' => [
-                'required_if:keputusan,' . StatusAjuanBukti::TERVERIFIKASI->value,
-                'prohibited_if:keputusan,' . StatusAjuanBukti::PERBAIKAN->value,
-                'integer',
-                'min:1',
-                'max:5',
-            ],
+            // Level yang ditetapkan = level target pemetaan kegiatan-indikator, bukan pilihan verifikator
+            'level' => ['missing'],
             'catatan' => [
                 'required_if:keputusan,' . StatusAjuanBukti::PERBAIKAN->value,
                 'nullable',
@@ -45,5 +43,42 @@ class VerifyAjuanBuktiRequest extends FormRequest
                 'max:2000',
             ],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if (
+                $this->input('keputusan') !== StatusAjuanBukti::TERVERIFIKASI->value
+                || count($validator->errors()) > 0
+            ) {
+                return;
+            }
+
+            $ajuan = $this->route('ajuanBukti');
+            if (! $ajuan instanceof AjuanBukti) {
+                return;
+            }
+
+            // Level target pemetaan; tanpa pemetaan controller yang menolak (409)
+            $level = KegiatanIndikator::query()
+                ->where('kegiatan_id', $ajuan->kegiatan_id)
+                ->where('indikator_id', $ajuan->indikator_id)
+                ->value('level');
+            if ($level === null) {
+                return;
+            }
+
+            $pesan = ChecklistBuktiValidator::kekurangan(
+                $ajuan->indikator,
+                $this->input('checklist', []),
+                $level,
+                $level
+            );
+
+            if ($pesan) {
+                $validator->errors()->add('checklist', $pesan);
+            }
+        });
     }
 }

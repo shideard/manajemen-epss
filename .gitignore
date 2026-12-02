@@ -4,3 +4,7 @@ dist/
 .claude/logs/
 # Folder bahan referensi lokal & model
 referensi/
+/.env.minio
+/minio.license
+.playwright-cli/
+/laporan-magang/

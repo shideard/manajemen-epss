@@ -34,6 +34,27 @@ class RencanaKegiatanResource extends JsonResource
                         'id' => $mapping->indikator->id,
                         'kode' => $mapping->indikator->kode,
                         'nama' => $mapping->indikator->nama,
+                        'level' => $mapping->level,
+                    ])
+                    ->values()
+            ),
+            'output' => $this->whenLoaded(
+                'outputDiharapkan',
+                fn () => $this->outputDiharapkan
+                    ->map(fn ($output) => [
+                        'id' => $output->id,
+                        // Diurutkan: query pivot tidak berurutan, supaya hasil detail & rencana-kegiatan-lengkap selalu sama
+                        'indikator_ids' => $output->indikator->pluck('id')->sort()->values(),
+                        'judul' => $output->judul,
+                        'jenis' => $output->jenis,
+                        'contoh' => $output->contoh_nama === null
+                            ? null
+                            : [
+                                'nama' => $output->contoh_nama,
+                                // false = hanya nama (belum ada berkas yang bisa diunduh)
+                                'berkas' => $output->contoh_storage_key !== null,
+                                'ukuran' => $output->contoh_size_bytes,
+                            ],
                     ])
                     ->values()
             ),

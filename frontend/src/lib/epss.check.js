@@ -1,6 +1,6 @@
 // Jalankan: node src/lib/epss.check.js
 import assert from 'node:assert/strict'
-import { agendaTerdekat, statusOf, geserHari, hitungIps, INDIKATOR, levelTerpenuhi, notifikasi, paginate, halamanTerlihat, predikat, selisihHari, statusKegiatan, validasiPeriode, lkeCsv, isPic, sinkronPemetaan, petaRelasi, PETA, DOMAINS, terhubung, contohKegiatan, pilihTingkat, arsipBerkas, formatUkuran, SEED_PERIODE, wajibGantiPassword } from './epss.js'
+import { agendaTerdekat, statusOf, geserHari, hitungIps, INDIKATOR, levelIndikator, riwayatIps, notifikasi, paginate, halamanTerlihat, predikat, selisihHari, statusKegiatan, validasiPeriode, lkeCsv, isPic, sinkronPemetaan, petaRelasi, PETA, DOMAINS, terhubung, contohKegiatan, pilihTingkat, arsipBerkas, formatUkuran, SEED_PERIODE, wajibGantiPassword, SYARAT_PASSWORD, kekuatanPassword, formatWaktuLog, kelompokOutput, ajuanBerkas, buktiPerluUnggah } from './epss.js'
 
 const dua = [
   { id: 'a', bobot: 1 },
@@ -16,13 +16,18 @@ assert.equal(predikat(2.74), 'Baik')
 assert.equal(predikat(3.5), 'Sangat Baik')
 assert.equal(predikat(4.2), 'Memuaskan')
 
-// Berjenjang: level 3 lengkap tapi level 2 belum → tetap level 1
-const { levels } = INDIKATOR[0]
-const centang = (level) => levels[level - 1].syarat.map(() => true)
-assert.equal(levelTerpenuhi(levels, {}), 0)
-assert.equal(levelTerpenuhi(levels, { 1: centang(1), 3: centang(3) }), 1)
-assert.equal(levelTerpenuhi(levels, { 1: centang(1), 2: centang(2) }), 2)
-assert.equal(levelTerpenuhi(levels, { 1: centang(1), 2: [true, false] }), 1)
+// Level 1 otomatis; verifikasi berurutan mulai level 2, celah di level 3 menahan di level 2
+const ajuan = (indikatorId, level, status = 'terverifikasi') => ({ indikatorId, level, status })
+assert.deepEqual(levelIndikator([ajuan('a', 2), ajuan('a', 4)]), { a: 2 })
+assert.deepEqual(levelIndikator([ajuan('a', 2), ajuan('a', 4), ajuan('a', 3)]), { a: 4 })
+assert.deepEqual(levelIndikator([ajuan('a', 3), ajuan('b', 1), ajuan('c', 2), ajuan('c', 3, 'menunggu')]), { c: 2 })
+assert.deepEqual(levelIndikator([]), {})
+// Riwayat skor: level 3 baru terhitung setelah level 2; ajuan yang belum terverifikasi tidak masuk
+const riwayat = riwayatIps(
+  [{ ...ajuan('a', 3), id: 'x3', diverifikasi: '2026-01-02' }, { ...ajuan('a', 2), id: 'x2', diverifikasi: '2026-01-01' }, { ...ajuan('a', 4, 'menunggu'), id: 'x4' }],
+  [{ id: 'a', nomor: 7, bobot: 1 }],
+)
+assert.deepEqual(riwayat.map((r) => [r.perubahan, r.nilai]), [['Indikator 7 Level 3 terverifikasi', 3], ['Indikator 7 Level 2 terverifikasi', 2]])
 
 const k = { id: 'k1', mulai: '2026-09-10', selesai: '2026-09-20' }
 assert.equal(statusKegiatan(k, [], 0, '2026-09-01'), 'Belum dilaksanakan')
@@ -65,12 +70,13 @@ const csv = lkeCsv({ i1: 2 }, { 'k1:i1': { kegiatanId: 'k1', indikatorId: 'i1', 
 assert.equal(csv.length, INDIKATOR.length + 1)
 assert.equal(csv[1], '"1";"Domain 1 - Prinsip Satu Data Indonesia (SDI)";"Penerapan Standar Data Statistik";"3.5";"2";"Terkelola";"2";"Survei; SKM";"Lengkapi ""SK"""')
 
-// Peta relasi: k1 (indikator 1 & 3) di tengahnya, k2 tidak menumpuk k1, k3 tanpa indikator di bawah tanpa edge
-const peta = petaRelasi([{ id: 'k1' }, { id: 'k2' }, { id: 'k3' }], {
-  'k1:i1': { kegiatanId: 'k1', indikatorId: 'i1' },
-  'k1:i3': { kegiatanId: 'k1', indikatorId: 'i3' },
-  'k2:i1': { kegiatanId: 'k2', indikatorId: 'i1' },
-})
+// Peta relasi memakai pemetaan kegiatan, termasuk yang belum memiliki ajuan bukti.
+// k1 (indikator 1 & 3) di tengahnya, k2 tidak menumpuk k1, k3 tanpa indikator di bawah tanpa edge.
+const peta = petaRelasi([
+  { id: 'k1', indikatorIds: ['i1', 'i3'] },
+  { id: 'k2', indikatorIds: ['i1'] },
+  { id: 'k3', indikatorIds: [] },
+])
 const y = (id) => peta.nodes.find((n) => n.id === id).position.y
 assert.equal(peta.nodes.length, DOMAINS.length + new Set(INDIKATOR.map((i) => i.domain.id + i.aspek)).size + INDIKATOR.length + 3)
 assert.equal(y('k:k1'), y('i:i2'))
@@ -160,3 +166,65 @@ assert.equal(gantiSaat({ must_change_password: false, password_changed_at: '2026
 assert.equal(gantiSaat({ must_change_password: false, password_changed_at: '2026-10-01T00:00:00Z' }, '2027-10-01T00:00:00Z'), true)
 
 console.log('epss.check (akses): OK')
+
+// Syarat password: urutan panjang, besar, kecil, angka, simbol
+// Waktu log selalu WIB, format dd/mm/yyyy hh:mm:ss (tengah malam = 00, bukan 24)
+assert.equal(formatWaktuLog('2026-11-30T03:05:09Z'), '30/11/2026 10:05:09')
+assert.equal(formatWaktuLog('2026-11-30T17:00:00Z'), '01/12/2026 00:00:00')
+// Meter kekuatan: kosong, lemah, sedang, kuat (semua syarat), sangat kuat (+ panjang 12)
+assert.deepEqual(['', 'abc', 'abcDEF12', 'Abcdef1!', 'Abcdefgh123!'].map(kekuatanPassword), [0, 1, 2, 3, 4])
+const lolos = (p) => SYARAT_PASSWORD.map(([, cek]) => cek(p))
+assert.deepEqual(lolos(''), [false, false, false, false, false])
+assert.deepEqual(lolos('abcdefgh'), [true, false, true, false, false])
+assert.deepEqual(lolos('Abcdef1!'), [true, true, true, true, true])
+assert.deepEqual(lolos('Abc1+'), [false, true, true, true, true]) // + = simbol (\p{S})
+
+// Output per indikator: satu output bisa di beberapa grup; output tanpa indikator tertaut masuk grup null di akhir
+const indA = { id: 'A' }
+const indB = { id: 'B' }
+const grupOutput = kelompokOutput(
+  [
+    { judul: 'a1', indikatorIds: ['A'] },
+    { judul: 'lama', indikatorIds: [] },
+    { judul: 'bersama', indikatorIds: ['A', 'B'] },
+    { judul: 'dilepas', indikatorIds: ['X'] },
+    { judul: 'sebagian', indikatorIds: ['X', 'B'] },
+  ],
+  [indA, indB],
+)
+assert.deepEqual(grupOutput.map((g) => [g.indikator?.id ?? null, g.output.map((o) => `${o.judul}@${o.index}`)]), [
+  ['A', ['a1@0', 'bersama@2']],
+  ['B', ['bersama@2', 'sebagian@4']],
+  [null, ['lama@1', 'dilepas@3']],
+])
+assert.deepEqual(kelompokOutput([], [indA]), [{ indikator: indA, output: [] }]) // indikator tanpa output tetap tampil, tanpa grup null
+assert.deepEqual(kelompokOutput([], []), [])
+console.log('epss.check (output): OK')
+
+// Berkas hanya terkait ajuan indikator yang ditautkannya
+{
+  const k = { id: 'k1', indikator: [{ id: 'uA', kode: 1 }, { id: 'uB', kode: 2 }] }
+  const bukti = { 'k1:1': { status: 'terverifikasi' }, 'k1:2': { status: 'menunggu' } }
+  assert.deepEqual(ajuanBerkas({ indikatorIds: ['uA'] }, k, bukti), [{ status: 'terverifikasi' }])
+  assert.deepEqual(ajuanBerkas({ indikatorIds: ['uB', 'lepas'] }, k, bukti), [{ status: 'menunggu' }])
+  assert.deepEqual(ajuanBerkas({ indikatorIds: [] }, k, bukti), []) // berkas umum
+  console.log('epss.check (ajuanBerkas): OK')
+}
+
+{
+  const kegiatan = [
+    { id: 1, pic_user_id: 7, indikatorIds: ['a', 'b', 'c', 'd'] },
+    { id: 2, pic_user_id: 9, indikatorIds: ['a'] }, // bukan PIC → tidak dihitung
+    { id: 3, pic_user_id: 7, indikatorIds: [] }, // belum dipetakan → tidak ada yang diunggah
+  ]
+  const bukti = {
+    '1:b': { status: 'menunggu' },
+    '1:c': { status: 'perbaikan' },
+    '1:d': { status: 'terverifikasi' },
+    '2:a': { status: 'perbaikan' },
+  }
+  // 1:a belum punya ajuan = Belum Unggah
+  assert.deepEqual(buktiPerluUnggah(kegiatan, bukti, 7), { belum: 1, perbaikan: 1, total: 2 })
+  assert.deepEqual(buktiPerluUnggah([], {}, 7), { belum: 0, perbaikan: 0, total: 0 })
+  console.log('epss.check (buktiPerluUnggah): OK')
+}

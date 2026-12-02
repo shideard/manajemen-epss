@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { KOLOM_KANBAN, kartuKanban } from './kegiatan'
-import { formatTanggal, INDIKATOR, toISODate } from '../../lib/epss'
+import { formatTanggal, toISODate } from '../../lib/epss'
 import { useBukti, useSemuaKegiatan } from '../../lib/store'
 import { Memuat } from '../../components/ui'
 import focusIcon from '../../assets/kanban/focus-3-line.svg'
@@ -14,13 +14,12 @@ const KOLOM = {
   'Belum dilaksanakan': { judul: 'Belum Dilaksanakan', titik: 'bg-red-500', teks: 'text-red-500', isi: 'bg-red-500' },
   'Sedang dilaksanakan': { judul: 'Sedang Berjalan', titik: 'bg-yellow-500', teks: 'text-yellow-500', isi: 'bg-yellow-500' },
   'Bukti dukung diunggah': { judul: 'Bukti Diunggah', titik: 'bg-blue-500', teks: 'text-blue-500', isi: 'bg-blue-500' },
-  Terverifikasi: { judul: 'Terverifikasi', titik: 'bg-green-500', teks: 'text-green-500', isi: 'bg-green-500' },
+  Terverifikasi: { judul: 'Terverifikasi', titik: 'bg-green-500', teks: 'text-green-600', isi: 'bg-green-500' },
 }
 
 // Kolom panjang dipotong dulu; sisanya dibuka lewat "Lihat semua"
 const BATAS_KARTU = 4
 
-const NOMOR = Object.fromEntries(INDIKATOR.map((i) => [i.id, i.nomor]))
 const inisial = (nama = '') =>
   nama
     .split(' ')
@@ -38,17 +37,17 @@ function KartuKegiatan({ kartu, warna, href }) {
       className="flex flex-col gap-2.5 rounded-md border border-grey2-300 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-grey-500"
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        {k.opd && <span className="rounded-xs bg-grey-200 px-2 py-0.5 text-caption font-medium text-white">{k.opd}</span>}
+        {k.opd && <span title={k.opd} className="max-w-full truncate rounded-xs bg-grey-200 px-2 py-0.5 text-caption font-medium text-white">{k.opd}</span>}
         {jumlah > 0 && (
           <span className="flex items-center gap-1 rounded-sm border border-grey-300 bg-lime-300 py-0.5 pr-2 pl-1.5 text-caption">
             <img src={focusIcon} alt="" width={12} height={12} />
-            Indikator {NOMOR[indikatorIds[0]] ?? '-'}
+            Indikator {indikatorIds[0] ?? '-'}
             {jumlah > 1 && ` +${jumlah - 1}`}
           </span>
         )}
       </div>
       <p className="font-semibold">{k.nama}</p>
-      {k.deskripsi && <p className="text-small font-light text-grey-200">{k.deskripsi}</p>}
+      {k.deskripsi && <p title={k.deskripsi} className="line-clamp-2 text-small font-light text-grey-200">{k.deskripsi}</p>}
       <p className="flex items-center gap-1.5 text-small text-grey-200">
         <img src={calendarIcon} alt="" width={14} height={14} />
         {formatTanggal(k.mulai, 'short')} – {formatTanggal(k.selesai, 'short')}
@@ -57,7 +56,7 @@ function KartuKegiatan({ kartu, warna, href }) {
       <div className="flex flex-col gap-1.5">
         <p className="flex items-center text-small">
           <span className="flex-1 font-light text-grey-200">Bukti dukung</span>
-          <span className={`font-semibold ${jumlah ? warna.teks : 'text-grey-100'}`}>
+          <span className={`font-semibold ${jumlah ? warna.teks : 'text-grey-200'}`}>
             {jumlah ? `${diajukan}/${jumlah} indikator` : 'Belum ada indikator'}
           </span>
         </p>
@@ -107,7 +106,7 @@ function KanbanKegiatan({ periodeId, cocok, hrefOf }) {
                 <span className="flex-1">{warna.judul}</span>
                 <span className="rounded-sm border border-grey2-300 bg-white px-2 py-0.5 text-small text-grey-200">{list.length}</span>
               </h3>
-              {list.length === 0 && <p className="py-6 text-center text-small text-grey-100">Tidak ada kegiatan.</p>}
+              {list.length === 0 && <p className="py-6 text-center text-small text-grey-200">Tidak ada kegiatan.</p>}
               {tampil.map((kartu) => (
                 <KartuKegiatan key={kartu.kegiatan.id} kartu={kartu} warna={warna} href={hrefOf(kartu.kegiatan)} />
               ))}

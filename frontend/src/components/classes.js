@@ -17,4 +17,4 @@ export const buttonClass = (variant = 'primary', size = 'md') =>
 
 // Field form (komponen Form Field di Figma). Tanpa tinggi, jadi bisa dipakai <textarea>
 export const fieldClass =
-  'w-full rounded-md border border-grey-75 bg-white px-5 font-normal text-grey-500 placeholder:font-light placeholder:text-grey-75 focus:border-grey-500 focus:outline-1 focus:outline-grey-500 disabled:cursor-not-allowed disabled:bg-grey2-75'
+  'w-full rounded-md border border-grey-100 bg-white px-5 font-normal text-grey-500 placeholder:font-light placeholder:text-grey-200 focus:border-grey-500 focus:outline-1 focus:outline-grey-500 disabled:cursor-not-allowed disabled:bg-grey2-75'

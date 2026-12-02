@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\StatusAjuanBukti;
 use App\Http\Requests\Planning\StoreRencanaKegiatanRequest;
 use App\Http\Resources\RencanaKegiatanResource;
+use App\Models\KegiatanIndikator;
 use App\Models\RencanaKegiatan;
 use Illuminate\Http\JsonResponse;
 use App\Enums\UserRole;
+use App\Models\PeriodeEvaluasi;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
@@ -29,18 +32,18 @@ class RencanaKegiatanController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(RencanaKegiatan $rencanaKegiatan): JsonResponse
+    public function show(RencanaKegiatan $rencanaKegiatan): RencanaKegiatanResource
     {
         Gate::authorize('view', $rencanaKegiatan);
+        Gate::authorize('view', $rencanaKegiatan->periode);
 
-        $rencanaKegiatan->load([
+        // Hanya kolom yang dipakai RencanaKegiatanResource
+        return new RencanaKegiatanResource($rencanaKegiatan->load([
             'opd:id,nama',
             'pic:id,name',
             'indikatorMappings.indikator:id,kode,nama',
-        ]);
-
-        return (new RencanaKegiatanResource($rencanaKegiatan))
-            ->response();
+            'outputDiharapkan.indikator:id',
+        ]));
     }
 
     public function update(UpdateRencanaKegiatanRequest $request, RencanaKegiatan $rencanaKegiatan): JsonResponse 
@@ -70,27 +73,88 @@ class RencanaKegiatanController extends Controller
     public function syncIndikator(SyncKegiatanIndikatorRequest $request, RencanaKegiatan $rencanaKegiatan): Response 
     {
         $indikatorIds = $request->validated('indikator_ids');
+        $levels = $request->validated('levels', []);
         $userId = $request->user()->id;
 
         DB::transaction(function () use (
             $rencanaKegiatan,
             $indikatorIds,
+            $levels,
             $userId
         ): void {
-            $indikatorSaatIni = $rencanaKegiatan
+            // indikator_id => level yang tersimpan
+            $levelSaatIni = $rencanaKegiatan
                 ->indikatorMappings()
-                ->pluck('indikator_id')
+                ->lockForUpdate()
+                ->pluck('level', 'indikator_id')
                 ->all();
+            $indikatorSaatIni = array_keys($levelSaatIni);
 
             $indikatorUntukDihapus = array_diff(
                 $indikatorSaatIni,
                 $indikatorIds
             );
 
+            // Ajuan yang sedang/sudah diverifikasi terikat pada level-nya: pemetaannya tidak boleh dilepas atau diubah levelnya
+            $levelBerubah = array_filter(
+                array_intersect($indikatorSaatIni, $indikatorIds),
+                fn ($id) => (int) ($levels[$id] ?? 1) !== (int) $levelSaatIni[$id]
+            );
+            $terkunci = $rencanaKegiatan->ajuanBukti()
+                ->whereIn('indikator_id', [...$indikatorUntukDihapus, ...$levelBerubah])
+                ->whereIn('status', [
+                    StatusAjuanBukti::MENUNGGU->value,
+                    StatusAjuanBukti::TERVERIFIKASI->value,
+                ])
+                ->exists();
+
+            abort_if(
+                $terkunci,
+                409,
+                'Indikator dengan ajuan yang menunggu verifikasi atau sudah terverifikasi tidak dapat dilepas atau diubah levelnya.'
+            );
+
+            // Satu level indikator hanya boleh dipenuhi satu kegiatan dalam periode yang sama.
+            // Hanya pasangan baru/berubah yang diperiksa, supaya data lama tidak menghalangi simpan.
+            // ponytail: tanpa unique index (periode ada di tabel kegiatan), dua simpan bersamaan masih bisa lolos; tambah kolom periode_id + unique bila itu terjadi
+            foreach ([...$levelBerubah, ...array_diff($indikatorIds, $indikatorSaatIni)] as $indikatorId) {
+                $level = (int) ($levels[$indikatorId] ?? 1);
+                $bentrok = KegiatanIndikator::query()
+                    ->with(['kegiatan:id,nama_kegiatan', 'indikator:id,kode'])
+                    ->where('indikator_id', $indikatorId)
+                    ->where('level', $level)
+                    ->where('kegiatan_id', '!=', $rencanaKegiatan->id)
+                    ->whereHas('kegiatan', fn ($q) => $q->where('periode_id', $rencanaKegiatan->periode_id))
+                    ->first();
+
+                if ($bentrok) {
+                    abort(422, "Indikator {$bentrok->indikator->kode} Level {$level} sudah dipakai kegiatan \"{$bentrok->kegiatan->nama_kegiatan}\".");
+                }
+            }
+
+            foreach ($levelBerubah as $indikatorId) {
+                $rencanaKegiatan->indikatorMappings()
+                    ->where('indikator_id', $indikatorId)
+                    ->update(['level' => $levels[$indikatorId] ?? 1]);
+            }
+
             if ($indikatorUntukDihapus !== []) {
                 $rencanaKegiatan
                     ->indikatorMappings()
                     ->whereIn('indikator_id', $indikatorUntukDihapus)
+                    ->delete();
+
+                // Output tetap disimpan (berikut berkas contohnya); hanya tautannya ke indikator yang dilepas yang dihapus.
+                // Output yang tidak punya indikator lagi tampil sebagai output tanpa indikator
+                DB::table('rencana_kegiatan_output_indikator')
+                    ->whereIn('indikator_id', $indikatorUntukDihapus)
+                    ->whereIn('output_id', $rencanaKegiatan->outputDiharapkan()->select('id'))
+                    ->delete();
+
+                // Berkas tetap ada, hanya tautannya ke indikator yang dilepas yang dihapus
+                DB::table('dokumen_bukti_indikator')
+                    ->whereIn('indikator_id', $indikatorUntukDihapus)
+                    ->whereIn('dokumen_id', $rencanaKegiatan->dokumenBukti()->select('id'))
                     ->delete();
             }
 
@@ -102,6 +166,7 @@ class RencanaKegiatanController extends Controller
             foreach ($indikatorUntukDitambahkan as $indikatorId) {
                 $rencanaKegiatan->indikatorMappings()->create([
                     'indikator_id' => $indikatorId,
+                    'level' => $levels[$indikatorId] ?? 1,
                     'created_by' => $userId,
                 ]);
             }
@@ -156,6 +221,9 @@ class RencanaKegiatanController extends Controller
                 'in:BELUM_MULAI,BERJALAN,SELESAI',
             ],
         ]);
+
+        $periode = PeriodeEvaluasi::findOrFail($validated['periode_id']);
+        Gate::authorize('view', $periode);
 
         $query = RencanaKegiatan::query()
             ->with([

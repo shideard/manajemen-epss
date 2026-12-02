@@ -2,47 +2,36 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { api, unduh } from './api'
 import {
   buktiKey,
-  contohKegiatan,
   EMPTY_LIST,
   EMPTY_OBJECT,
-  hitungIps,
-  INDIKATOR,
-  indikatorById,
   KEYS,
+  levelIndikator,
   notifikasi,
   SEED_PENGINGAT,
-  SEED_PERIODE,
-  sinkronPemetaan,
   toISODate,
   WARNA,
 } from './epss'
 
-// State yang disimpan di localStorage dan tersinkron antar komponen yang memakai key yang sama
-// (mis. notifikasi dibaca di halaman Notifikasi → titik merah di topbar ikut hilang).
-// ponytail: data hanya ada di browser ini; ganti dengan API Laravel saat endpoint-nya siap
+// Preferensi lokal disimpan di localStorage dan tersinkron antar komponen yang memakai key yang sama.
 const cache = new Map()
 const listeners = new Map()
 
-// Data contoh untuk key yang belum pernah disimpan di browser ini; menang atas seed dari pemanggil
-// supaya semua halaman yang membaca kegiatan/bukti melihat data yang sama. Daftar yang sengaja dikosongkan ([]) tetap kosong.
-const contoh = contohKegiatan(toISODate(new Date()))
-const DATA_CONTOH = { [KEYS.kegiatan]: contoh.kegiatan, [KEYS.bukti]: contoh.bukti }
-
-function read(key, seed) {
+// persist = false: hanya di memori (dibagi antar komponen), sumber datanya API
+function read(key, seed, persist = true) {
   if (!cache.has(key)) {
     let value
     try {
-      value = JSON.parse(localStorage.getItem(key))
+      value = persist ? JSON.parse(localStorage.getItem(key)) : null
     } catch {
       value = null
     }
-    cache.set(key, value ?? DATA_CONTOH[key] ?? seed)
+    cache.set(key, value ?? seed)
   }
   return cache.get(key)
 }
 
 // seed harus konstanta (bukan objek baru tiap render)
-function useStore(key, seed) {
+function useStore(key, seed, persist = true) {
   const subscribe = useCallback(
     (listener) => {
       if (!listeners.has(key)) listeners.set(key, new Set())
@@ -51,16 +40,16 @@ function useStore(key, seed) {
     },
     [key],
   )
-  const value = useSyncExternalStore(subscribe, () => read(key, seed))
+  const value = useSyncExternalStore(subscribe, () => read(key, seed, persist))
 
   const set = useCallback(
     (next) => {
-      const value = typeof next === 'function' ? next(read(key, seed)) : next
+      const value = typeof next === 'function' ? next(read(key, seed, persist)) : next
       cache.set(key, value)
-      localStorage.setItem(key, JSON.stringify(value))
+      if (persist) localStorage.setItem(key, JSON.stringify(value))
       listeners.get(key)?.forEach((listener) => listener())
     },
-    [key, seed],
+    [key, seed, persist],
   )
 
   return [value, set]
@@ -72,30 +61,6 @@ function useStore(key, seed) {
 // Aturan yang menyentuh beberapa resource sekaligus (mis. hapus kegiatan → bukti & berkasnya) ada di sini, bukan di halaman.
 // ponytail: localStorage sinkron, jadi loading selalu false dan error selalu null; aksi akan mengembalikan Promise saat pindah ke API
 const SIAP = { loading: false, error: null }
-
-export function useKegiatan() {
-  const [kegiatan, setKegiatan] = useStore(KEYS.kegiatan, EMPTY_LIST)
-  const [, setBukti] = useStore(KEYS.bukti, EMPTY_OBJECT)
-  const [, setBerkas] = useStore(KEYS.berkas, EMPTY_OBJECT)
-  return {
-    kegiatan,
-    ...SIAP,
-    // id kosong = kegiatan baru; indikator = id indikator yang didukung, pemetaannya disinkronkan ke bukti
-    simpan(id, { indikator, ...data }) {
-      const kegiatanId = id ?? crypto.randomUUID()
-      setKegiatan((list) =>
-        id ? list.map((k) => (k.id === id ? { ...k, ...data } : k)) : [...list, { ...data, id: kegiatanId, warna: list.length % WARNA.length }],
-      )
-      setBukti((all) => sinkronPemetaan(all, kegiatanId, indikator))
-      return kegiatanId
-    },
-    hapus(id) {
-      setKegiatan((list) => list.filter((k) => k.id !== id))
-      setBukti((all) => Object.fromEntries(Object.entries(all).filter(([, b]) => b.kegiatanId !== id)))
-      setBerkas((all) => Object.fromEntries(Object.entries(all).filter(([kegiatanId]) => kegiatanId !== id)))
-    },
-  }
-}
 
 // Data rencana kegiatan pada periode terpilih dari API Laravel.
 const mapRencanaKegiatan = (item) => ({
@@ -109,17 +74,47 @@ const mapRencanaKegiatan = (item) => ({
   // API tidak menyimpan warna: diturunkan dari id supaya tetap sama di kalender, agenda, dan peta
   warna: [...String(item.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % WARNA.length,
   indikator: item.indikator ?? [],
-  // Indikator API → id instrumen lokal (kode = nomor indikator); checklist & status bukti masih memakai id lokal
-  indikatorIds: (item.indikator ?? []).map((i) => INDIKATOR.find((l) => String(l.nomor) === String(i.kode))?.id).filter(Boolean),
+  // Kode indikator menjadi id UI, sehingga relasi tidak bergantung pada daftar indikator frontend.
+  indikatorIds: (item.indikator ?? []).map((i) => String(i.kode)),
+  // Level yang ditargetkan verifikator per indikator (kode indikator → level)
+  levelTarget: Object.fromEntries((item.indikator ?? []).map((i) => [String(i.kode), i.level ?? 1])),
+  // Output ditargetkan per indikator (id API indikator, bisa lebih dari satu); kosong = output lama/indikatornya dilepas
+  output: (item.output ?? []).map((o) => ({ ...o, indikatorIds: o.indikator_ids ?? [] })),
 })
+
+// Simpan daftar output yang ditargetkan (id dikirim supaya baris & berkas contohnya dipertahankan),
+// lalu unggah berkas contoh yang baru dipilih ke id output yang dikembalikan API (urutan sama dengan kiriman)
+async function simpanOutputKegiatan(kegiatanId, output) {
+  const base = `/api/rencana-kegiatan/${kegiatanId}`
+  const res = await api(`${base}/output-diharapkan`, {
+    method: 'PUT',
+    body: {
+      output: output.map(({ id, indikatorIds = [], judul, jenis, contoh }) => ({
+        id: id ?? null,
+        indikator_ids: indikatorIds,
+        judul,
+        jenis: jenis || null,
+        contoh: contoh ? { nama: contoh } : null,
+      })),
+    },
+  })
+  const ids = res.data.output_ids
+  for (const [i, o] of output.entries()) {
+    if (!o.file) continue
+    const body = new FormData()
+    body.append('file', o.file)
+    await api(`${base}/output-diharapkan/${ids[i]}/contoh`, { method: 'POST', body })
+  }
+}
 
 async function apiAll(path) {
   const first = await api(path)
   const items = [...(first.data ?? [])]
   const lastPage = first.meta?.last_page ?? 1
-  const base = path.split('?')[0]
   for (let page = 2; page <= lastPage; page += 1) {
-    const result = await api(`${base}?page=${page}`)
+    const url = new URL(path, window.location.origin)
+    url.searchParams.set('page', page)
+    const result = await api(`${url.pathname}${url.search}`)
     items.push(...(result.data ?? []))
   }
   return items
@@ -140,6 +135,12 @@ export function useRencanaKegiatan(periodeId, filters = {}) {
     if (filters[key]) query.set(key, filters[key])
   }
   const queryString = query.toString()
+  const semua = filters.semua ?? false
+  const ambilDaftar = useCallback(async () => {
+    const path = `/api/rencana-kegiatan?${queryString}`
+    // shortcut: local sorting loads every page; move sorting to the API when the dataset grows.
+    return semua ? { data: await apiAll(path) } : api(path)
+  }, [queryString, semua])
 
   // Pilihan OPD, PIC, dan indikator untuk form; state hanya diisi setelah respons datang
   useEffect(() => {
@@ -152,7 +153,10 @@ export function useRencanaKegiatan(periodeId, filters = {}) {
       if (!hidup) return
       if (opd.status === 'fulfilled') setOpds(opd.value)
       if (pic.status === 'fulfilled') setPics(pic.value)
-      if (periodeId && ind.status === 'fulfilled') setIndikator(ind.value.data ?? [])
+      if (periodeId && ind.status === 'fulfilled') {
+        // Nomor indikator = kode resminya, bukan urutan baris dari API
+        setIndikator((ind.value.data ?? []).map((item) => ({ ...item, nomor: Number(item.kode) })))
+      }
       setErrorPilihan([opd, pic, ind].find((r) => r.status === 'rejected')?.reason ?? null)
     })
     return () => {
@@ -169,7 +173,7 @@ export function useRencanaKegiatan(periodeId, filters = {}) {
   useEffect(() => {
     if (!periodeId) return
     let hidup = true
-    api(`/api/rencana-kegiatan?${queryString}`).then(
+    ambilDaftar().then(
       (daftar) => {
         if (!hidup) return
         terima(daftar)
@@ -185,13 +189,13 @@ export function useRencanaKegiatan(periodeId, filters = {}) {
     return () => {
       hidup = false
     }
-  }, [periodeId, queryString, terima])
+  }, [periodeId, queryString, terima, ambilDaftar])
 
   const muat = useCallback(async () => {
     if (!periodeId) return []
     setState({ loading: true, error: null })
     try {
-      const daftar = await api(`/api/rencana-kegiatan?${queryString}`)
+      const daftar = await ambilDaftar()
       terima(daftar)
       setState(SIAP)
       return daftar.data ?? []
@@ -199,7 +203,7 @@ export function useRencanaKegiatan(periodeId, filters = {}) {
       setState({ loading: false, error })
       return []
     }
-  }, [periodeId, queryString, terima, setState])
+  }, [periodeId, ambilDaftar, terima, setState])
 
   const detail = useCallback(async (id) => {
     const response = await api(`/api/rencana-kegiatan/${id}`)
@@ -239,21 +243,23 @@ export function useRencanaKegiatan(periodeId, filters = {}) {
       const saved = response.data
       await api(`/api/rencana-kegiatan/${saved.id}/indikator`, {
         method: 'PUT',
-        body: { indikator_ids: data.indikator_ids ?? [] },
+        body: { indikator_ids: data.indikator_ids ?? [], levels: data.levels ?? {} },
       })
+      // Output memakai endpoint dan izin terpisah dari perubahan detail kegiatan.
+      // Kirim hanya jika form memang menyediakan daftar output.
+      if (data.output !== undefined) await simpanOutputKegiatan(saved.id, data.output)
       await muat()
       return await detail(saved.id)
     },
   }
 }
 
-// Ajuan bukti dari API → bentuk yang dipakai halaman. Indikator API dicocokkan ke id lokal lewat kode = nomor
+// Ajuan bukti dari API → bentuk yang dipakai halaman. Kode indikator menjadi id UI yang stabil.
 const STATUS_AJUAN = { DRAFT: 'draft', MENUNGGU: 'menunggu', PERBAIKAN: 'perbaikan', TERVERIFIKASI: 'terverifikasi' }
-const indikatorLokalByKode = Object.fromEntries(INDIKATOR.map((i) => [String(i.nomor), i.id]))
 const mapAjuan = (a) => ({
   id: a.id,
   kegiatanId: a.kegiatan_id,
-  indikatorId: indikatorLokalByKode[String(a.indikator.kode)],
+  indikatorId: String(a.indikator.kode),
   status: STATUS_AJUAN[a.status],
   checked: a.checklist ?? {},
   level: a.level,
@@ -264,11 +270,11 @@ const mapAjuan = (a) => ({
   diverifikasi: a.diverifikasi_pada,
 })
 
-// bukti = { 'kegiatanId:indikatorId': { kegiatanId, indikatorId, checked, status, level, catatan, ... } } untuk periode aktif.
-// Belum ada ajuan = draft kosong (pemanggil memakai `?? { status: 'draft' }`).
-export function useBukti() {
+// bukti = { 'kegiatanId:indikatorId': { kegiatanId, indikatorId, checked, status, level, catatan, ... } } untuk periode aktif
+// (atau periode lain bila idPeriode diisi). Belum ada ajuan = draft kosong (pemanggil memakai `?? { status: 'draft' }`).
+export function useBukti(idPeriode) {
   const { aktif } = usePeriode()
-  const periodeId = aktif?.id
+  const periodeId = idPeriode ?? aktif?.id
   const ambil = useCallback(
     () => api(`/api/periode-evaluasi/${periodeId}/ajuan-bukti`).then((res) => Object.fromEntries((res.data ?? []).map(mapAjuan).map((b) => [buktiKey(b.kegiatanId, b.indikatorId), b]))),
     [periodeId],
@@ -286,12 +292,16 @@ export function useBukti() {
   return {
     bukti,
     ...state,
+    // Ubahan lokal ikut dibuang: status dari server bisa berubah di luar halaman ini (mis. ajuan ditarik saat berkas dihapus)
+    muatUlang() {
+      setUbahan(EMPTY_OBJECT)
+      state.muatUlang()
+    },
     // Operator (PIC): simpan checklist sebagai draft, atau ajukan = true untuk mengirim ke verifikator.
     // kegiatan = hasil API (punya daftar indikator beserta id API-nya)
     async simpan(kegiatan, indikatorId, { checked, ajukan = false }) {
       const key = buktiKey(kegiatan.id, indikatorId)
-      const nomor = String(indikatorById[indikatorId].nomor)
-      const indikatorApi = kegiatan.indikator.find((i) => String(i.kode) === nomor)
+      const indikatorApi = kegiatan.indikator.find((i) => String(i.kode) === String(indikatorId))
       if (!indikatorApi) throw new Error('Indikator ini belum dipetakan ke kegiatan.')
       const sebelum = bukti[key]
       // Centang langsung tampil; dikembalikan jika server menolak
@@ -307,56 +317,22 @@ export function useBukti() {
         throw error
       }
     },
-    // Verifikator: keputusan 'terverifikasi' (dengan level) atau 'perbaikan' (dengan catatan)
-    async verifikasi(ajuan, { keputusan, checked, level, catatan }) {
+    // Verifikator: keputusan 'terverifikasi' (level = level target pemetaan, ditetapkan server) atau 'perbaikan' (dengan catatan)
+    async verifikasi(ajuan, { keputusan, checked, catatan }) {
       const { data: a } = await api(`/api/ajuan-bukti/${ajuan.id}/verifikasi`, {
         method: 'PATCH',
         body: {
           keputusan: keputusan === 'terverifikasi' ? 'TERVERIFIKASI' : 'PERBAIKAN',
           checklist: checked,
-          ...(keputusan === 'terverifikasi' ? { level } : { catatan }),
+          ...(keputusan === 'perbaikan' && { catatan }),
         },
       })
       return terima(a)
     },
-  }
-}
-
-// Isi berkas yang diunggah di sesi ini (id berkas → object URL) untuk pratinjau.
-// ponytail: isi berkas tidak tersimpan setelah reload; simpan ke storage backend saat API unggah siap
-export const berkasUrl = new Map()
-
-// berkas = { kegiatanId: [{ id, nama, ukuran, tanggal, oleh, periodeId }] }
-// Berkas yang sama (id sama) boleh ada di beberapa kegiatan: ditautkan dari Repositori, bukan diunggah ulang.
-// periodeId = periode saat berkas diunggah/ditautkan ke kegiatan itu (folder di Repositori)
-export function useBerkas() {
-  const [berkas, setBerkas] = useStore(KEYS.berkas, EMPTY_OBJECT)
-  return {
-    berkas,
-    ...SIAP,
-    unggah(kegiatanId, files, oleh, periodeId) {
-      const baru = [...files].map((file) => {
-        const id = crypto.randomUUID()
-        berkasUrl.set(id, URL.createObjectURL(file))
-        return { id, nama: file.name, ukuran: file.size, tanggal: toISODate(new Date()), oleh, periodeId }
-      })
-      setBerkas((all) => ({ ...all, [kegiatanId]: [...(all[kegiatanId] ?? []), ...baru] }))
-    },
-    kaitkan(kegiatanId, { id, nama, ukuran, tanggal, oleh }, periodeId) {
-      setBerkas((all) =>
-        (all[kegiatanId] ?? []).some((f) => f.id === id)
-          ? all
-          : { ...all, [kegiatanId]: [...(all[kegiatanId] ?? []), { id, nama, ukuran, tanggal, oleh, periodeId }] },
-      )
-    },
-    hapus(kegiatanId, berkasId) {
-      // Masih ditautkan ke kegiatan lain → pratinjaunya tetap dipakai di sana
-      const dipakaiLagi = Object.entries(berkas).some(([id, list]) => id !== kegiatanId && list.some((f) => f.id === berkasId))
-      if (!dipakaiLagi) {
-        URL.revokeObjectURL(berkasUrl.get(berkasId))
-        berkasUrl.delete(berkasId)
-      }
-      setBerkas((all) => ({ ...all, [kegiatanId]: (all[kegiatanId] ?? []).filter((f) => f.id !== berkasId) }))
+    // Verifikator: cabut status terverifikasi → kembali ke 'perbaikan' dengan alasan untuk operator
+    async cabut(ajuan, catatan) {
+      const { data: a } = await api(`/api/ajuan-bukti/${ajuan.id}/cabut`, { method: 'PATCH', body: { catatan } })
+      return terima(a)
     },
   }
 }
@@ -365,6 +341,11 @@ export function useBerkas() {
 // Tanpa setState sinkron di effect, jadi pindah halaman langsung kembali ke loading.
 function useMuat(key, ambil) {
   const [hasil, setHasil] = useState({ key: null })
+  const [versiMuat, setVersiMuat] = useState(0)
+  const muatUlang = useCallback(() => {
+    setHasil({ key: null })
+    setVersiMuat((versi) => versi + 1)
+  }, [])
   useEffect(() => {
     if (!key) return
     let hidup = true
@@ -375,9 +356,67 @@ function useMuat(key, ambil) {
     return () => {
       hidup = false
     }
-  }, [key, ambil])
+  }, [key, ambil, versiMuat])
   const milikKey = hasil.key === key
-  return { data: milikKey ? hasil.data : undefined, loading: Boolean(key) && !milikKey, error: milikKey ? (hasil.error ?? null) : null }
+  return { data: milikKey ? hasil.data : undefined, loading: Boolean(key) && !milikKey, error: milikKey ? (hasil.error ?? null) : null, muatUlang }
+}
+
+function mapInstrumen(data) {
+  const domainById = new Map()
+  const indikator = (data ?? []).map((item) => {
+    const domainData = item.domain
+    if (!domainById.has(domainData.id)) {
+      domainById.set(domainData.id, {
+        id: domainData.id,
+        kode: domainData.kode,
+        nama: domainData.nama,
+        indikator: [],
+      })
+    }
+    const domain = domainById.get(domainData.id)
+    const mapped = {
+      id: String(item.kode),
+      apiId: item.id,
+      kode: String(item.kode),
+      // Nomor indikator = kode resminya, bukan urutan baris dari API
+      nomor: Number(item.kode),
+      nama: item.nama,
+      bobot: Number(item.bobot),
+      aspek: item.aspek.nama,
+      domain,
+      domainNomor: Number(domain.kode),
+      levels: (item.levels ?? []).map((level) => ({
+        level: level.level,
+        nama: level.nama,
+        kriteria: level.kriteria,
+        pemenuhan: level.pemenuhan ?? [],
+        syarat: (level.persyaratan_bukti ?? []).map((requirement) => requirement.deskripsi),
+      })),
+    }
+    domain.indikator.push(mapped)
+    return mapped
+  })
+
+  return {
+    domains: [...domainById.values()],
+    indikator,
+    byId: Object.fromEntries(indikator.map((item) => [item.id, item])),
+  }
+}
+
+export function useInstrumen(periodeId) {
+  const ambil = useCallback(
+    () => api(`/api/periode-evaluasi/${periodeId}/indikator`).then((response) => mapInstrumen(response.data)),
+    [periodeId],
+  )
+  const { data, ...state } = useMuat(periodeId, ambil)
+
+  return {
+    domains: data?.domains ?? EMPTY_LIST,
+    indikator: data?.indikator ?? EMPTY_LIST,
+    byId: data?.byId ?? EMPTY_OBJECT,
+    ...state,
+  }
 }
 
 // Satu rencana kegiatan lengkap dengan indikatornya
@@ -387,30 +426,91 @@ export function useDetailKegiatan(id) {
   return { kegiatan: data ?? null, ...state }
 }
 
-// Semua rencana kegiatan satu periode, lengkap dengan indikatorIds & jumlahBerkas.
-// Daftar API dipaginasi 5 dan tanpa indikator/jumlah dokumen, jadi tiap kegiatan diambil detail + dokumennya.
-// ponytail: 1 + N/5 + 2N request; minta backend menambah indikator & dokumen_count di GET /rencana-kegiatan kalau mulai lambat
+// Semua rencana kegiatan satu periode lengkap dengan indikator, output, dan dokumen (semua versi) dalam satu request.
+// Isi tiap item = GET /rencana-kegiatan/{id} ditambah 'dokumen' = GET /rencana-kegiatan/{id}/dokumen-bukti
+const ambilKegiatanLengkap = async (periodeId) =>
+  ((await api(`/api/periode-evaluasi/${encodeURIComponent(periodeId)}/rencana-kegiatan-lengkap`)).data ?? []).map(({ dokumen = [], ...detail }) => ({
+    kegiatan: mapRencanaKegiatan(detail),
+    dokumen,
+  }))
+
+// Semua rencana kegiatan satu periode, lengkap dengan indikatorIds & jumlahBerkas
 export function useSemuaKegiatan(periodeId) {
-  const ambil = useCallback(async () => {
-    const ids = []
-    for (let page = 1, last = 1; page <= last; page += 1) {
-      const res = await api(`/api/rencana-kegiatan?periode_id=${periodeId}&page=${page}`)
-      ids.push(...(res.data ?? []).map((k) => k.id))
-      last = res.meta?.last_page ?? 1
-    }
-    return Promise.all(
-      ids.map(async (id) => {
-        const [detail, dokumen] = await Promise.all([api(`/api/rencana-kegiatan/${id}`), api(`/api/rencana-kegiatan/${id}/dokumen-bukti`)])
-        return { ...mapRencanaKegiatan(detail.data), jumlahBerkas: dokumen.data?.length ?? 0 }
+  const ambil = useCallback(
+    async () =>
+      (await ambilKegiatanLengkap(periodeId)).map(({ kegiatan, dokumen }) => {
+        const dokumenBukti = dokumen.map(mapDokumen)
+        return { ...kegiatan, dokumenBukti, jumlahBerkas: dokumenBukti.length }
       }),
-    )
-  }, [periodeId])
+    [periodeId],
+  )
   const { data, ...state } = useMuat(periodeId, ambil)
   return { kegiatan: data ?? EMPTY_LIST, ...state }
 }
 
 // Dokumen bukti satu rencana kegiatan dari API Laravel (berkas tersimpan di server, bukan di browser)
-const mapDokumen = (d) => ({ id: d.id, nama: d.nama_file, ukuran: d.size_bytes, tanggal: d.evidence_date, mime: d.mime_type })
+// sumber: berkas asli bila baris ini tautan (pintasan) dari kegiatan lain, null bila berkas asli
+const mapDokumen = (d) => ({
+  id: d.id,
+  nama: d.nama_file,
+  ukuran: d.size_bytes,
+  tanggal: d.evidence_date,
+  mime: d.mime_type,
+  uploadedBy: d.uploaded_by,
+  isCurrent: d.is_current,
+  // Output tempat berkas diunggah (null = berkas umum) dan id API indikator yang didukungnya
+  outputId: d.output_id ?? null,
+  indikatorIds: d.indikator_ids ?? [],
+  sumber: d.sumber ? { id: d.sumber.dokumen_id, kegiatanId: d.sumber.kegiatan_id, kegiatanNama: d.sumber.nama_kegiatan } : null,
+})
+
+export function useSemuaDokumen(periodeIds) {
+  const key = Array.isArray(periodeIds) ? [...periodeIds].sort().join(',') : ''
+  const ambil = useCallback(async () => {
+    const ids = key.split(',').filter(Boolean)
+    const perPeriode = await Promise.all(ids.map(async (periodeId) =>
+      (await ambilKegiatanLengkap(periodeId)).map(({ kegiatan, dokumen }) => {
+        const indikator = kegiatan.indikator.map((item) => ({
+          ...item,
+          id: String(item.kode),
+          nomor: Number(item.kode),
+        }))
+        return dokumen
+          .filter((document) => document.is_current)
+          .map((document) => ({
+            ...mapDokumen(document),
+            oleh: kegiatan.pic,
+            periodeId,
+            // Halaman arsip mengelompokkan per folder periode lewat daftar ini
+            periode: [periodeId],
+            kegiatan: [kegiatan],
+            indikator,
+          }))
+      }),
+    ))
+    return perPeriode.flat(2).sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+  }, [key])
+  const { data, ...state } = useMuat(key, ambil)
+
+  return {
+    dokumen: data ?? EMPTY_LIST,
+    ...state,
+    async kaitkan(kegiatanId, dokumenId) {
+      await api(`/api/rencana-kegiatan/${kegiatanId}/dokumen-bukti/${dokumenId}/tautan`, { method: 'POST' })
+      state.muatUlang()
+    },
+    // Lepas dari satu kegiatan saja; kegiatan lain yang memakai berkas yang sama tetap utuh
+    async lepas(kegiatanId, dokumenId) {
+      await api(`/api/rencana-kegiatan/${kegiatanId}/dokumen-bukti/${dokumenId}/tautan`, { method: 'DELETE' })
+      state.muatUlang()
+    },
+    // Hapus berkas beserta semua tautannya di kegiatan lain
+    async hapus(kegiatanId, dokumenId) {
+      await api(`/api/rencana-kegiatan/${kegiatanId}/dokumen-bukti/${dokumenId}`, { method: 'DELETE' })
+      state.muatUlang()
+    },
+  }
+}
 
 export function useDokumenBukti(kegiatanId) {
   // kegiatanId ikut disimpan: loading = data yang ada belum milik kegiatan ini
@@ -433,15 +533,34 @@ export function useDokumenBukti(kegiatanId) {
     dokumen: state.kegiatanId === kegiatanId ? state.dokumen : EMPTY_LIST,
     loading: Boolean(kegiatanId) && state.kegiatanId !== kegiatanId,
     error: state.kegiatanId === kegiatanId ? state.error : null,
-    // Satu request per berkas (endpoint menerima satu file); tanggal bukti = hari ini
-    async unggah(files) {
+    // Satu request per berkas (endpoint menerima satu file); tanggal bukti = hari ini.
+    // outputId = unggah untuk satu output (indikatornya mengikuti output); selain itu indikatorIds wajib (id API)
+    async unggah(files, { outputId, indikatorIds = [] } = {}) {
       try {
         for (const file of files) {
           const body = new FormData()
           body.append('file', file)
           body.append('evidence_date', toISODate(new Date()))
+          if (outputId) body.append('output_id', outputId)
+          else for (const id of indikatorIds) body.append('indikator_ids[]', id)
           await api(base, { method: 'POST', body })
         }
+      } finally {
+        await muat()
+      }
+    },
+    // Atur indikator berkas umum (mis. pintasan dari kegiatan lain yang belum ditautkan)
+    async aturIndikator(dokumen, indikatorIds) {
+      try {
+        await api(`${base}/${dokumen.id}/indikator`, { method: 'PUT', body: { indikator_ids: indikatorIds } })
+      } finally {
+        await muat()
+      }
+    },
+    // Lepas berkas dari kegiatan ini (berkas fisik ikut terhapus bila tidak dipakai kegiatan lain)
+    async hapus(dokumen) {
+      try {
+        await api(`${base}/${dokumen.id}/tautan`, { method: 'DELETE' })
       } finally {
         await muat()
       }
@@ -457,37 +576,18 @@ export function useDokumenBukti(kegiatanId) {
   }
 }
 
-// Level terverifikasi per indikator + riwayat snapshot skor IPS tiap kali level ditetapkan
-// ponytail: level belum dipisah per periode; tambahkan periodeId saat pindah ke API
-export function useSkor() {
-  const [levels, setLevels] = useStore(KEYS.levelIndikator, EMPTY_OBJECT)
-  const [snapshot, setSnapshot] = useStore(KEYS.snapshot, EMPTY_LIST)
+// Level terverifikasi per indikator, berjenjang dari ajuan terverifikasi di server (lihat levelIndikator)
+export function useSkor(_indikatorData, kegiatan = EMPTY_LIST, bukti = EMPTY_OBJECT) {
   return {
-    levels,
-    snapshot,
+    levels: levelIndikator(kegiatan.flatMap((item) => item.indikatorIds.map((id) => bukti[buktiKey(item.id, id)]).filter(Boolean))),
     ...SIAP,
-    tetapkanLevel(periodeId, indikator, level) {
-      const baru = { ...levels, [indikator.id]: level }
-      setLevels(baru)
-      setSnapshot((list) => [
-        {
-          id: crypto.randomUUID(),
-          periodeId,
-          waktu: new Date().toISOString(),
-          nilai: hitungIps(INDIKATOR, baru),
-          perubahan: `Verifikasi Indikator ${indikator.nomor} (Level ${level})`,
-        },
-        ...list,
-      ])
-    },
   }
 }
 
 // Daftar periode + periode yang sedang dipilih user (default: periode pertama yang belum dikunci)
 export function usePeriode() {
-  const [periode, setPeriode] = useStore(KEYS.periode, SEED_PERIODE)
+  const [periode, setPeriode] = useStore(KEYS.periode, EMPTY_LIST)
   const [aktifId, setAktifId] = useStore(KEYS.periodeAktif, null)
-  const [, setSnapshot] = useStore(KEYS.snapshot, EMPTY_LIST)
   const aktif = periode.find((p) => p.id === aktifId && p.status === 'AKTIF')
     ?? periode.find((p) => p.status === 'AKTIF')
     ?? null
@@ -603,7 +703,6 @@ export function usePeriode() {
       })
 
       setPeriode((list) => list.filter((p) => p.id !== id))
-      setSnapshot((list) => list.filter((s) => s.periodeId !== id))
     },
 
     aktifkan: async (id) => {
@@ -648,23 +747,55 @@ export function useVersiInstrumen() {
   return { daftar, ...state }
 }
 
-// Akun dibuat & diaktifkan/dinonaktifkan lewat API; error validasi (error.errors) dilempar ke pemanggil.
-// ponytail: backend belum punya GET /api/users, jadi daftar = akun yang dibuat dari browser ini (disimpan lokal); ambil dari API saat endpoint-nya ada
+// Daftar, pembuatan, dan status akun semuanya bersumber dari API Laravel.
 export function useUsers() {
-  const [users, setUsers] = useStore(KEYS.users, EMPTY_LIST)
+  const [users, setUsers] = useState(EMPTY_LIST)
+  const [state, setState] = useState({ loading: true, error: null })
+  const ambil = useCallback(async () => {
+    const response = await api('/api/users')
+    return response.data ?? []
+  }, [])
+
+  const muat = useCallback(async () => {
+    setState({ loading: true, error: null })
+    try {
+      const daftar = await ambil()
+      setUsers(daftar)
+      setState(SIAP)
+      return daftar
+    } catch (error) {
+      setState({ loading: false, error })
+      throw error
+    }
+  }, [ambil])
+
+  useEffect(() => {
+    let hidup = true
+    ambil().then(
+      (daftar) => {
+        if (!hidup) return
+        setUsers(daftar)
+        setState(SIAP)
+      },
+      (error) => hidup && setState({ loading: false, error }),
+    )
+    return () => { hidup = false }
+  }, [ambil])
+
   return {
     users,
-    ...SIAP,
+    ...state,
     // data = { name, username, email, password, password_confirmation, role }
     async tambah(data) {
-      const { data: akun } = await api('/api/users', { method: 'POST', body: data })
-      setUsers((list) => [...list, akun])
+      await api('/api/users', { method: 'POST', body: data })
+      await muat()
     },
     // Akun nonaktif tidak bisa login
     async setStatus(id, status_aktif) {
       await api(`/api/users/${id}/status`, { method: 'PATCH', body: { status_aktif } })
-      setUsers((list) => list.map((u) => (u.id === id ? { ...u, status_aktif } : u)))
+      await muat()
     },
+    resetPassword: (id) => api(`/api/users/${id}/password-reset`, { method: 'POST' }),
   }
 }
 
@@ -680,11 +811,18 @@ function setSesi(perubahan) {
   sesiListeners.forEach((listener) => listener())
 }
 // 401 = belum login; 403 = akun dinonaktifkan (backend sudah mengeluarkannya). Keduanya berarti tanpa sesi, bukan error
-const muatSesi = () =>
-  api('/api/user').then(
+const muatSesi = () => { setSesi({ loading: true, error: null })
+
+return api('/api/user').then(
     (user) => setSesi({ user, loading: false, error: null }),
-    (error) => setSesi([401, 403].includes(error.status) ? { user: null, loading: false, error: null } : { loading: false, error }),
+    (error) =>
+      setSesi(
+        [401, 403].includes(error.status)
+          ? { user: null, loading: false, error: null }
+          : { loading: false, error },
+      ),
   )
+}
 let sesiDimuat = false
 
 // Akun yang sedang login (null = belum login)
@@ -698,9 +836,9 @@ export function useAuth() {
   return {
     ...state,
     // Mengembalikan pesan error, atau undefined jika berhasil
-    async login(username, password) {
+    async login(username, password, turnstileToken) {
       try {
-        await api('/login', { method: 'POST', body: { username: username.trim(), password } })
+        await api('/login', { method: 'POST', body: { username: username.trim(), password, turnstile_token: turnstileToken } })
       } catch (error) {
         return error.message
       }
@@ -710,21 +848,64 @@ export function useAuth() {
       await api('/logout', { method: 'POST' })
       setSesi({ user: null })
     },
+    async refresh() {
+      await muatSesi()
+    },
     // data = { current_password, password, password_confirmation }; error validasi (error.errors) dilempar ke pemanggil
     async gantiPassword(data) {
       await api('/api/user/password', { method: 'PATCH', body: data })
       await muatSesi()
     },
+    // Simpan email pemulihan (jika berubah) lalu kirim tautan verifikasi; dibatasi backend 3x per 10 menit
+    kirimVerifikasi: (email) => api('/api/user/recovery-email', { method: 'PUT', body: { email } }),
+    // path = tautan bertanda tangan dari email (/api/email/verify/...); sesi dimuat ulang agar email_verified_at terbaru
+    async verifikasiTautan(path) {
+      await api(path)
+      await muatSesi()
+    },
   }
 }
 
+// Pengaturan H-n dan notifikasi yang sudah dibaca disimpan per akun di server, jadi sama di semua perangkat
+const PREFERENSI_AWAL = { hariPengingat: SEED_PENGINGAT, dibaca: EMPTY_LIST }
+const mapPreferensi = (res) => ({ hariPengingat: res.data.hari_pengingat, dibaca: res.data.dibaca })
+
 // Notifikasi pengingat diturunkan dari rencana kegiatan + pengaturan H-n
 export function useNotifikasi() {
-  const [kegiatan] = useStore(KEYS.kegiatan, EMPTY_LIST)
-  const [hariPengingat, setHariPengingat] = useStore(KEYS.pengingat, SEED_PENGINGAT)
-  const [dibaca, setDibaca] = useStore(KEYS.notifDibaca, EMPTY_LIST)
+  const { aktif } = usePeriode()
+  const periodeId = aktif?.id
+  const ambil = useCallback(async () => {
+    if (!periodeId) return EMPTY_LIST
+    const items = await apiAll(`/api/rencana-kegiatan?periode_id=${encodeURIComponent(periodeId)}`)
+    return items.map((item) => ({
+      id: item.id,
+      nama: item.nama_kegiatan,
+      mulai: item.tanggal_mulai_rencana,
+      selesai: item.tanggal_selesai_rencana,
+    }))
+  }, [periodeId])
+  const { data: kegiatan = EMPTY_LIST, ...state } = useMuat(periodeId, ambil)
+  // Dibagi antara Topbar dan halaman Notifikasi; tiap pemakai memuat ulang dari server saat tampil
+  const [{ hariPengingat, dibaca }, setPreferensi] = useStore('epss.preferensi-notifikasi', PREFERENSI_AWAL, false)
+  useEffect(() => {
+    api('/api/user/notifikasi').then((res) => setPreferensi(mapPreferensi(res)), () => {})
+  }, [setPreferensi])
+  // Perubahan langsung tampil; dikembalikan jika server menolak
+  const simpan = (lokal, body) => {
+    const sebelum = { hariPengingat, dibaca }
+    setPreferensi({ ...sebelum, ...lokal })
+    return api('/api/user/notifikasi', { method: 'PUT', body }).then(
+      (res) => setPreferensi(mapPreferensi(res)),
+      () => setPreferensi(sebelum),
+    )
+  }
   const list = notifikasi(kegiatan, hariPengingat, toISODate(new Date()))
-  const tandaiDibaca = (id) => setDibaca((ids) => (ids.includes(id) ? ids : [...ids, id]))
-  const tandaiSemuaDibaca = () => setDibaca((ids) => [...new Set([...ids, ...list.map((n) => n.id)])])
-  return { list, dibaca, tandaiDibaca, tandaiSemuaDibaca, belumDibaca: list.filter((n) => !dibaca.includes(n.id)).length, hariPengingat, setHariPengingat, ...SIAP }
+  const tandai = (ids) => {
+    const baru = ids.filter((id) => !dibaca.includes(id))
+    if (baru.length) simpan({ dibaca: [...dibaca, ...baru] }, { dibaca: baru })
+  }
+  const tandaiDibaca = (id) => tandai([id])
+  const tandaiSemuaDibaca = () => tandai(list.map((n) => n.id))
+  const setHariPengingat = (hari) => simpan({ hariPengingat: hari }, { hari_pengingat: hari })
+  return { list, dibaca, tandaiDibaca, tandaiSemuaDibaca, belumDibaca: list.filter((n) => !dibaca.includes(n.id)).length, hariPengingat, setHariPengingat, ...state }
 }

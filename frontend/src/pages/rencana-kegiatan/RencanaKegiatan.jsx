@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { ArrowDownUp, Check } from 'lucide-react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import KegiatanForm from './KegiatanForm'
 import KalenderKegiatan from './KalenderKegiatan'
 import KanbanKegiatan from './KanbanKegiatan'
 import { usePeriode, useRencanaKegiatan } from '../../lib/store'
 import { formatTanggal, statusOf } from '../../lib/epss'
-import { matches } from './kegiatan'
+import { matches, PILIHAN_URUTAN, urutkanKegiatan } from './kegiatan'
 import { bolehUbah } from '../../config/menu'
 import { Badge, Dropdown, Memuat, PageHeader, Pagination, SearchBox } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
@@ -23,7 +23,35 @@ import tableIcon from '../../assets/kanban/table-line.svg'
 import kanbanIcon from '../../assets/kanban/layout-column-line.svg'
 import filterIcon from '../../assets/kanban/filter-3-fill.svg'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 10
+
+function IndikatorTerkait({ kegiatan, detail }) {
+  const [hasil, setHasil] = useState(null)
+  useEffect(() => {
+    let aktif = true
+    // shortcut: one detail request per visible row; use list data when the API includes indicators.
+    detail(kegiatan.id).then(
+      (data) => aktif && setHasil({ sumber: kegiatan, indikator: data.indikator }),
+      () => aktif && setHasil({ sumber: kegiatan, error: true }),
+    )
+    return () => { aktif = false }
+  }, [kegiatan, detail])
+  if (hasil?.sumber !== kegiatan) return <span className="text-grey-200">Memuat indikator...</span>
+  if (hasil.error) return <span role="alert" className="text-red-500">Gagal memuat indikator.</span>
+  if (!hasil.indikator.length) return <span className="text-grey-200">Belum ada indikator terkait.</span>
+  return (
+    <ul className="flex flex-col gap-2">
+      {hasil.indikator.map((indikator) => {
+        const label = `${indikator.kode} — ${indikator.nama}`
+        return (
+          <li key={indikator.id} title={label} className="truncate rounded-sm bg-lime-300 px-2.5 py-1 font-medium">
+            {label}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 // Ikon dipakai sebagai mask supaya warnanya ikut teks tab (aktif/tidak)
 const TAMPILAN = [
@@ -42,7 +70,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
     if (!open) return
     const tutupLuar = (e) => !ref.current.contains(e.target) && setOpen(false)
     const tutupEsc = (e) => {
-      if (e.key !== 'Escape' || ref.current.querySelector('[aria-expanded="true"][aria-haspopup]')) return
+      if (e.key !== 'Escape' || ref.current.querySelector('[aria-expanded="true"]:is([aria-haspopup], [data-popup])')) return
       setOpen(false)
       pemicuRef.current.focus()
     }
@@ -55,7 +83,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
   }, [open])
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative shrink-0 max-sm:static">
       <button
         type="button"
         ref={pemicuRef}
@@ -73,11 +101,11 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
         )}
       </button>
       {open && (
-        <div role="dialog" aria-label="Filter rencana kegiatan" className="absolute top-full right-0 z-20 mt-2 flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-lg bg-white p-5 shadow-lg">
+        <div role="dialog" aria-label="Filter rencana kegiatan" className="absolute top-full right-0 z-20 mt-2 flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-lg bg-white p-5 shadow-lg max-sm:inset-x-0 max-sm:w-auto">
           <p className="font-semibold">Filter</p>
           {children}
           <button type="button" onClick={onReset} disabled={!jumlahAktif} className={buttonClass(jumlahAktif ? 'primary' : 'outline')}>
-            Reset Filter
+            Atur Ulang Filter
           </button>
         </div>
       )}
@@ -104,8 +132,10 @@ function RencanaKegiatan() {
   const [pic, setPic] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
+  const [urutan, setUrutan] = useState('status')
+  const [arahUrutan, setArahUrutan] = useState('asc')
   const statusApi = { 'Belum Mulai': 'BELUM_MULAI', Berjalan: 'BERJALAN', Selesai: 'SELESAI' }
-  const rencana = useRencanaKegiatan(aktif?.id, { page, q: query, tahun, opd_id: opd, pic_user_id: pic, status: statusApi[statusFilter] })
+  const rencana = useRencanaKegiatan(aktif?.id, { semua: true, q: query, tahun, opd_id: opd, pic_user_id: pic, status: statusApi[statusFilter] })
   const kegiatan = rencana.kegiatan
   const muat = [rencana]
   const [editing, setEditing] = useState(null) // null = form tertutup, {} = tambah baru
@@ -114,11 +144,10 @@ function RencanaKegiatan() {
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
 
   const years = aktif ? [String(aktif.tahun1), String(aktif.tahun2)] : []
-  const urutanStatus = { Berjalan: 0, 'Belum Mulai': 1, Selesai: 2 }
-  const filtered = kegiatan.slice().sort((a, b) => urutanStatus[statusOf(a)] - urutanStatus[statusOf(b)])
-  const rows = filtered
-  const currentPage = rencana.meta?.current_page ?? page
-  const pageCount = rencana.meta?.last_page ?? 1
+  const filtered = urutkanKegiatan(kegiatan, `${urutan}-${arahUrutan}`)
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
+  const rows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   async function save(data) {
     const kegiatanBaru = !editing.id
@@ -126,12 +155,6 @@ function RencanaKegiatan() {
     setEditing(null)
     if (kegiatanBaru) setKegiatanBaruId(saved.id)
   }
-
-  useEffect(() => {
-    if (!kegiatanBaruId) return undefined
-    const timer = window.setTimeout(() => navigate(`/rencana-kegiatan/${kegiatanBaruId}`, { replace: true }), 1600)
-    return () => window.clearTimeout(timer)
-  }, [kegiatanBaruId, navigate])
 
   async function buka(k) {
     if (!kelola) return navigate(`/rencana-kegiatan/${k.id}`)
@@ -173,7 +196,8 @@ function RencanaKegiatan() {
       {formLoadError && <p role="alert" className="text-small text-red-500">{formLoadError}</p>}
 
       <section className="rounded-lg border-5 border-dashed border-lime-500 bg-lime-300 px-2.5 pt-6 pb-2.5">
-        <div className="mb-6 flex flex-wrap items-center gap-3 px-5">
+        {/* relative: di mobile panel filter & urutan dibuka selebar toolbar ini supaya tidak keluar layar */}
+        <div className="relative mb-6 flex flex-wrap items-center gap-3 px-5">
           <div role="group" aria-label="Tampilan" className="flex shrink-0 gap-1 rounded-md bg-grey2-75 p-1">
             {TAMPILAN.map((t) => (
               <button
@@ -200,6 +224,46 @@ function RencanaKegiatan() {
             placeholder="Cari Rencana Kegiatan..."
             className="ml-auto w-[330px]"
           />
+          {tampilan === 'tabel' && (
+            <Dropdown
+              label="Urutkan berdasarkan"
+              value={urutan}
+              onChange={(value) => {
+                setUrutan(value)
+                setPage(1)
+              }}
+              options={PILIHAN_URUTAN}
+              suffix={` - ${arahUrutan === 'asc' ? 'Naik' : 'Turun'}`}
+              className="w-[47px] shrink-0 max-sm:static"
+              tombolClass="justify-center px-0!"
+              icon={<ArrowDownUp aria-hidden size={24} />}
+              dots
+            >
+              <fieldset className="flex flex-col gap-1">
+                <legend className="sr-only">Arah urutan</legend>
+                {[
+                  { value: 'asc', label: 'Naik' },
+                  { value: 'desc', label: 'Turun' },
+                ].map((arah) => (
+                  <label key={arah.value} className="flex cursor-pointer items-center gap-3 rounded-sm px-3.5 py-3 hover:bg-grey2-100 has-focus-visible:outline-2 has-focus-visible:outline-grey-300">
+                    <input
+                      type="radio"
+                      className="sr-only"
+                      name="arah-urutan"
+                      value={arah.value}
+                      checked={arahUrutan === arah.value}
+                      onChange={() => {
+                        setArahUrutan(arah.value)
+                        setPage(1)
+                      }}
+                    />
+                    {arahUrutan === arah.value && <span aria-hidden className="size-2 rounded-full bg-yellow-300" />}
+                    {arah.label}
+                  </label>
+                ))}
+              </fieldset>
+            </Dropdown>
+          )}
           <PanelFilter
             jumlahAktif={[tahun, opd, pic, statusFilter].filter(Boolean).length}
             onReset={() => {
@@ -272,22 +336,23 @@ function RencanaKegiatan() {
           />
         ) : (
         <div className="overflow-x-auto rounded-lg bg-grey2-50 px-5 py-3">
-          <table className="w-full min-w-[920px] text-left text-grey-500">
+          <table className="w-full min-w-[1200px] table-fixed text-left text-grey-500">
             <thead>
               <tr className="border-b border-grey-75 text-center text-body font-semibold">
-                <th className="w-14 py-5">No.</th>
-                <th className="w-[35%] py-5">Informasi Kegiatan</th>
-                <th className="py-5">OPD</th>
-                <th className="py-5">PIC</th>
-                <th className="py-5">Jadwal Kegiatan</th>
-                <th className="py-5">Status</th>
-                <th className="py-5">Aksi</th>
+                <th className="w-[5%] py-5">No.</th>
+                <th className="w-[20%] py-5">Informasi Kegiatan</th>
+                <th className="w-[17%] py-5">Indikator terkait</th>
+                <th className="w-[12%] py-5">OPD</th>
+                <th className="w-[11%] py-5">PIC</th>
+                <th className="w-[15%] py-5">Jadwal Kegiatan</th>
+                <th className="w-[10%] py-5">Status</th>
+                <th className="w-[10%] py-5">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-grey-200">
+                  <td colSpan={8} className="py-16 text-center text-grey-200">
                     {kegiatan.length === 0
                       ? kelola
                         ? 'Belum ada rencana kegiatan. Klik "Tambah Rencana Kegiatan" untuk menambahkan.'
@@ -303,10 +368,13 @@ function RencanaKegiatan() {
                     <td className="py-5 text-center font-medium">{(currentPage - 1) * PAGE_SIZE + rows.indexOf(k) + 1}</td>
                     <td className="py-5 pr-4">
                       <p className="text-body font-semibold">{k.nama}</p>
-                      {k.deskripsi && <p className="mt-2 font-light">{k.deskripsi}</p>}
+                      {k.deskripsi && <p title={k.deskripsi} className="mt-2 line-clamp-3 font-light">{k.deskripsi}</p>}
                     </td>
                     <td className="py-5 pr-4">
-                      <span className="inline-flex h-6 items-center rounded-sm bg-grey-200 px-2.5 font-medium text-white">{k.opd}</span>
+                      <IndikatorTerkait kegiatan={k} detail={rencana.detail} />
+                    </td>
+                    <td className="py-5 pr-4">
+                      <span title={k.opd} className="inline-block max-w-full truncate rounded-sm bg-grey-200 px-2.5 py-1 align-middle font-medium text-white">{k.opd}</span>
                     </td>
                     <td className="py-5 pr-4">
                       <p className="flex items-center gap-1">
@@ -335,7 +403,7 @@ function RencanaKegiatan() {
                           >
                             <img src={eyeIcon} alt="" width={15} height={15} />
                           </Link>
-                          <button type="button" onClick={() => buka(k)} aria-label={`Edit ${k.nama}`} className="rounded-xs bg-lime-300">
+                          <button type="button" onClick={() => buka(k)} aria-label={`Ubah ${k.nama}`} className="rounded-xs bg-lime-300">
                             <img src={editIcon} alt="" width={24} height={24} />
                           </button>
                           <button type="button" onClick={() => hapus(k)} aria-label={`Hapus ${k.nama}`} className="grid size-6 place-items-center rounded-xs bg-red-200">
@@ -377,12 +445,20 @@ function RencanaKegiatan() {
       )}
       {dialogKonfirmasi}
       {kegiatanBaruId && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-grey-500/40 px-4" role="status" aria-live="polite">
-          <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-xl bg-white px-8 py-9 text-center shadow-xl">
-            <span className="grid size-16 place-items-center rounded-full bg-green-50 text-green-500">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-grey-500/40 px-4" role="dialog" aria-modal="true" aria-labelledby="kegiatan-berhasil-title">
+          <div className="flex w-full max-w-lg flex-col items-center gap-5 rounded-xl bg-white px-6 py-8 text-center shadow-xl sm:px-8 sm:py-9">
+            <span className="grid size-16 place-items-center rounded-full bg-green-50 text-green-600">
               <Check size={34} strokeWidth={3} aria-hidden="true" />
             </span>
-            <p className="text-h3 font-semibold">Kegiatan berhasil dibuat</p>
+            <p id="kegiatan-berhasil-title" className="text-h3 font-semibold">Rencana kegiatan berhasil dibuat</p>
+            <div className="flex w-full flex-col justify-center gap-3 sm:flex-row">
+              <button type="button" onClick={() => setKegiatanBaruId(null)} className={buttonClass('secondary')}>
+                Kembali
+              </button>
+              <button type="button" onClick={() => navigate(`/rencana-kegiatan/${kegiatanBaruId}`)} className={buttonClass()}>
+                Lihat Kegiatan
+              </button>
+            </div>
           </div>
         </div>
       )}

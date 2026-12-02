@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import DomainBukti from './DomainBukti'
-import { useBukti, usePeriode, useSemuaKegiatan } from '../../lib/store'
-import { buktiKey, includesText, indikatorById, paginate } from '../../lib/epss'
+import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/store'
+import { buktiKey, includesText, paginate } from '../../lib/epss'
 import { Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
+import checkOn from '../../assets/icons/check-fill.svg'
+import checkOff from '../../assets/icons/check-fill-off.svg'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 10
 const FILTER = [
   { label: 'Semua', status: null },
   { label: 'Belum Unggah', status: 'draft' },
@@ -22,15 +24,21 @@ function RepositoriBukti() {
   const [query, setQuery] = useState('')
   const [queryIndikator, setQueryIndikator] = useState('')
   const [page, setPage] = useState(1)
-  const muat = [useSemuaKegiatan(aktif?.id), useBukti()]
-  const [{ kegiatan }, { bukti }] = muat
+  const kegiatanData = useSemuaKegiatan(aktif?.id)
+  const buktiData = useBukti()
+  const instrumenData = useInstrumen(aktif?.id)
+  const muat = [kegiatanData, buktiData, instrumenData]
+  const { kegiatan } = kegiatanData
+  const { bukti } = buktiData
+  const { byId: indikatorById } = instrumenData
 
   // Satu baris per pasangan kegiatan–indikator; kegiatan yang belum dipetakan tetap tampil. Statusnya masih dari browser
   const baris = kegiatan
     .filter((k) => semua || k.pic_user_id === user.id)
     .flatMap((k) => {
-      const daftar = k.indikatorIds.map((id) => ({ kegiatan: k, indikator: indikatorById[id], bukti: bukti[buktiKey(k.id, id)] ?? { status: 'draft' } }))
-      return daftar.length ? daftar : [{ kegiatan: k, indikator: null, bukti: { status: 'draft' } }]
+      // indikatorId (kode) selalu ada; indikator (nama dll.) baru ada setelah instrumen selesai dimuat
+      const daftar = k.indikatorIds.map((id) => ({ kegiatan: k, indikatorId: id, indikator: indikatorById[id], bukti: bukti[buktiKey(k.id, id)] ?? { status: 'draft' } }))
+      return daftar.length ? daftar : [{ kegiatan: k, indikatorId: null, indikator: null, bukti: { status: 'draft' } }]
     })
   const filtered = baris.filter(
     ({ kegiatan: k, indikator, bukti: b }) => (!filter || b.status === filter) && includesText([k.nama, k.pic, indikator?.nama], query),
@@ -40,7 +48,7 @@ function RepositoriBukti() {
   return (
     <div className="flex w-full flex-col gap-8">
       <Memuat dari={muat} bentuk="daftar" />
-      <PageHeader title="Upload Bukti Dukung" />
+      <PageHeader title="Unggah Bukti Dukung" />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter status">
@@ -74,7 +82,8 @@ function RepositoriBukti() {
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-h3">{semua ? 'Semua Kegiatan' : 'Kegiatan Anda'}</h2>
-          <label className="flex items-center gap-2">
+          {/* Kotak centang bertema, sama seperti ChecklistItem */}
+          <label className="flex cursor-pointer items-center gap-2.5 font-medium">
             <input
               type="checkbox"
               checked={semua}
@@ -82,8 +91,11 @@ function RepositoriBukti() {
                 setSemua(e.target.checked)
                 setPage(1)
               }}
-              className="size-[18px] accent-grey-500"
+              className="peer sr-only"
             />
+            <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${semua ? 'bg-grey-300' : 'bg-grey-100'}`}>
+              <img src={semua ? checkOn : checkOff} alt="" width={24} height={24} />
+            </span>
             Tampilkan kegiatan operator lain
           </label>
         </div>
@@ -96,10 +108,12 @@ function RepositoriBukti() {
                 : 'Tidak ada kegiatan dengan Anda sebagai PIC yang cocok.'}
           </p>
         )}
-        {rows.map(({ kegiatan: k, indikator, bukti: b }) => {
+        {rows.map(({ kegiatan: k, indikatorId, indikator, bukti: b }) => {
           return (
             <Link
-              key={`${k.id}:${indikator?.id}`}
+              // Key dari kode milik kegiatan, bukan dari indikator yang mungkin belum dimuat: key kembar
+              // (`id:undefined`) membuat React meninggalkan baris lama yang tidak ikut terfilter
+              key={`${k.id}:${indikatorId ?? 'tanpa-indikator'}`}
               to={`/repositori-bukti-dukung/${k.id}`}
               className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white px-7 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md"
             >
@@ -113,8 +127,8 @@ function RepositoriBukti() {
                     |
                   </span>
                   <span>
-                    {indikator ? `Indikator ${indikator.nomor} : ` : 'Indikator : '}
-                    <span className="font-medium">{indikator?.nama ?? 'Belum dipetakan'}</span>
+                    {indikator ? `Indikator ${indikator.nomor} : ` : indikatorId ? `Indikator ${indikatorId}` : 'Indikator : '}
+                    {(indikator || !indikatorId) && <span className="font-medium">{indikator?.nama ?? 'Belum dipetakan'}</span>}
                   </span>
                 </span>
               </span>

@@ -6,6 +6,15 @@ export const WARNA = ['#b57fd4', '#d47f81', '#7fa7d4', '#eef281']
 // Tanggal lokal 'YYYY-MM-DD' (format sv-SE = ISO); string ISO aman dibandingkan dengan < dan >
 export const toISODate = (date) => date.toLocaleDateString('sv-SE')
 
+// Waktu log dd/mm/yyyy hh:mm:ss WIB (standar aplikasi Pemkot Bogor), apa pun zona waktu perangkatnya
+const BAGIAN_WAKTU = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta',
+})
+export function formatWaktuLog(value) {
+  const b = Object.fromEntries(BAGIAN_WAKTU.formatToParts(new Date(value)).map((p) => [p.type, p.value]))
+  return `${b.day}/${b.month}/${b.year} ${b.hour}:${b.minute}:${b.second}`
+}
+
 export function statusOf(kegiatan, today = toISODate(new Date())) {
   if (today < kegiatan.mulai) return 'Belum Mulai'
   if (today > kegiatan.selesai) return 'Selesai'
@@ -20,19 +29,11 @@ export function agendaTerdekat(list, today, limit = 4) {
     .slice(0, limit)
 }
 
-// Key localStorage untuk useStore
-// ponytail: data disimpan di localStorage browser; pindahkan ke API Laravel saat endpoint-nya siap
+// Key localStorage untuk useStore. Data resmi (kegiatan, bukti, level, skor) selalu dari API;
+// yang di browser hanya salinan daftar periode dan preferensi per perangkat
 export const KEYS = {
-  kegiatan: 'epss.rencana-kegiatan',
-  periode: 'epss.periode',
+  periode: 'epss.periode', // salinan GET periode supaya tampil seketika saat halaman dimuat ulang
   periodeAktif: 'epss.periode-aktif',
-  bukti: 'epss.bukti', // { 'kegiatanId:indikatorId': { checked, status, level, catatan } }
-  berkas: 'epss.berkas', // { kegiatanId: [{ id, nama, ukuran, tanggal, oleh }] }
-  levelIndikator: 'epss.level-indikator', // { indikatorId: level terverifikasi }
-  snapshot: 'epss.snapshot',
-  notifDibaca: 'epss.notif-dibaca',
-  pengingat: 'epss.pengingat',
-  users: 'epss.akun', // akun dari POST /api/users; key baru supaya akun lama yang hanya ada di browser tidak ikut tampil
 }
 
 export const SEED_PERIODE = [
@@ -48,6 +49,40 @@ export function wajibGantiPassword(user, now = new Date()) {
   kedaluwarsa.setFullYear(kedaluwarsa.getFullYear() + 1)
   return now >= kedaluwarsa
 }
+
+// Sama dengan Password::defaults() di backend (AppServiceProvider): min 8, huruf besar+kecil, angka, simbol
+export const SYARAT_PASSWORD = [
+  ['Terdiri dari minimal 8 karakter', (p) => p.length >= 8],
+  ['Mengandung huruf besar (A-Z)', (p) => /\p{Lu}/u.test(p)],
+  ['Mengandung huruf kecil (a-z)', (p) => /\p{Ll}/u.test(p)],
+  ['Mengandung angka (0-9)', (p) => /\p{N}/u.test(p)],
+  ['Mengandung simbol (contoh: ! @ # ?)', (p) => /[\p{P}\p{S}]/u.test(p)],
+]
+
+// Kekuatan password untuk meter di form: 0 = kosong, 1 lemah, 2 sedang, 3 kuat, 4 sangat kuat.
+// Kuat = semua syarat terpenuhi; sangat kuat = itu ditambah panjang minimal 12 karakter.
+export const KEKUATAN_PASSWORD = ['', 'Lemah', 'Sedang', 'Kuat', 'Sangat kuat']
+export function kekuatanPassword(p) {
+  if (!p) return 0
+  const terpenuhi = SYARAT_PASSWORD.filter(([, cek]) => cek(p)).length
+  if (terpenuhi === SYARAT_PASSWORD.length) return p.length >= 12 ? 4 : 3
+  return terpenuhi >= 3 ? 2 : 1
+}
+
+// Output yang ditargetkan dikelompokkan per indikator tertaut (urutan indikator dipertahankan).
+// Satu output bisa berlaku untuk beberapa indikator (o.indikatorIds), jadi muncul di setiap grupnya.
+// Output yang tidak punya satu pun indikator tertaut masuk grup terakhir { indikator: null }, yang hanya muncul bila ada isinya.
+// Indeks asli disimpan supaya form bisa mengubah/menghapus item yang tepat.
+export function kelompokOutput(output, indikator) {
+  const grup = indikator.map((i) => ({ indikator: i, output: [] }))
+  const byId = new Map(grup.map((g) => [g.indikator.id, g]))
+  const lepas = []
+  output.forEach((o, index) => {
+    const milik = (o.indikatorIds ?? []).map((id) => byId.get(id)).filter(Boolean)
+    for (const g of milik.length ? milik : [{ output: lepas }]) g.output.push({ ...o, index })
+  })
+  return lepas.length ? [...grup, { indikator: null, output: lepas }] : grup
+}
 export const SEED_PENGINGAT = [1, 7, 14, 30]
 export const EMPTY_OBJECT = {}
 export const EMPTY_LIST = []
@@ -55,7 +90,8 @@ export const EMPTY_LIST = []
 export const periodeLabel = (p) => `${p.tahun1} - ${p.tahun2} (${p.terkunci ? 'Terkunci' : 'Aktif'})`
 
 export const LEVELS = ['Rintisan', 'Terkelola', 'Terstandarisasi', 'Terpadu', 'Optimum']
-export const levelLabel = (level) => (level ? `Level ${level} (${LEVELS[level - 1]})` : 'Belum terverifikasi')
+// Tanpa level terverifikasi = Level 1, dasar yang otomatis dipenuhi semua indikator
+export const levelLabel = (level = 1) => `Level ${level} (${LEVELS[level - 1]})`
 
 // Kriteria & checklist bawaan tiap level; indikator boleh menimpa lewat `levels`
 const DEFAULT_LEVELS = [
@@ -180,7 +216,7 @@ export const bobotDomain = (domain) => domain.indikator.reduce((sum, i) => sum +
 // Indikator satu baris per indikator; aspek & domain di tengah anak-anaknya;
 // kegiatan sedekat mungkin dengan indikatornya tanpa bertumpuk
 export const PETA = { kolom: 290, baris: 76 }
-export function petaRelasi(kegiatan, bukti) {
+export function petaRelasi(kegiatan, indikatorList = INDIKATOR, domains = DOMAINS) {
   const nodes = []
   const edges = []
   const node = (id, kolom, y, jenis, label, data) => nodes.push({ id, position: { x: kolom * PETA.kolom, y }, data: { jenis, label, kolom, ...data } })
@@ -188,7 +224,7 @@ export function petaRelasi(kegiatan, bukti) {
   const tengah = (ys) => (Math.min(...ys) + Math.max(...ys)) / 2
 
   const aspek = new Map() // id node → { domain, nama, ys }
-  INDIKATOR.forEach((i, n) => {
+  indikatorList.forEach((i, n) => {
     const id = `a:${i.domain.id}:${i.aspek}`
     if (!aspek.has(id)) aspek.set(id, { domain: i.domain, nama: i.aspek, ys: [] })
     aspek.get(id).ys.push(n * PETA.baris)
@@ -203,21 +239,22 @@ export function petaRelasi(kegiatan, bukti) {
     domain.set(a.domain, [...(domain.get(a.domain) ?? []), y])
   }
   for (const [d, ys] of domain) {
-    node(`d:${d.id}`, 0, tengah(ys), 'domain', d.nama, { chip: `Domain ${DOMAINS.indexOf(d) + 1}`, info: `${ys.length} aspek · ${d.indikator.length} indikator` })
+    node(`d:${d.id}`, 0, tengah(ys), 'domain', d.nama, { chip: `Domain ${d.kode ?? domains.indexOf(d) + 1}`, info: `${ys.length} aspek · ${d.indikator.length} indikator` })
   }
 
-  // Baris indikator tiap kegiatan; kegiatan tanpa indikator (Math.min() = Infinity) di paling bawah
-  const baris = Object.fromEntries(INDIKATOR.map((i, n) => [i.id, n]))
-  const terkait = (k) => Object.values(bukti).filter((b) => b.kegiatanId === k.id && b.indikatorId in baris)
+  // Baris indikator tiap kegiatan berasal dari pemetaan rencana, bukan dari ajuan bukti.
+  // Kegiatan yang belum punya ajuan tetap harus terlihat terhubung ke indikatornya.
+  const baris = Object.fromEntries(indikatorList.map((i, n) => [i.id, n]))
+  const terkait = (k) => (k.indikatorIds ?? []).map((id) => baris[id]).filter(Number.isInteger)
   let yBebas = 0
   kegiatan
-    .map((k) => ({ k, rows: terkait(k).map((b) => baris[b.indikatorId]) }))
+    .map((k) => ({ k, rows: terkait(k) }))
     .sort((a, b) => Math.min(...a.rows) - Math.min(...b.rows))
     .forEach(({ k, rows }) => {
       const y = Math.max(yBebas, rows.length ? tengah(rows) * PETA.baris : 0)
       yBebas = y + PETA.baris
       node(`k:${k.id}`, 3, y, 'kegiatan', k.nama, { chip: statusOf(k), info: k.opd, kegiatan: k })
-      for (const row of rows) edge(`i:${INDIKATOR[row].id}`, `k:${k.id}`)
+      for (const row of rows) edge(`i:${indikatorList[row].id}`, `k:${k.id}`)
     })
   return { nodes, edges }
 }
@@ -254,7 +291,7 @@ export function terhubung(edges, id) {
   return hasil
 }
 
-// Indikator yang belum diverifikasi dihitung level 1 (Rintisan)
+// Indikator tanpa level terverifikasi dihitung level 1 (Rintisan)
 export function hitungIps(indikator, levels) {
   let total = 0
   let bobot = 0
@@ -263,6 +300,21 @@ export function hitungIps(indikator, levels) {
     bobot += i.bobot
   }
   return bobot ? total / bobot : 0
+}
+
+// Riwayat skor IPS satu periode: satu titik tiap ajuan diverifikasi terpenuhi, terbaru dulu.
+// Diturunkan dari ajuan di server, jadi sama di semua perangkat
+export function riwayatIps(ajuan, indikatorList) {
+  const nomor = Object.fromEntries(indikatorList.map((i) => [i.id, i.nomor]))
+  const terverifikasi = ajuan.filter((b) => b.status === 'terverifikasi' && b.diverifikasi).sort((a, b) => a.diverifikasi.localeCompare(b.diverifikasi))
+  return terverifikasi
+    .map((b, n) => ({
+      id: b.id,
+      waktu: b.diverifikasi,
+      nilai: hitungIps(indikatorList, levelIndikator(terverifikasi.slice(0, n + 1))),
+      perubahan: `Indikator ${nomor[b.indikatorId] ?? b.indikatorId} Level ${b.level} terverifikasi`,
+    }))
+    .reverse()
 }
 
 // Predikat IPS sesuai Peraturan BPS No 3/2022
@@ -277,14 +329,48 @@ export const PREDIKAT_BATAS = [
 
 export const predikat = (ips) => PREDIKAT_BATAS.find(([batas]) => ips >= batas)?.[1] ?? 'Kurang'
 
-// Verifikasi berjenjang: level terpenuhi = jumlah level berurutan dari level 1 yang semua syaratnya dicentang
-export function levelTerpenuhi(levels, checked = {}) {
-  let level = 0
-  while (level < levels.length && levels[level].syarat.every((_, i) => checked[level + 1]?.[i])) level++
-  return level
+// Level indikator dari ajuan terverifikasi: tiap ajuan memenuhi satu level (level target kegiatannya).
+// Level 1 otomatis terpenuhi, verifikasi mulai dari level 2 dan berjenjang tanpa celah:
+// level 2 dan 4 terpenuhi → level 2; setelah level 3 terpenuhi → level 4.
+// Hanya indikator di atas level 1 yang masuk hasil (pemakai memperlakukan yang tidak ada sebagai level 1)
+export function levelIndikator(ajuan) {
+  const terpenuhi = {}
+  for (const b of ajuan) {
+    if (b.status === 'terverifikasi' && b.level) (terpenuhi[b.indikatorId] ??= new Set()).add(b.level)
+  }
+  const hasil = {}
+  for (const [id, set] of Object.entries(terpenuhi)) {
+    let level = 1
+    while (set.has(level + 1)) level++
+    if (level > 1) hasil[id] = level
+  }
+  return hasil
 }
 
 export const buktiKey = (kegiatanId, indikatorId) => `${kegiatanId}:${indikatorId}`
+
+// Bukti dukung yang masih harus diunggah operator: pasangan kegiatan–indikator di kegiatan yang ia PIC-i,
+// berstatus Belum Unggah (belum ada ajuan = draft) atau Perlu Perbaikan. Sama dengan baris di Unggah Bukti Dukung
+export function buktiPerluUnggah(kegiatan, bukti, userId) {
+  const hasil = { belum: 0, perbaikan: 0 }
+  for (const k of kegiatan) {
+    if (k.pic_user_id !== userId) continue
+    for (const id of k.indikatorIds) {
+      const status = bukti[buktiKey(k.id, id)]?.status ?? 'draft'
+      if (status === 'draft') hasil.belum++
+      else if (status === 'perbaikan') hasil.perbaikan++
+    }
+  }
+  return { ...hasil, total: hasil.belum + hasil.perbaikan }
+}
+
+// Ajuan indikator yang didukung satu berkas (f.indikatorIds = id API; kunci ajuan = kode indikator)
+export const ajuanBerkas = (f, kegiatan, bukti) =>
+  (f.indikatorIds ?? [])
+    .map((id) => kegiatan.indikator?.find((i) => i.id === id)?.kode)
+    .filter((kode) => kode != null)
+    .map((kode) => bukti[buktiKey(kegiatan.id, String(kode))])
+    .filter(Boolean)
 
 export function statusKegiatan(kegiatan, bukti, jumlahBerkas, today) {
   if (bukti.length > 0 && bukti.every((b) => b.status === 'terverifikasi')) return 'Terverifikasi'
@@ -423,18 +509,18 @@ export const formatUkuran = (byte) => `${(byte / 1024 / 1024).toFixed(1)} MB`
 export const metaBerkas = (f) => `Ukuran: ${formatUkuran(f.ukuran)}  •  Diunggah: ${formatTanggal(f.tanggal)} oleh ${f.oleh}`
 
 // Rekap LKE per indikator sebagai CSV (pemisah ";" agar langsung terbaca Excel berbahasa Indonesia)
-export function lkeCsv(levels, bukti, berkas, namaKegiatan) {
+export function lkeCsv(levels, bukti, berkas, namaKegiatan, indikatorList = INDIKATOR) {
   const sel = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`
   const header = ['No', 'Domain', 'Indikator', 'Bobot (%)', 'Level Terverifikasi', 'Tingkat Kematangan', 'Jumlah Bukti Dukung', 'Kegiatan Tertaut', 'Catatan Verifikator']
-  const rows = INDIKATOR.map((i) => {
+  const rows = indikatorList.map((i) => {
     const daftar = Object.values(bukti).filter((b) => b.indikatorId === i.id)
     return [
       i.nomor,
       `Domain ${i.domainNomor} - ${i.domain.nama}`,
       i.nama,
       i.bobot,
-      levels[i.id] ?? '',
-      levels[i.id] ? LEVELS[levels[i.id] - 1] : 'Belum terverifikasi',
+      levels[i.id] ?? 1,
+      LEVELS[(levels[i.id] ?? 1) - 1],
       jumlahBukti(bukti, berkas, i.id),
       daftar.map((b) => namaKegiatan[b.kegiatanId]).filter(Boolean).join(', '),
       daftar.map((b) => b.catatan).filter(Boolean).join(' | '),

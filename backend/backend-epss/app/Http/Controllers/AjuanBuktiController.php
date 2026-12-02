@@ -8,9 +8,11 @@ use App\Http\Requests\Evidence\VerifyAjuanBuktiRequest;
 use App\Http\Resources\AjuanBuktiResource;
 use App\Models\AjuanBukti;
 use App\Models\IndikatorEPSS;
+use App\Models\KegiatanIndikator;
 use App\Models\PeriodeEvaluasi;
 use App\Models\RencanaKegiatan;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -21,6 +23,7 @@ class AjuanBuktiController extends Controller
     public function index(PeriodeEvaluasi $periode): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', AjuanBukti::class);
+        Gate::authorize('view', $periode);
 
         $ajuan = AjuanBukti::query()
             ->with([
@@ -44,21 +47,21 @@ class AjuanBuktiController extends Controller
         RencanaKegiatan $rencanaKegiatan,
         IndikatorEPSS $indikator
     ): JsonResponse {
-        abort_unless(
-            $rencanaKegiatan->indikatorMappings()
-                ->where('indikator_id', $indikator->id)
-                ->exists(),
-            404,
-            'Indikator tidak dipetakan ke kegiatan ini.'
-        );
+        $level = $rencanaKegiatan->indikatorMappings()
+            ->where('indikator_id', $indikator->id)
+            ->value('level');
+
+        abort_if($level === null, 404, 'Indikator tidak dipetakan ke kegiatan ini.');
 
         $validated = $request->validated();
         $actorId = $request->user()->id;
+        $this->pastikanHanyaLevelTarget($validated['checklist'], $level);
 
         $ajuan = DB::transaction(function () use (
             $rencanaKegiatan,
             $indikator,
             $validated,
+            $level,
             $actorId
         ): AjuanBukti {
             $ajuan = AjuanBukti::query()
@@ -80,14 +83,26 @@ class AjuanBuktiController extends Controller
             $ajuan->checklist = $validated['checklist'];
 
             if ($validated['ajukan']) {
-                // ponytail: kelengkapan persyaratan level 1 masih diperiksa di frontend;
-                // pindahkan ke sini saat persyaratan_bukti dipakai frontend
+                // Verifikator hanya melihat berkas yang tertaut ke indikator ini, jadi syaratnya per indikator
                 abort_unless(
                     $rencanaKegiatan->dokumenBukti()
                         ->where('is_current', true)
+                        ->whereHas('indikator', fn ($query) => $query->whereKey($indikator->id))
                         ->exists(),
                     422,
-                    'Unggah minimal satu berkas bukti dukung sebelum mengajukan verifikasi.'
+                    "Unggah minimal satu berkas bukti dukung untuk Indikator {$indikator->kode} sebelum mengajukan verifikasi."
+                );
+
+                // Setiap output yang ditargetkan untuk indikator ini harus sudah punya berkas versi terbaru
+                $belumDiunggah = $rencanaKegiatan->outputDiharapkan()
+                    ->whereHas('indikator', fn ($query) => $query->whereKey($indikator->id))
+                    ->whereDoesntHave('dokumen', fn ($query) => $query->where('is_current', true))
+                    ->orderBy('urutan')
+                    ->pluck('judul');
+                abort_if(
+                    $belumDiunggah->isNotEmpty(),
+                    422,
+                    "Unggah berkas untuk semua output yang ditargetkan Indikator {$indikator->kode} sebelum mengajukan verifikasi. Belum diunggah: {$belumDiunggah->join(', ')}."
                 );
 
                 $ajuan->status = StatusAjuanBukti::MENUNGGU;
@@ -105,17 +120,25 @@ class AjuanBuktiController extends Controller
         ))->response();
     }
 
-    // Verifikator: setujui dengan level, atau kembalikan ke operator dengan catatan
+    // Verifikator: setujui (level = level target pemetaan), atau kembalikan ke operator dengan catatan
     public function verify(
         VerifyAjuanBuktiRequest $request,
         AjuanBukti $ajuanBukti
     ): JsonResponse {
         $validated = $request->validated();
         $actorId = $request->user()->id;
+        $level = KegiatanIndikator::query()
+            ->where('kegiatan_id', $ajuanBukti->kegiatan_id)
+            ->where('indikator_id', $ajuanBukti->indikator_id)
+            ->value('level');
+
+        abort_if($level === null, 409, 'Indikator ini sudah tidak dipetakan ke kegiatannya.');
+        $this->pastikanHanyaLevelTarget($validated['checklist'], $level);
 
         $ajuan = DB::transaction(function () use (
             $ajuanBukti,
             $validated,
+            $level,
             $actorId
         ): AjuanBukti {
             $ajuan = AjuanBukti::query()
@@ -132,7 +155,7 @@ class AjuanBuktiController extends Controller
 
             $ajuan->status = StatusAjuanBukti::from($validated['keputusan']);
             $ajuan->checklist = $validated['checklist'];
-            $ajuan->level = $disetujui ? $validated['level'] : null;
+            $ajuan->level = $disetujui ? $level : null;
             $ajuan->catatan = $disetujui ? null : trim($validated['catatan']);
             $ajuan->diverifikasi_oleh = $actorId;
             $ajuan->diverifikasi_pada = now();
@@ -144,5 +167,46 @@ class AjuanBuktiController extends Controller
         return (new AjuanBuktiResource(
             $ajuan->refresh()->load(['indikator:id,kode', 'pengaju:id,name', 'verifikator:id,name'])
         ))->response();
+    }
+
+    // Verifikator: cabut status terverifikasi, ajuan kembali ke operator sebagai perbaikan dengan alasan
+    public function revoke(Request $request, AjuanBukti $ajuanBukti): JsonResponse
+    {
+        Gate::forUser($request->user())->authorize('verify', $ajuanBukti);
+        $catatan = trim($request->validate(['catatan' => ['required', 'string', 'max:2000']])['catatan']);
+
+        $ajuan = DB::transaction(function () use ($ajuanBukti, $catatan, $request): AjuanBukti {
+            $ajuan = AjuanBukti::query()->lockForUpdate()->findOrFail($ajuanBukti->id);
+
+            abort_if(
+                $ajuan->status !== StatusAjuanBukti::TERVERIFIKASI,
+                409,
+                'Hanya ajuan terverifikasi yang dapat dicabut.'
+            );
+
+            // Checklist dipertahankan supaya operator tinggal memperbaiki bagian yang dicatat
+            $ajuan->status = StatusAjuanBukti::PERBAIKAN;
+            $ajuan->level = null;
+            $ajuan->catatan = $catatan;
+            $ajuan->diverifikasi_oleh = $request->user()->id;
+            $ajuan->diverifikasi_pada = now();
+            $ajuan->save();
+
+            return $ajuan;
+        });
+
+        return (new AjuanBuktiResource(
+            $ajuan->refresh()->load(['indikator:id,kode', 'pengaju:id,name', 'verifikator:id,name'])
+        ))->response();
+    }
+
+    // Checklist hanya boleh berisi level yang ditargetkan verifikator untuk kegiatan ini
+    private function pastikanHanyaLevelTarget(array $checklist, int $level): void
+    {
+        abort_if(
+            array_diff(array_map('strval', array_keys($checklist)), [(string) $level]) !== [],
+            422,
+            "Checklist hanya boleh diisi untuk Level {$level}."
+        );
     }
 }

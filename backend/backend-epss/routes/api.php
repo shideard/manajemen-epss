@@ -2,12 +2,18 @@
 
 // Rute API aplikasi. Daftar import diurutkan alfabetis agar lolos Pint;
 // keterangan kelompok rute ada langsung di dekat grupnya masing-masing.
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserPasswordResetController;
 use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\AjuanBuktiController;
 use App\Http\Controllers\AktivasiPeriodeController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RecoveryEmailController;
+use App\Http\Controllers\ContohOutputController;
 use App\Http\Controllers\DokumenBuktiController;
+use App\Http\Controllers\EksporBuktiController;
 use App\Http\Controllers\KunciPeriodeController;
 use App\Http\Controllers\MetadataKegiatanController;
 use App\Http\Controllers\PeriodeEvaluasiController;
@@ -15,11 +21,28 @@ use App\Http\Controllers\PeriodeIndikatorController;
 use App\Http\Controllers\PilihanOpdController;
 use App\Http\Controllers\PilihanPicController;
 use App\Http\Controllers\PilihanVersiInstrumenController;
+use App\Http\Controllers\PreferensiNotifikasiController;
 use App\Http\Controllers\RencanaKegiatanController;
+use App\Http\Controllers\RencanaKegiatanLengkapController;
+use App\Http\Controllers\SyncRencanaKegiatanOutputController;
+use App\Http\Middleware\EnforceSessionAge;
+use App\Http\Middleware\RecordUserActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth:sanctum', 'active'])->group(function () {
+Route::get('/email/verify/{id}/{hash}', [RecoveryEmailController::class, 'verify'])
+    ->middleware(['signed:relative', 'throttle:6,1'])
+    ->name('verification.verify');
+
+Route::post('/password/forgot', [PasswordResetController::class, 'requestLink'])
+    ->middleware('throttle:3,10')
+    ->name('password.email');
+
+Route::post('/password/reset', [PasswordResetController::class, 'reset'])
+    ->middleware('throttle:5,10')
+    ->name('password.update');
+
+Route::middleware(['auth:sanctum', EnforceSessionAge::class, 'active', RecordUserActivity::class])->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
@@ -28,14 +51,34 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         ->middleware('throttle:5,1')
         ->name('user.password.update');
 
-    Route::middleware('password.current')->group(function () {
+    Route::put('/user/recovery-email', [RecoveryEmailController::class, 'update'])
+        ->middleware('throttle:3,10')
+        ->name('user.recovery-email.update');
+
+    Route::middleware(['verified', 'password.current'])->group(function () {
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])
+            ->name('audit-logs.index');
+
+        Route::get('/user/notifikasi', [PreferensiNotifikasiController::class, 'show'])
+            ->name('user.notifikasi.show');
+
+        Route::put('/user/notifikasi', [PreferensiNotifikasiController::class, 'update'])
+            ->name('user.notifikasi.update');
+
         Route::patch('/users/{user}/status', [
             UserStatusController::class,
             'update',
         ])->name('users.status.update');
 
+        Route::post('/users/{user}/password-reset', UserPasswordResetController::class)
+            ->middleware('throttle:5,1')
+            ->name('users.password-reset');
+
         Route::post('/users', [UserController::class, 'store'])
             ->name('users.save');
+
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
 
         Route::get('/periode-evaluasi', [
             PeriodeEvaluasiController::class,
@@ -108,6 +151,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         )->whereUuid('rencanaKegiatan')
             ->name('rencana-kegiatan.indikator.sync');
 
+        Route::get('/periode-evaluasi/{periode}/rencana-kegiatan-lengkap', RencanaKegiatanLengkapController::class
+        )->whereUuid('periode')
+            ->name('periode-evaluasi.rencana-kegiatan-lengkap');
+
         Route::get('/periode-evaluasi/{periode}/indikator', PeriodeIndikatorController::class
         )->whereUuid('periode')
             ->name('periode-evaluasi.indikator.index');
@@ -131,6 +178,30 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         )->whereUuid('rencanaKegiatan')
             ->name('rencana-kegiatan.dokumen-bukti.index');
 
+        Route::post('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti/{dokumenBukti}/tautan',
+            [DokumenBuktiController::class, 'link']
+        )->whereUuid('rencanaKegiatan')
+            ->whereUuid('dokumenBukti')
+            ->name('rencana-kegiatan.dokumen-bukti.link');
+
+        Route::delete('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti/{dokumenBukti}/tautan',
+            [DokumenBuktiController::class, 'unlink']
+        )->whereUuid('rencanaKegiatan')
+            ->whereUuid('dokumenBukti')
+            ->name('rencana-kegiatan.dokumen-bukti.unlink');
+
+        Route::put('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti/{dokumenBukti}/indikator',
+            [DokumenBuktiController::class, 'aturIndikator']
+        )->whereUuid('rencanaKegiatan')
+            ->whereUuid('dokumenBukti')
+            ->name('rencana-kegiatan.dokumen-bukti.indikator');
+
+        Route::delete('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti/{dokumenBukti}',
+            [DokumenBuktiController::class, 'destroy']
+        )->whereUuid('rencanaKegiatan')
+            ->whereUuid('dokumenBukti')
+            ->name('rencana-kegiatan.dokumen-bukti.destroy');
+
         Route::get('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti/{dokumenBukti}/download',
             [DokumenBuktiController::class, 'download']
         )->whereUuid('rencanaKegiatan')
@@ -142,6 +213,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         )->whereUuid('rencanaKegiatan')
             ->whereUuid('dokumenBukti')
             ->name('rencana-kegiatan.dokumen-bukti.revision.store');
+
+        Route::get('/periode-evaluasi/{periode}/ekspor-bukti', EksporBuktiController::class
+        )->whereUuid('periode')
+            ->name('periode-evaluasi.ekspor-bukti');
 
         Route::get('/periode-evaluasi/{periode}/ajuan-bukti',
             [AjuanBuktiController::class, 'index']
@@ -187,6 +262,28 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             'destroy',
         ])->whereUuid('metadataKegiatan')
             ->name('metadata-kegiatan.destroy');
+
+        Route::patch('/ajuan-bukti/{ajuanBukti}/cabut',
+            [AjuanBuktiController::class, 'revoke']
+        )->whereUuid('ajuanBukti')
+            ->name('ajuan-bukti.revoke');
+
+        Route::put('/rencana-kegiatan/{rencanaKegiatan}/output-diharapkan',
+            SyncRencanaKegiatanOutputController::class
+        )->whereUuid('rencanaKegiatan')
+            ->name('rencana-kegiatan.output.sync');
+
+        Route::post('/rencana-kegiatan/{rencanaKegiatan}/output-diharapkan/{output}/contoh',
+            [ContohOutputController::class, 'store']
+        )->whereUuid('rencanaKegiatan')
+            ->whereUuid('output')
+            ->name('rencana-kegiatan.output.contoh.store');
+
+        Route::get('/rencana-kegiatan/{rencanaKegiatan}/output-diharapkan/{output}/contoh',
+            [ContohOutputController::class, 'show']
+        )->whereUuid('rencanaKegiatan')
+            ->whereUuid('output')
+            ->name('rencana-kegiatan.output.contoh.show');
 
     });
 });

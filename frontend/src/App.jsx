@@ -1,9 +1,14 @@
 ﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
+import { TidakDitemukan } from './components/HalamanGalat'
 import Dashboard from './pages/Dashboard'
 import Users from './pages/Users'
+import LogAktivitas from './pages/LogAktivitas'
 import Login from './pages/Login'
+import LupaPassword from './pages/LupaPassword'
+import ResetPassword from './pages/ResetPassword'
 import GantiPassword from './pages/GantiPassword'
+import VerifikasiEmail from './pages/VerifikasiEmail'
 import PilihPeriode from './pages/PilihPeriode'
 import Notifikasi from './pages/Notifikasi'
 import PedomanIndikator from './pages/PedomanIndikator'
@@ -24,7 +29,10 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/lupa-password" element={<LupaPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/ganti-password" element={<GantiPassword />} />
+      <Route path="/verifikasi-email" element={<VerifikasiEmail />} />
       <Route element={<AppLayout bare />}>
         <Route path="/pilih-periode" element={<PilihPeriode />} />
       </Route>
@@ -45,8 +53,10 @@ function App() {
         <Route path="/pengaturan-periode" element={<PengaturanPeriode />} />
         <Route path="/pengaturan-periode/:id" element={<KonfigurasiPeriode />} />
         <Route path="/users" element={<Users />} />
+        <Route path="/log-aktivitas" element={<LogAktivitas />} />
       </Route>
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<TidakDitemukan />} />
     </Routes>
   )
 }

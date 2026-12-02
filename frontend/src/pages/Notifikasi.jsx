@@ -16,7 +16,7 @@ function PengaturanNotifikasi({ hariPengingat, onSave, onClose }) {
 
   return (
     <Modal title="Pengaturan Notifikasi" width={623} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2 px-7.5 pt-9.5 pb-7.5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2 px-4 pt-6 pb-6 max-sm:gap-4 sm:px-7.5 sm:pt-9.5 sm:pb-7.5">
         {SEED_PENGINGAT.map((hari) => (
           <label key={hari} className="flex items-center gap-3">
             <input type="checkbox" name="hari" value={hari} defaultChecked={hariPengingat.includes(hari)} className="size-[18px] shrink-0 accent-grey-500" />

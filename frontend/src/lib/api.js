@@ -9,6 +9,7 @@ async function send(path, method, body) {
   const form = body instanceof FormData
   return fetch(path, {
     method,
+    cache: 'no-store',
     headers: { Accept: 'application/json', ...(!form && { 'Content-Type': 'application/json' }), 'X-XSRF-TOKEN': xsrfToken() },
     body: form ? body : body && JSON.stringify(body),
   })
@@ -24,6 +25,21 @@ export async function unduh(path) {
   return res.blob()
 }
 
+// Buka berkas terlindungi di tab baru (pratinjau); URL dicabut setelah tab sempat memuatnya.
+// PDF dan gambar tampil langsung; Word/Excel diunduh browser karena tidak bisa dirender
+export async function bukaBerkas(path) {
+  const url = URL.createObjectURL(await unduh(path))
+  window.open(url, '_blank', 'noopener')
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+// Unduh lalu simpan ke perangkat dengan nama berkas tertentu
+export async function unduhBerkas(path, nama) {
+  const url = URL.createObjectURL(await unduh(path))
+  Object.assign(document.createElement('a'), { href: url, download: nama }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
 export async function api(path, { method = 'GET', body } = {}) {
   if (method !== 'GET' && !xsrfToken()) await fetch('/sanctum/csrf-cookie')
 
@@ -36,7 +52,8 @@ export async function api(path, { method = 'GET', body } = {}) {
 
   const data = res.status === 204 ? null : await res.json().catch(() => null)
   if (!res.ok) {
-    const error = new Error(data?.message ?? 'Terjadi kesalahan, coba lagi.')
+    const fieldMessage = data?.errors && Object.values(data.errors).flat()[0]
+    const error = new Error(fieldMessage ?? data?.message ?? 'Terjadi kesalahan, coba lagi.')
     error.status = res.status
     error.errors = data?.errors
     throw error

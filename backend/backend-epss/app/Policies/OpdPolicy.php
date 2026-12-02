@@ -13,6 +13,6 @@ class OpdPolicy
             && in_array($user->role, [
                 UserRole::VERIFIKATOR,
                 UserRole::OPERATOR,
-            ], true);
+                ], true);
     }
 }
