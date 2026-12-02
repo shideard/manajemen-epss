@@ -108,7 +108,13 @@ function Topbar() {
       >
         <span className="relative size-[25px]">
           <img src={bellIcon} alt="" width={25} height={25} />
-          {belumDibaca === 0 && <span className="absolute top-[1.5px] left-[15.5px] size-[9px] rounded-full bg-white" />}
+          {/* Titik merah bawaan ikon selalu ditutup; diganti angka jumlah notifikasi belum dibaca */}
+          <span className="absolute top-[1.5px] left-[15.5px] size-[9px] rounded-full bg-white" />
+          {belumDibaca > 0 && (
+            <span aria-hidden className="absolute -top-2 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-lime-300 px-1 text-caption font-semibold text-grey-500 ring-2 ring-white">
+              {belumDibaca > 99 ? '99+' : belumDibaca}
+            </span>
+          )}
         </span>
       </button>
 
@@ -122,6 +128,9 @@ function Topbar() {
           <p className="flex items-center gap-2.5 text-body font-semibold text-lime-300">
             <img src={bellLime} alt="" width={19} height={19} />
             Notifikasi
+            {belumDibaca > 0 && (
+              <span className="rounded-full bg-lime-300 px-2 py-0.5 text-small font-medium text-grey-500">{belumDibaca} belum dibaca</span>
+            )}
           </p>
           <button type="button" popoverTarget="notif-popover" popoverTargetAction="hide" aria-label="Tutup notifikasi">
             <img src={closeLime} alt="" width={24} height={24} />
