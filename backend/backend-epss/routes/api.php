@@ -1,39 +1,26 @@
 <?php
 
+// Rute API aplikasi. Daftar import diurutkan alfabetis agar lolos Pint;
+// keterangan kelompok rute ada langsung di dekat grupnya masing-masing.
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserStatusController;
+use App\Http\Controllers\AjuanBuktiController;
+use App\Http\Controllers\AktivasiPeriodeController;
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\DokumenBuktiController;
+use App\Http\Controllers\KunciPeriodeController;
+use App\Http\Controllers\MetadataKegiatanController;
+use App\Http\Controllers\PeriodeEvaluasiController;
+use App\Http\Controllers\PeriodeIndikatorController;
+use App\Http\Controllers\PilihanOpdController;
+use App\Http\Controllers\PilihanPicController;
+use App\Http\Controllers\PilihanVersiInstrumenController;
+use App\Http\Controllers\RencanaKegiatanController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// user
-use App\Http\Controllers\Admin\UserStatusController;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Auth\PasswordController;
-
-// versi isntrumen + periode evaluasi
-use App\Http\Controllers\PeriodeEvaluasiController;
-use App\Http\Controllers\AktivasiPeriodeController;
-use App\Http\Controllers\PilihanVersiInstrumenController;
-use App\Http\Controllers\KunciPeriodeController;
-
-// opd
-use App\Http\Controllers\PilihanOpdController;
-use App\Http\Controllers\PilihanPicController;
-
-// rencana kegiatan
-use App\Http\Controllers\RencanaKegiatanController;
-use Illuminate\Http\Response;
-use App\Http\Controllers\PeriodeIndikatorController;
-
-// dokumen bukti
-use App\Http\Controllers\DokumenBuktiController;
-
-// ajuan & verifikasi bukti
-use App\Http\Controllers\AjuanBuktiController;
-
-// metadata statistik sektoral (MS-Keg/MS-Var/MS-Ind)
-use App\Http\Controllers\MetadataKegiatanController;
-
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
-    Route::get('/user', function(Request $request){
+    Route::get('/user', function (Request $request) {
         return $request->user();
     });
 
@@ -48,7 +35,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         ])->name('users.status.update');
 
         Route::post('/users', [UserController::class, 'store'])
-        ->name('users.save');
+            ->name('users.save');
 
         Route::get('/periode-evaluasi', [
             PeriodeEvaluasiController::class,
@@ -66,111 +53,111 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         ])->name('periode-evaluasi.management.index');
 
         Route::patch('/periode-evaluasi/{periode}/aktivasi',
-        AktivasiPeriodeController::class
+            AktivasiPeriodeController::class
         )->name('periode-evaluasi.activate');
 
         Route::get('/pilihan/versi-instrumen',
-        PilihanVersiInstrumenController::class
+            PilihanVersiInstrumenController::class
         )->name('pilihan.versi-instrumen');
 
         Route::patch('/periode-evaluasi/{periode}/kunci',
-        KunciPeriodeController::class
+            KunciPeriodeController::class
         )->name('periode-evaluasi.lock');
-    
+
         Route::get('/periode-evaluasi/{periode}', [
-        PeriodeEvaluasiController::class,
-        'show',
+            PeriodeEvaluasiController::class,
+            'show',
         ])->whereUuid('periode')
-        ->name('periode-evaluasi.show');
+            ->name('periode-evaluasi.show');
 
         Route::patch('/periode-evaluasi/{periode}', [
-        PeriodeEvaluasiController::class,
-        'update',
+            PeriodeEvaluasiController::class,
+            'update',
         ])->whereUuid('periode')
-        ->name('periode-evaluasi.update');
+            ->name('periode-evaluasi.update');
 
-        Route::get('/pilihan/opd', 
-        PilihanOpdController::class)
-        ->name('pilihan.opd');
+        Route::get('/pilihan/opd',
+            PilihanOpdController::class)
+            ->name('pilihan.opd');
 
-        Route::get('/pilihan/pic', 
-        PilihanPicController::class)
-        ->name('pilihan.pic');
+        Route::get('/pilihan/pic',
+            PilihanPicController::class)
+            ->name('pilihan.pic');
 
         Route::post('/rencana-kegiatan', [
-        RencanaKegiatanController::class,
-        'store',
+            RencanaKegiatanController::class,
+            'store',
         ])->name('rencana-kegiatan.store');
 
         Route::get('/rencana-kegiatan', [RencanaKegiatanController::class, 'index']);
 
         Route::get('/rencana-kegiatan/{rencanaKegiatan}', [
-        RencanaKegiatanController::class,
-        'show',
+            RencanaKegiatanController::class,
+            'show',
         ])->whereUuid('rencanaKegiatan')
-        ->name('rencana-kegiatan.show');
+            ->name('rencana-kegiatan.show');
 
         Route::patch('/rencana-kegiatan/{rencanaKegiatan}', [
-        RencanaKegiatanController::class,
-        'update',
+            RencanaKegiatanController::class,
+            'update',
         ])->whereUuid('rencanaKegiatan')
-        ->name('rencana-kegiatan.update');
+            ->name('rencana-kegiatan.update');
 
         Route::put('/rencana-kegiatan/{rencanaKegiatan}/indikator',
-        [RencanaKegiatanController::class, 'syncIndikator']
+            [RencanaKegiatanController::class, 'syncIndikator']
         )->whereUuid('rencanaKegiatan')
-        ->name('rencana-kegiatan.indikator.sync');
+            ->name('rencana-kegiatan.indikator.sync');
 
         Route::get('/periode-evaluasi/{periode}/indikator', PeriodeIndikatorController::class
         )->whereUuid('periode')
-        ->name('periode-evaluasi.indikator.index');
+            ->name('periode-evaluasi.indikator.index');
 
         Route::delete('/periode-evaluasi/{periode}', [
-            PeriodeEvaluasiController::class, 
+            PeriodeEvaluasiController::class,
             'destroy']
         )->name('periode-evaluasi.destroy');
 
         Route::delete('/rencana-kegiatan/{rencanaKegiatan}',
-        [RencanaKegiatanController::class, 'destroy']
+            [RencanaKegiatanController::class, 'destroy']
         );
 
         Route::post('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti',
-        [DokumenBuktiController::class, 'store']
+            [DokumenBuktiController::class, 'store']
         )->whereUuid('rencanaKegiatan')
-        ->name('rencana-kegiatan.dokumen-bukti.store');
+            ->name('rencana-kegiatan.dokumen-bukti.store');
 
         Route::get('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti',
-        [DokumenBuktiController::class, 'index']
+            [DokumenBuktiController::class, 'index']
         )->whereUuid('rencanaKegiatan')
-        ->name('rencana-kegiatan.dokumen-bukti.index');
+            ->name('rencana-kegiatan.dokumen-bukti.index');
 
         Route::get('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti/{dokumenBukti}/download',
-        [DokumenBuktiController::class, 'download']
+            [DokumenBuktiController::class, 'download']
         )->whereUuid('rencanaKegiatan')
-        ->whereUuid('dokumenBukti')
-        ->name('rencana-kegiatan.dokumen-bukti.download');
+            ->whereUuid('dokumenBukti')
+            ->name('rencana-kegiatan.dokumen-bukti.download');
 
         Route::post('/rencana-kegiatan/{rencanaKegiatan}/dokumen-bukti/{dokumenBukti}/versi',
-        [DokumenBuktiController::class, 'storeRevision']
+            [DokumenBuktiController::class, 'storeRevision']
         )->whereUuid('rencanaKegiatan')
-        ->whereUuid('dokumenBukti')
-        ->name('rencana-kegiatan.dokumen-bukti.revision.store');
+            ->whereUuid('dokumenBukti')
+            ->name('rencana-kegiatan.dokumen-bukti.revision.store');
 
         Route::get('/periode-evaluasi/{periode}/ajuan-bukti',
-        [AjuanBuktiController::class, 'index']
+            [AjuanBuktiController::class, 'index']
         )->whereUuid('periode')
-        ->name('periode-evaluasi.ajuan-bukti.index');
+            ->name('periode-evaluasi.ajuan-bukti.index');
 
         Route::put('/rencana-kegiatan/{rencanaKegiatan}/ajuan-bukti/{indikator}',
-        [AjuanBuktiController::class, 'update']
+            [AjuanBuktiController::class, 'update']
         )->whereUuid('rencanaKegiatan')
-        ->whereUuid('indikator')
-        ->name('rencana-kegiatan.ajuan-bukti.update');
+            ->whereUuid('indikator')
+            ->name('rencana-kegiatan.ajuan-bukti.update');
 
         Route::patch('/ajuan-bukti/{ajuanBukti}/verifikasi',
-        [AjuanBuktiController::class, 'verify']
+            [AjuanBuktiController::class, 'verify']
         )->whereUuid('ajuanBukti')
-        ->name('ajuan-bukti.verify');
+            ->name('ajuan-bukti.verify');
 
         // Metadata statistik sektoral: daftar, detail, simpan, ubah, hapus.
         Route::get('/metadata-kegiatan', [
@@ -187,21 +174,19 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             MetadataKegiatanController::class,
             'show',
         ])->whereUuid('metadataKegiatan')
-        ->name('metadata-kegiatan.show');
+            ->name('metadata-kegiatan.show');
 
         Route::put('/metadata-kegiatan/{metadataKegiatan}', [
             MetadataKegiatanController::class,
             'update',
         ])->whereUuid('metadataKegiatan')
-        ->name('metadata-kegiatan.update');
+            ->name('metadata-kegiatan.update');
 
         Route::delete('/metadata-kegiatan/{metadataKegiatan}', [
             MetadataKegiatanController::class,
             'destroy',
         ])->whereUuid('metadataKegiatan')
-        ->name('metadata-kegiatan.destroy');
+            ->name('metadata-kegiatan.destroy');
 
     });
 });
-
-
