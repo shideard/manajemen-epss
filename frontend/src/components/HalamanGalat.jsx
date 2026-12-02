@@ -1,6 +1,6 @@
 import { Component, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, Compass, SearchX, TriangleAlert, Wrench } from 'lucide-react'
+import { Clock, Compass, SearchX, ShieldX, TriangleAlert, Wrench } from 'lucide-react'
 import { buttonClass } from './classes'
 import { HakCipta } from './ui'
 import SiluetBogor from './SiluetBogor'
@@ -176,5 +176,18 @@ export function SesiBerakhir({ onClose }) {
         </div>
       </div>
     </dialog>
+  )
+}
+
+// Halaman di luar menu role yang sedang login (mis. operator membuka Verifikasi): di dalam layout, dengan jalan ke berandanya
+export function AksesDitolak({ home }) {
+  return (
+    <PesanGalat
+      kode="403"
+      Ikon={ShieldX}
+      judul="Akses Ditolak"
+      pesan="Halaman ini tidak tersedia untuk peran akun Anda. Jika Anda merasa seharusnya bisa membukanya, hubungi admin aplikasi."
+      aksi={[{ label: 'Kembali ke Beranda', to: home }]}
+    />
   )
 }

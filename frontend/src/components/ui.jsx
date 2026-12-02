@@ -419,10 +419,13 @@ export function Memuat({ dari, layar = false, bentuk = 'dashboard' }) {
   const loading = dari.some((d) => d.loading)
   if (!loading && !error && !pernahSiap) setPernahSiap(true)
 
+  // Galat menutupi isi halaman seperti kerangka muat, supaya angka kosong di belakangnya (mis. IPS 0.00) tidak terbaca sebagai data
   if (error)
     return (
+      <div data-memuat className={layar ? 'fixed inset-0 z-50 grid place-items-center bg-grey2-100 p-4 font-sans' : 'absolute inset-x-0 top-0 z-10 min-h-full bg-grey2-100'}>
       <KeadaanKosong
         role="alert"
+        className={layar ? "w-full max-w-[694px]" : ""}
         // Judul & ikon mengikuti penyebabnya: tanpa koneksi, akses ditolak, atau galat lain
         Ikon={error.status === 0 ? WifiOff : error.status === 403 ? ShieldX : CloudOff}
         nada="merah"
@@ -431,6 +434,7 @@ export function Memuat({ dari, layar = false, bentuk = 'dashboard' }) {
         // ponytail: muat ulang seluruh halaman; ganti dengan refetch per hook kalau hook punya refresh
         aksi={error.status === 403 ? { label: 'Kembali ke Beranda', to: '/' } : { label: 'Coba lagi', onClick: () => window.location.reload() }}
       />
+      </div>
     )
   if (!loading) return null
   if (layar)

@@ -7,7 +7,7 @@ import { menuPathsForRole, ROLES } from '../../config/menu'
 import { useAuth } from '../../lib/store'
 import { wajibGantiPassword } from '../../lib/epss'
 import { HakCipta, Memuat, Toaster } from '../ui'
-import { BatasGalat, Pemeliharaan, SesiBerakhir } from '../HalamanGalat'
+import { AksesDitolak, BatasGalat, Pemeliharaan, SesiBerakhir } from '../HalamanGalat'
 import { dengarGalatApi } from '../../lib/api'
 import { useConfirm } from '../useConfirm'
 import { buttonClass } from '../classes'
@@ -16,6 +16,8 @@ import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
 // Halaman tanpa menu sidebar yang boleh dibuka semua role
 const COMMON_PATHS = ['/notifikasi', '/pilih-periode']
 const RINGKAS_KEY = 'epss.sidebar-ringkas'
+// Path yang dibuka aplikasi sendiri setelah login/ganti password/"/", bukan dipilih pengguna
+const TUJUAN_OTOMATIS = ['/dashboard', '/pilih-periode']
 
 // bare = tanpa sidebar & topbar (halaman Pilih Periode)
 function AppLayout({ bare = false }) {
@@ -112,14 +114,17 @@ function AppLayout({ bare = false }) {
   // Superadmin hanya kelola pengguna: tidak bekerja per periode dan tidak menerima pengingat kegiatan
   const superadmin = user.role === ROLES.SUPER_ADMIN_BIDANG
   const allowed = [...menuPaths, ...(superadmin ? [] : COMMON_PATHS)].some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`))
-  if (!allowed) return <Navigate to={menuPaths[0]} replace />
+  // Halaman tujuan otomatis (setelah login / buka "/") yang bukan milik role ini → alihkan diam-diam ke berandanya
+  // (mis. superadmin tidak punya Dasbor & Pilih Periode). Halaman lain di luar menu → tampilkan Akses Ditolak.
+  if (!allowed && TUJUAN_OTOMATIS.includes(location.pathname)) return <Navigate to={menuPaths[0]} replace />
+  const isi = allowed ? null : <AksesDitolak home={menuPaths[0]} />
 
   if (bare) {
     return (
       <main className="group/main relative flex min-h-screen flex-col bg-grey2-100 px-4 py-25.5 font-sans sm:px-10 xl:px-15">
         <div className="stagger relative">
           <BatasGalat>
-            <Outlet context={{ user, home: menuPaths[0] }} />
+            {isi ?? <Outlet context={{ user, home: menuPaths[0] }} />}
           </BatasGalat>
         </div>
         <HakCipta className="relative mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
@@ -168,7 +173,7 @@ function AppLayout({ bare = false }) {
         <div key={location.pathname} id="konten" tabIndex={-1} className="stagger relative mt-7 outline-none">
           {/* Galat satu halaman tidak menghilangkan sidebar; pindah halaman (key berubah) memulihkannya */}
           <BatasGalat>
-            <Outlet context={{ user, setPanelKanan }} />
+            {isi ?? <Outlet context={{ user, setPanelKanan }} />}
           </BatasGalat>
         </div>
         {/* mt-auto: selalu di dasar layar. Selama kerangka muat (data-memuat) tampil, disembunyikan tapi tetap memakan tempat */}
