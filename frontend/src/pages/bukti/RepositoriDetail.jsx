@@ -367,7 +367,18 @@ function RepositoriDetail() {
                   </p>
                   {perbaikan && (
                     <Notice tone="red" className="m-4 mb-0 text-small">
-                      {catatan ? `Catatan verifikator: ${catatan}` : 'Ajuan indikator ini dikembalikan verifikator.'} Unggah ulang berkas yang sesuai, lalu ajukan kembali verifikasi.
+                      {catatan ? (
+                        <>
+                          Catatan verifikator: {catatan}
+                          <br />
+                        </>
+                      ) : (
+                        <>
+                          Ajuan indikator ini dikembalikan verifikator.
+                          <br />
+                        </>
+                      )}
+                      Unggah ulang berkas yang sesuai, lalu ajukan kembali verifikasi.
                     </Notice>
                   )}
                   <ul>

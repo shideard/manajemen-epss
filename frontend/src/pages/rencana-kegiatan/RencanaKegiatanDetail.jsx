@@ -102,7 +102,7 @@ function RencanaKegiatanDetailVerifikator() {
           {!indikator.length && !k.output?.length && <p className="text-small text-grey-200">Belum ada indikator yang dipetakan ke kegiatan ini.</p>}
           {kelompokOutput(k.output ?? [], indikator).map(({ indikator: item, output: milik }) => (
             <div key={item?.id ?? 'tanpa-indikator'} className="overflow-hidden rounded-md border border-grey-75">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-grey2-75 px-5 py-3 text-small">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-grey-400 px-5 py-3 text-small text-white">
                 {item ? (
                   <>
                     <span className="font-medium">Indikator {item.kode}: {item.nama}</span>
@@ -113,7 +113,7 @@ function RencanaKegiatanDetailVerifikator() {
               {milik.length ? (
                 <ul className="flex flex-col gap-2 px-5 py-4">
                   {milik.map((output) => (
-                    <li key={output.id} className="flex min-h-11 flex-col justify-center rounded-md bg-lime-300 px-5 py-2">
+                    <li key={output.id} className="flex min-h-11 flex-col justify-center rounded-md bg-lime-100 px-5 py-2">
                       <span>{output.judul}{output.jenis && <span className="text-small"> ({output.jenis})</span>}</span>
                       {item && output.indikatorIds.length > 1 && (
                         <span className="text-small text-grey-200">
