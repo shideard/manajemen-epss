@@ -32,11 +32,14 @@ function PengaturanNotifikasi({ hariPengingat, onSave, onClose }) {
 function Notifikasi() {
   const { list, dibaca, tandaiDibaca, tandaiSemuaDibaca, belumDibaca, hariPengingat, setHariPengingat } = useNotifikasi()
   const [pengaturan, setPengaturan] = useState(false)
-  const perTanggal = Object.groupBy(list, (n) => n.tanggal)
+  // Filter tampilan saja: daftar dan status dibacanya tidak berubah
+  const [hanyaBelum, setHanyaBelum] = useState(false)
+  const tampil = hanyaBelum ? list.filter((n) => !dibaca.includes(n.id)) : list
+  const perTanggal = Object.groupBy(tampil, (n) => n.tanggal)
 
   return (
     <div className="flex w-full flex-col gap-8">
-      <PageHeader title="Semua Notifikasi" subtitle="Daftar notifikasi pengingat untuk kegiatan Anda.">
+      <PageHeader title="Semua Notifikasi" subtitle={belumDibaca > 0 ? `${belumDibaca} pengingat kegiatan belum dibaca.` : 'Semua pengingat kegiatan sudah dibaca.'}>
         <div className="flex flex-wrap gap-3">
           {belumDibaca > 0 && (
             <button type="button" onClick={tandaiSemuaDibaca} className={buttonClass('outline')}>
@@ -44,7 +47,7 @@ function Notifikasi() {
               Tandai semua dibaca
             </button>
           )}
-          <button type="button" onClick={() => setPengaturan(true)} className={buttonClass('secondary')}>
+          <button type="button" onClick={() => setPengaturan(true)} className={buttonClass('outline')}>
             <img src={settingsIcon} alt="" width={24} height={24} />
             Pengaturan Notifikasi
           </button>
@@ -52,7 +55,27 @@ function Notifikasi() {
       </PageHeader>
       <hr className="border-grey-75" />
 
+      {list.length > 0 && (
+        <div role="group" aria-label="Tampilkan" className="flex w-fit gap-1 rounded-md bg-grey2-75 p-1">
+          {[
+            [false, 'Semua'],
+            [true, `Belum dibaca (${belumDibaca})`],
+          ].map(([nilai, label]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={hanyaBelum === nilai}
+              onClick={() => setHanyaBelum(nilai)}
+              className={`rounded-sm px-4 py-2 text-small font-medium ${hanyaBelum === nilai ? 'bg-grey-500 text-lime-300' : 'text-grey-500 hover:bg-white'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {list.length === 0 && <p className="py-10 text-center text-grey-200">Belum ada notifikasi. Pengingat muncul menjelang tanggal mulai rencana kegiatan.</p>}
+      {list.length > 0 && tampil.length === 0 && <p className="py-10 text-center text-grey-200">Tidak ada notifikasi yang belum dibaca.</p>}
 
       {Object.entries(perTanggal).map(([tanggal, items]) => (
         <section key={tanggal} className="flex flex-col gap-5">
@@ -61,22 +84,29 @@ function Notifikasi() {
             {items.map((n) => {
               const sudahDibaca = dibaca.includes(n.id)
               return (
-                <article key={n.id} className={`flex flex-col gap-4 rounded-lg px-6 py-5 ${sudahDibaca ? 'bg-lime-50' : 'bg-white'}`}>
+                // Belum dibaca = kartu putih bertitik merah; sudah dibaca diredam (transparan, judul tidak tebal)
+                <article key={n.id} className={`flex flex-col gap-3 rounded-lg px-6 py-5 ${sudahDibaca ? 'bg-white/50' : 'bg-white shadow-sm'}`}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-h3">Pengingat Pelaksanaan Kegiatan</h3>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {!sudahDibaca && <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-red-300" />}
+                      <h3 className={`text-h3 ${sudahDibaca ? 'font-normal text-grey-200' : ''}`}>
+                        {!sudahDibaca && <span className="sr-only">Belum dibaca: </span>}
+                        {n.kegiatan.nama}
+                      </h3>
+                    </div>
                     {sudahDibaca ? (
-                      <span className="inline-flex items-center gap-2.5 rounded-md bg-lime-75 px-5 py-2.5">
-                        <img src={checkDouble} alt="" width={20} height={20} />
+                      <span className="inline-flex items-center gap-2 text-small text-grey-200">
+                        <img src={checkDouble} alt="" width={18} height={18} />
                         Dibaca
                       </span>
                     ) : (
-                      <button type="button" onClick={() => tandaiDibaca(n.id)} className={buttonClass('secondary')}>
+                      <button type="button" onClick={() => tandaiDibaca(n.id)} className={buttonClass('outline', 'sm')}>
                         Tandai sudah dibaca
                       </button>
                     )}
                   </div>
                   <p className="leading-snug text-grey-200">
-                    Kegiatan {n.kegiatan.nama} dijadwalkan untuk dilaksanakan pada {formatTanggal(n.kegiatan.mulai)} sampai {formatTanggal(n.kegiatan.selesai)}.
+                    Pengingat pelaksanaan: kegiatan ini dijadwalkan pada {formatTanggal(n.kegiatan.mulai)} sampai {formatTanggal(n.kegiatan.selesai)}.
                     Harap pastikan kegiatan dilaksanakan sesuai jadwal.
                   </p>
                 </article>
