@@ -1,7 +1,7 @@
 // Komponen kecil yang dipakai ulang di banyak halaman. Aturan pemakaiannya ada di frontend/DESIGN.md
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, CircleCheck, CircleHelp, CloudOff, Eye, EyeOff, TriangleAlert, X } from 'lucide-react'
+import { ArrowLeft, Check, CircleCheck, CircleHelp, CloudOff, Eye, EyeOff, TriangleAlert, ShieldX, WifiOff, X } from 'lucide-react'
 import { animate, AnimatePresence, motion } from 'motion/react'
 import { unduhBerkas } from '../lib/api'
 import { dengarToast, toast } from '../lib/toast'
@@ -102,6 +102,26 @@ export function Toaster() {
           </button>
         </div>
       ))}
+    </div>
+  )
+}
+
+// Banner di atas layar selama browser offline; hilang sendiri saat koneksi kembali. Dipasang sekali di App
+const dengarJaringan = (berubah) => {
+  window.addEventListener('online', berubah)
+  window.addEventListener('offline', berubah)
+  return () => {
+    window.removeEventListener('online', berubah)
+    window.removeEventListener('offline', berubah)
+  }
+}
+export function BannerLuring() {
+  const online = useSyncExternalStore(dengarJaringan, () => navigator.onLine)
+  if (online) return null
+  return (
+    <div role="status" className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-2 bg-red-400 px-4 py-2 text-center text-small font-medium text-white motion-safe:animate-drop">
+      <WifiOff aria-hidden size={16} className="shrink-0" />
+      Anda sedang offline. Data tidak bisa dimuat atau disimpan sampai koneksi kembali.
     </div>
   )
 }
@@ -403,12 +423,13 @@ export function Memuat({ dari, layar = false, bentuk = 'dashboard' }) {
     return (
       <KeadaanKosong
         role="alert"
-        Ikon={CloudOff}
+        // Judul & ikon mengikuti penyebabnya: tanpa koneksi, akses ditolak, atau galat lain
+        Ikon={error.status === 0 ? WifiOff : error.status === 403 ? ShieldX : CloudOff}
         nada="merah"
-        judul="Data gagal dimuat"
+        judul={error.status === 0 ? 'Tidak ada koneksi' : error.status === 403 ? 'Akses ditolak' : 'Data gagal dimuat'}
         pesan={error.message ?? 'Periksa koneksi internet Anda, lalu coba lagi.'}
         // ponytail: muat ulang seluruh halaman; ganti dengan refetch per hook kalau hook punya refresh
-        aksi={{ label: 'Coba lagi', onClick: () => window.location.reload() }}
+        aksi={error.status === 403 ? { label: 'Kembali ke Beranda', to: '/' } : { label: 'Coba lagi', onClick: () => window.location.reload() }}
       />
     )
   if (!loading) return null

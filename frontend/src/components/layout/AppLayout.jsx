@@ -7,7 +7,8 @@ import { menuPathsForRole, ROLES } from '../../config/menu'
 import { useAuth } from '../../lib/store'
 import { wajibGantiPassword } from '../../lib/epss'
 import { HakCipta, Memuat, Toaster } from '../ui'
-import { BatasGalat } from '../HalamanGalat'
+import { BatasGalat, Pemeliharaan, SesiBerakhir } from '../HalamanGalat'
+import { dengarGalatApi } from '../../lib/api'
 import { useConfirm } from '../useConfirm'
 import { buttonClass } from '../classes'
 import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
@@ -31,6 +32,19 @@ function AppLayout({ bare = false }) {
     return () => window.removeEventListener('pageshow', cekSesiSaatKembali)
   }, [auth.refresh])
   const { user } = auth
+  // Galat yang berlaku untuk seluruh aplikasi dari API: sesi habis (401) → pop-up masuk kembali, pemeliharaan (503) → layar penuh.
+  // 401 saat belum ada user (cek sesi awal) bukan sesi yang habis, jadi diabaikan
+  const [sesiHabis, setSesiHabis] = useState(false)
+  const [pemeliharaan, setPemeliharaan] = useState(false)
+  const adaUser = Boolean(user)
+  useEffect(
+    () =>
+      dengarGalatApi((error) => {
+        if (error.status === 503) setPemeliharaan(true)
+        else if (error.status === 401 && adaUser) setSesiHabis(true)
+      }),
+    [adaUser],
+  )
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
   const [menuMobile, setMenuMobile] = useState(false)
   // Laci hanya ada di bawah lg; layar melebar ke lg → tutup, supaya konten tidak tertinggal inert
@@ -83,6 +97,7 @@ function AppLayout({ bare = false }) {
       onConfirm: auth.logout,
     })
 
+  if (pemeliharaan) return <Pemeliharaan />
   // Sesi masih dicek → jangan lempar ke login dulu
   if (!user && (auth.loading || auth.error)) return <Memuat dari={[auth]} layar />
 
@@ -113,6 +128,7 @@ function AppLayout({ bare = false }) {
           Keluar
         </button>
         {dialogKonfirmasi}
+        {sesiHabis && <SesiBerakhir onClose={() => setSesiHabis(false)} />}
         <Toaster />
       </main>
     )
@@ -159,6 +175,7 @@ function AppLayout({ bare = false }) {
         <HakCipta className="mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
       </main>
       {dialogKonfirmasi}
+      {sesiHabis && <SesiBerakhir onClose={() => setSesiHabis(false)} />}
       <Toaster />
     </div>
   )

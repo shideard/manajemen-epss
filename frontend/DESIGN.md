@@ -171,6 +171,7 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 - `ConfirmDialog` lewat `useConfirm()` untuk konfirmasi (ikon peringatan merah bila `danger`, tanda tanya lime bila tidak); `berhasil: 'pesan'` menampilkan toast setelah sukses.
 - `toast('pesan')` dari `lib/toast.js` untuk umpan balik setelah tindakan berhasil; galat tetap ditulis di dekat form/aksinya. `<Toaster />` sudah dipasang di `AppLayout`.
 - `KeadaanKosong` untuk daftar kosong (nada `netral`) dan data gagal dimuat (nada `merah`, dengan aksi Coba lagi). Jangan teks abu polos.
+- Galat global dari `lib/api.js`: tanpa koneksi = status 0 dengan pesan Indonesia, 401 di tengah sesi = pop-up `SesiBerakhir`, 503 = layar `Pemeliharaan`, 403 = pesan "akses ditolak". `BannerLuring` tampil selama browser offline.
 - Halaman galat: `TidakDitemukan` (404, layar penuh), `BatasGalat` (galat tampilan), `TidakTersedia` (data detail sudah dihapus/tidak bisa diakses, di dalam layout, bukan dialihkan diam-diam).
 - Pop-up yang tidak memakai `Modal` (form Rencana Kegiatan) tetap memakai `DialogHeader`.
 

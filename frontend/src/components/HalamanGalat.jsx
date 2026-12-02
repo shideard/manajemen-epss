@@ -1,6 +1,6 @@
-import { Component } from 'react'
+import { Component, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Compass, SearchX, TriangleAlert } from 'lucide-react'
+import { Clock, Compass, SearchX, TriangleAlert, Wrench } from 'lucide-react'
 import { buttonClass } from './classes'
 import { HakCipta } from './ui'
 import SiluetBogor from './SiluetBogor'
@@ -122,5 +122,59 @@ export function TidakTersedia({ apa, kembaliKe, kembaliLabel }) {
       pesan={`${apa} yang Anda buka sudah dihapus, dipindahkan ke periode lain, atau tidak dapat diakses dengan akun Anda.`}
       aksi={[{ label: kembaliLabel, to: kembaliKe }]}
     />
+  )
+}
+
+// Backend sedang `php artisan down` (503): satu layar penuh, bukan galat di tiap bagian halaman
+export function Pemeliharaan() {
+  return (
+    <PesanGalat
+      layar
+      kode="503"
+      Ikon={Wrench}
+      judul="Sistem Sedang Dalam Pemeliharaan"
+      pesan="Kami sedang memperbarui Sistem Manajemen EPSS. Data Anda aman. Silakan coba lagi beberapa saat lagi."
+      aksi={[{ label: 'Coba Lagi', onClick: () => window.location.reload() }]}
+    />
+  )
+}
+
+// Sesi habis di tengah pemakaian (API membalas 401). Bisa ditutup dulu supaya isian yang belum disimpan sempat disalin;
+// "Masuk Kembali" memuat ulang ke halaman login (sesi lama sudah tidak berlaku)
+export function SesiBerakhir({ onClose }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    ref.current.showModal()
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="judul-sesi"
+      className="m-auto w-[min(460px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] rounded-xl bg-white font-sans shadow-lg backdrop:bg-grey-500/40 backdrop:backdrop-blur-xs"
+    >
+      <div className="flex flex-col gap-5 px-6 pt-8 pb-6 sm:px-8">
+        <span className="grid size-12 place-items-center rounded-full bg-lime-100 text-grey-500 ring-8 ring-lime-50">
+          <Clock aria-hidden size={22} />
+        </span>
+        <div className="flex flex-col gap-2">
+          <h2 id="judul-sesi" className="text-h3">
+            Sesi Anda Berakhir
+          </h2>
+          <p className="leading-normal text-grey-200">
+            Demi keamanan, Anda keluar otomatis setelah lama tidak aktif. Masuk kembali untuk melanjutkan. Isian yang belum disimpan akan hilang, jadi tutup pesan
+            ini dulu bila perlu menyalinnya.
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <button type="button" onClick={onClose} className={`min-w-30 max-sm:grow ${buttonClass('outline')}`}>
+            Tutup dulu
+          </button>
+          <a href="/login" className={`min-w-30 max-sm:grow ${buttonClass()}`}>
+            Masuk Kembali
+          </a>
+        </div>
+      </div>
+    </dialog>
   )
 }
