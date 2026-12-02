@@ -6,6 +6,15 @@ export const WARNA = ['#b57fd4', '#d47f81', '#7fa7d4', '#eef281']
 // Tanggal lokal 'YYYY-MM-DD' (format sv-SE = ISO); string ISO aman dibandingkan dengan < dan >
 export const toISODate = (date) => date.toLocaleDateString('sv-SE')
 
+// Waktu log dd/mm/yyyy hh:mm:ss WIB (standar aplikasi Pemkot Bogor), apa pun zona waktu perangkatnya
+const BAGIAN_WAKTU = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta',
+})
+export function formatWaktuLog(value) {
+  const b = Object.fromEntries(BAGIAN_WAKTU.formatToParts(new Date(value)).map((p) => [p.type, p.value]))
+  return `${b.day}/${b.month}/${b.year} ${b.hour}:${b.minute}:${b.second}`
+}
+
 export function statusOf(kegiatan, today = toISODate(new Date())) {
   if (today < kegiatan.mulai) return 'Belum Mulai'
   if (today > kegiatan.selesai) return 'Selesai'
@@ -50,6 +59,16 @@ export const SYARAT_PASSWORD = [
   ['Mengandung simbol (contoh: ! @ # ?)', (p) => /[\p{P}\p{S}]/u.test(p)],
 ]
 
+// Kekuatan password untuk meter di form: 0 = kosong, 1 lemah, 2 sedang, 3 kuat, 4 sangat kuat.
+// Kuat = semua syarat terpenuhi; sangat kuat = itu ditambah panjang minimal 12 karakter.
+export const KEKUATAN_PASSWORD = ['', 'Lemah', 'Sedang', 'Kuat', 'Sangat kuat']
+export function kekuatanPassword(p) {
+  if (!p) return 0
+  const terpenuhi = SYARAT_PASSWORD.filter(([, cek]) => cek(p)).length
+  if (terpenuhi === SYARAT_PASSWORD.length) return p.length >= 12 ? 4 : 3
+  return terpenuhi >= 3 ? 2 : 1
+}
+
 // Output yang ditargetkan dikelompokkan per indikator tertaut (urutan indikator dipertahankan).
 // Satu output bisa berlaku untuk beberapa indikator (o.indikatorIds), jadi muncul di setiap grupnya.
 // Output yang tidak punya satu pun indikator tertaut masuk grup terakhir { indikator: null }, yang hanya muncul bila ada isinya.
@@ -71,7 +90,8 @@ export const EMPTY_LIST = []
 export const periodeLabel = (p) => `${p.tahun1} - ${p.tahun2} (${p.terkunci ? 'Terkunci' : 'Aktif'})`
 
 export const LEVELS = ['Rintisan', 'Terkelola', 'Terstandarisasi', 'Terpadu', 'Optimum']
-export const levelLabel = (level) => (level ? `Level ${level} (${LEVELS[level - 1]})` : 'Belum terverifikasi')
+// Tanpa level terverifikasi = Level 1, dasar yang otomatis dipenuhi semua indikator
+export const levelLabel = (level = 1) => `Level ${level} (${LEVELS[level - 1]})`
 
 // Kriteria & checklist bawaan tiap level; indikator boleh menimpa lewat `levels`
 const DEFAULT_LEVELS = [
@@ -271,7 +291,7 @@ export function terhubung(edges, id) {
   return hasil
 }
 
-// Indikator yang belum diverifikasi dihitung level 1 (Rintisan)
+// Indikator tanpa level terverifikasi dihitung level 1 (Rintisan)
 export function hitungIps(indikator, levels) {
   let total = 0
   let bobot = 0
@@ -310,8 +330,9 @@ export const PREDIKAT_BATAS = [
 export const predikat = (ips) => PREDIKAT_BATAS.find(([batas]) => ips >= batas)?.[1] ?? 'Kurang'
 
 // Level indikator dari ajuan terverifikasi: tiap ajuan memenuhi satu level (level target kegiatannya).
-// Berjenjang dari level 1 tanpa celah: level 1, 2, dan 4 terpenuhi → level 2; setelah level 3 terpenuhi → level 4.
-// Indikator tanpa level 1 tidak masuk hasil (hitungIps tetap menghitungnya level 1)
+// Level 1 otomatis terpenuhi, verifikasi mulai dari level 2 dan berjenjang tanpa celah:
+// level 2 dan 4 terpenuhi → level 2; setelah level 3 terpenuhi → level 4.
+// Hanya indikator di atas level 1 yang masuk hasil (pemakai memperlakukan yang tidak ada sebagai level 1)
 export function levelIndikator(ajuan) {
   const terpenuhi = {}
   for (const b of ajuan) {
@@ -319,14 +340,29 @@ export function levelIndikator(ajuan) {
   }
   const hasil = {}
   for (const [id, set] of Object.entries(terpenuhi)) {
-    let level = 0
+    let level = 1
     while (set.has(level + 1)) level++
-    if (level > 0) hasil[id] = level
+    if (level > 1) hasil[id] = level
   }
   return hasil
 }
 
 export const buktiKey = (kegiatanId, indikatorId) => `${kegiatanId}:${indikatorId}`
+
+// Bukti dukung yang masih harus diunggah operator: pasangan kegiatan–indikator di kegiatan yang ia PIC-i,
+// berstatus Belum Unggah (belum ada ajuan = draft) atau Perlu Perbaikan. Sama dengan baris di Unggah Bukti Dukung
+export function buktiPerluUnggah(kegiatan, bukti, userId) {
+  const hasil = { belum: 0, perbaikan: 0 }
+  for (const k of kegiatan) {
+    if (k.pic_user_id !== userId) continue
+    for (const id of k.indikatorIds) {
+      const status = bukti[buktiKey(k.id, id)]?.status ?? 'draft'
+      if (status === 'draft') hasil.belum++
+      else if (status === 'perbaikan') hasil.perbaikan++
+    }
+  }
+  return { ...hasil, total: hasil.belum + hasil.perbaikan }
+}
 
 // Ajuan indikator yang didukung satu berkas (f.indikatorIds = id API; kunci ajuan = kode indikator)
 export const ajuanBerkas = (f, kegiatan, bukti) =>
@@ -483,8 +519,8 @@ export function lkeCsv(levels, bukti, berkas, namaKegiatan, indikatorList = INDI
       `Domain ${i.domainNomor} - ${i.domain.nama}`,
       i.nama,
       i.bobot,
-      levels[i.id] ?? '',
-      levels[i.id] ? LEVELS[levels[i.id] - 1] : 'Belum terverifikasi',
+      levels[i.id] ?? 1,
+      LEVELS[(levels[i.id] ?? 1) - 1],
       jumlahBukti(bukti, berkas, i.id),
       daftar.map((b) => namaKegiatan[b.kegiatanId]).filter(Boolean).join(', '),
       daftar.map((b) => b.catatan).filter(Boolean).join(' | '),

@@ -65,6 +65,7 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
         const indikator = indikatorList.filter((i) => i.domain === domain && includesText([i.nama, `indikator ${i.kode}`], query) && cocokFilter(i))
         if ((query || filterIndikator !== 'semua') && indikator.length === 0) return null
         const open = domainTerbukaSet.has(domain.id) || Boolean(query)
+        const toggleDomain = () => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))
         return (
           <DomainPanel
             key={domain.id}
@@ -72,19 +73,30 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
             aside={
               <p className="flex items-center gap-2.5 font-light text-lime-300">
                 Indikator Terverifikasi : {indikator.filter((i) => levels[i.id]).length} Indikator
-                <Toggle open={open} onClick={() => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))} label={`Domain ${d + 1}`} icon={arrowLime} className="bg-grey-300" />
+                <Toggle open={open} onClick={toggleDomain} label={`Domain ${d + 1}`} icon={arrowLime} className="bg-grey-300" />
               </p>
             }
-            onHeaderClick={() => setDomainTerbuka((s) => toggleSet(s ?? new Set(domainAwal), domain.id))}
-            expanded={open}
+            onHeaderClick={toggleDomain}
           >
-            <div className="min-h-[25px] rounded-lg bg-white">
+            <div className="rounded-lg bg-white">
+              {/* Saat diminimize, bagian putih jadi ajakan membuka; ikut beranimasi supaya tidak melompat */}
+              <Collapse open={!open}>
+                <button
+                  type="button"
+                  onClick={toggleDomain}
+                  className="w-full py-1.5 text-small font-medium text-grey-200 transition-colors hover:text-grey-500"
+                >
+                  Lihat {indikator.length} indikator
+                </button>
+              </Collapse>
               <Collapse open={open}>
                 <ul className="py-2">
                   {indikator.map((i) => {
                     const daftar = buktiIndikator(i.id)
                     const valid = daftar.filter((b) => b.status === 'terverifikasi')
                     const semuaValid = daftar.length > 0 && valid.length === daftar.length
+                    // Level naik berjenjang: ajuan level di atas celah sudah disetujui tapi belum dihitung
+                    const tertahan = Math.max(0, ...valid.map((b) => b.level ?? 0)) > (levels[i.id] ?? 1)
                     const terbuka = indikatorTerbuka.has(i.id)
                     return (
                       <li key={i.id} className="border-b border-grey-75/50 py-2 last:border-0">
@@ -99,22 +111,26 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
                             }
                           }}
                           aria-expanded={terbuka}
-                          className="flex cursor-pointer items-center justify-between gap-4 px-7 py-4 transition-colors hover:bg-grey2-75 focus-visible:outline-2 focus-visible:outline-grey-300"
+                          className="flex cursor-pointer flex-col gap-3 px-4 py-4 transition-colors hover:bg-grey2-75 focus-visible:outline-2 focus-visible:outline-grey-300 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7"
                         >
                           <div className="flex flex-col gap-2">
                             <p className="font-semibold">
                               Indikator {i.nomor}: {i.nama}
                             </p>
-                            <p className="flex flex-wrap gap-x-4 text-small font-light text-grey-200">
-                              <span>Level Terverifikasi: {levelLabel(levels[i.id])}</span>
-                              <span aria-hidden className="text-grey-75">
+                            <p className="flex flex-col gap-x-4 text-small font-light text-grey-200 sm:flex-row sm:flex-wrap">
+                              <span>
+                                Level Terverifikasi: {levelLabel(levels[i.id])}
+                                {tertahan && <span className="text-yellow-500"> · menunggu Level {(levels[i.id] ?? 1) + 1} terverifikasi</span>}
+                              </span>
+                              <span aria-hidden className="hidden text-grey-75 sm:inline">
                                 |
                               </span>
                               <span>Tersedia : {jumlahBerkas(i.id)} Bukti dukung</span>
                             </p>
                           </div>
-                          {/* Badge rata kanan tepat sebelum tombol buka, jadi sejajar di semua indikator */}
-                          <div className="flex shrink-0 items-center gap-4">
+                          {/* Badge rata kanan tepat sebelum tombol buka, jadi sejajar di semua indikator.
+                              Di mobile keduanya turun ke bawah teks: badge di kiri, tombol buka tetap di kanan */}
+                          <div className="flex shrink-0 items-center justify-between gap-4">
                             <Badge tone={semuaValid ? 'green' : 'blue'} className="text-small">
                               {valid.length} dari {daftar.length} Kegiatan Terverifikasi
                             </Badge>
@@ -125,12 +141,12 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
                         <Collapse open={terbuka}>
                           <div className="flex flex-col items-end gap-5 pt-4">
                             <ul className="flex w-full flex-col gap-1.5">
-                              {daftar.length === 0 && <li className="px-7 text-small text-grey-200">Belum ada kegiatan yang dipetakan ke indikator ini.</li>}
+                              {daftar.length === 0 && <li className="px-4 text-small text-grey-200 sm:px-7">Belum ada kegiatan yang dipetakan ke indikator ini.</li>}
                               {daftar.map((b) => (
                                 <li key={b.kegiatanId}>
                                   <Link
                                     to={verifikator ? `/verifikasi-bukti-dukung/${b.kegiatanId}/${i.id}` : `/repositori-bukti-dukung/${b.kegiatanId}`}
-                                    className={`flex items-center justify-between gap-4 px-7 py-2 text-small font-medium text-grey-200 hover:underline transform transition duration-300 ease-out-quint ${b.status === 'terverifikasi' ? 'bg-green-50 text-green-500' : 'bg-grey2-75 text-grey-500 hover:bg-grey2-100'}`}
+                                    className={`flex flex-col items-start gap-2 px-4 py-2 text-small font-medium text-grey-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7 hover:underline transform transition duration-300 ease-out-quint ${b.status === 'terverifikasi' ? 'bg-green-50 text-green-600' : 'bg-grey2-75 text-grey-500 hover:bg-grey2-100'}`}
                                   >
                                     <span>
                                       {namaKegiatan[b.kegiatanId]} <span className="font-light">(Level {levelTarget(b.kegiatanId, i.id)})</span>

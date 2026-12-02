@@ -5,8 +5,9 @@ import { api } from '../lib/api'
 import background from '../assets/login/login-bg.png'
 import logoLine from '../assets/login/logo-line.svg'
 import logo from '../assets/sidebar/logo-kota-bogor.png'
-import { Field, FormError, Input, PasswordInput, Spinner } from '../components/ui'
+import { Field, FormError, HakCipta, Input, PasswordInput, Spinner } from '../components/ui'
 import { buttonClass } from '../components/classes'
+import SiluetBogor from '../components/SiluetBogor'
 
 function Login() {
   const navigate = useNavigate()
@@ -48,6 +49,8 @@ function Login() {
         sitekey: turnstileSiteKey,
         action: 'login',
         theme: 'light',
+        // Widget biasa lebarnya tetap 300px; di layar yang lebih sempit pakai versi ringkas
+        size: turnstileContainer.current.clientWidth < 300 ? 'compact' : 'normal',
         callback: (token) => {
           setTurnstileToken(token)
           setCaptchaError('')
@@ -103,9 +106,11 @@ function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 font-sans">
+    <div className="relative isolate flex min-h-screen items-center justify-center gap-4 bg-grey2-100 p-4 pb-14 font-sans">
+      <HakCipta className="absolute inset-x-0 bottom-4 text-center" />
+      <SiluetBogor />
       {/* Panel foto; disembunyikan di layar kecil */}
-      <div className="relative hidden h-[774px] w-[688px] shrink-0 overflow-hidden rounded-xl bg-grey-500 motion-safe:animate-rise lg:block">
+      <div className="relative hidden h-[min(774px,calc(100dvh-5rem))] min-h-fit w-[688px] shrink-0 overflow-hidden rounded-xl bg-grey-500 motion-safe:animate-rise lg:block">
         <img src={background} alt="" className="absolute top-0 -left-[53px] size-[806px] max-w-none object-cover opacity-21 motion-safe:animate-settle" />
         <div className="absolute inset-x-0 bottom-[50px] flex items-center justify-center gap-2">
           <img src={logo} alt="Logo Kota Bogor" className="size-[45px] object-cover" />
@@ -119,19 +124,19 @@ function Login() {
         </div>
       </div>
 
-      <div className="flex h-[774px] w-full max-w-[694px] items-center justify-center rounded-xl bg-white px-6 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
-        <form onSubmit={handleSubmit} className="flex w-full max-w-[414px] flex-col items-center gap-18">
+      <div className="flex w-full max-w-[694px] items-center justify-center rounded-xl bg-white px-3 py-10 sm:px-6 lg:h-[min(774px,calc(100dvh-5rem))] lg:min-h-fit motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
+        <form onSubmit={handleSubmit} className="flex w-full max-w-[414px] flex-col items-center gap-10 sm:gap-18">
           <h1 className="text-h1">Masuk</h1>
-          <div className="flex w-full flex-col gap-12.5">
+          <div className="flex w-full flex-col gap-8 sm:gap-12.5">
             <div className="flex flex-col gap-3.5">
-              <Field label="Username">
+              <Field label="Nama Pengguna">
                 <Input name="username" required autoComplete="username" placeholder="Contoh: operator.dinsos" />
               </Field>
-              <Field label="Password">
-                <PasswordInput name="password" required autoComplete="current-password" placeholder="Masukkan password" />
+              <Field label="Kata Sandi">
+                <PasswordInput name="password" required autoComplete="current-password" placeholder="Masukkan kata sandi" />
               </Field>
               <div className="text-end">
-                <Link to="/lupa-password" className="text-small text-grey-300 underline hover:text-grey-500">Lupa password?</Link>
+                <Link to="/lupa-password" className="text-small text-grey-300 underline hover:text-grey-500">Lupa kata sandi?</Link>
               </div>
               <div ref={turnstileContainer} aria-label="Verifikasi Cloudflare Turnstile" className="flex justify-center" />
               {captchaError && (
@@ -143,6 +148,12 @@ function Login() {
                 </div>
               )}
               <FormError>{error}</FormError>
+              {/* Tombol Masuk nonaktif sampai Turnstile memberi token; beri tahu alasannya */}
+              {!captchaError && !turnstileToken && (
+                <p className="text-center text-small text-grey-200">
+                  {captchaLoading ? 'Memuat verifikasi keamanan…' : 'Selesaikan verifikasi keamanan di atas untuk masuk.'}
+                </p>
+              )}
             </div>
             <button type="submit" disabled={mengirim || captchaLoading || !turnstileSiteKey || !turnstileToken} aria-busy={mengirim} className={`w-full font-semibold ${buttonClass()}`}>
               {mengirim && <Spinner />}

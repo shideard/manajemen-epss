@@ -23,7 +23,7 @@ import tableIcon from '../../assets/kanban/table-line.svg'
 import kanbanIcon from '../../assets/kanban/layout-column-line.svg'
 import filterIcon from '../../assets/kanban/filter-3-fill.svg'
 
-const PAGE_SIZE = 5
+const PAGE_SIZE = 10
 
 function IndikatorTerkait({ kegiatan, detail }) {
   const [hasil, setHasil] = useState(null)
@@ -41,7 +41,14 @@ function IndikatorTerkait({ kegiatan, detail }) {
   if (!hasil.indikator.length) return <span className="text-grey-200">Belum ada indikator terkait.</span>
   return (
     <ul className="flex flex-col gap-2">
-      {hasil.indikator.map((indikator) => <li key={indikator.id}>{indikator.kode} — {indikator.nama}</li>)}
+      {hasil.indikator.map((indikator) => {
+        const label = `${indikator.kode} — ${indikator.nama}`
+        return (
+          <li key={indikator.id} title={label} className="truncate rounded-sm bg-lime-300 px-2.5 py-1 font-medium">
+            {label}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -63,7 +70,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
     if (!open) return
     const tutupLuar = (e) => !ref.current.contains(e.target) && setOpen(false)
     const tutupEsc = (e) => {
-      if (e.key !== 'Escape' || ref.current.querySelector('[aria-expanded="true"][aria-haspopup]')) return
+      if (e.key !== 'Escape' || ref.current.querySelector('[aria-expanded="true"]:is([aria-haspopup], [data-popup])')) return
       setOpen(false)
       pemicuRef.current.focus()
     }
@@ -76,7 +83,7 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
   }, [open])
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative shrink-0 max-sm:static">
       <button
         type="button"
         ref={pemicuRef}
@@ -94,11 +101,11 @@ function PanelFilter({ jumlahAktif, onReset, children }) {
         )}
       </button>
       {open && (
-        <div role="dialog" aria-label="Filter rencana kegiatan" className="absolute top-full right-0 z-20 mt-2 flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-lg bg-white p-5 shadow-lg">
+        <div role="dialog" aria-label="Filter rencana kegiatan" className="absolute top-full right-0 z-20 mt-2 flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-lg bg-white p-5 shadow-lg max-sm:inset-x-0 max-sm:w-auto">
           <p className="font-semibold">Filter</p>
           {children}
           <button type="button" onClick={onReset} disabled={!jumlahAktif} className={buttonClass(jumlahAktif ? 'primary' : 'outline')}>
-            Reset Filter
+            Atur Ulang Filter
           </button>
         </div>
       )}
@@ -189,7 +196,8 @@ function RencanaKegiatan() {
       {formLoadError && <p role="alert" className="text-small text-red-500">{formLoadError}</p>}
 
       <section className="rounded-lg border-5 border-dashed border-lime-500 bg-lime-300 px-2.5 pt-6 pb-2.5">
-        <div className="mb-6 flex flex-wrap items-center gap-3 px-5">
+        {/* relative: di mobile panel filter & urutan dibuka selebar toolbar ini supaya tidak keluar layar */}
+        <div className="relative mb-6 flex flex-wrap items-center gap-3 px-5">
           <div role="group" aria-label="Tampilan" className="flex shrink-0 gap-1 rounded-md bg-grey2-75 p-1">
             {TAMPILAN.map((t) => (
               <button
@@ -225,8 +233,8 @@ function RencanaKegiatan() {
                 setPage(1)
               }}
               options={PILIHAN_URUTAN}
-              suffix={` - ${arahUrutan === 'asc' ? 'Ascending' : 'Descending'}`}
-              className="w-[47px] shrink-0"
+              suffix={` - ${arahUrutan === 'asc' ? 'Naik' : 'Turun'}`}
+              className="w-[47px] shrink-0 max-sm:static"
               tombolClass="justify-center px-0!"
               icon={<ArrowDownUp aria-hidden size={24} />}
               dots
@@ -234,8 +242,8 @@ function RencanaKegiatan() {
               <fieldset className="flex flex-col gap-1">
                 <legend className="sr-only">Arah urutan</legend>
                 {[
-                  { value: 'asc', label: 'Ascending' },
-                  { value: 'desc', label: 'Descending' },
+                  { value: 'asc', label: 'Naik' },
+                  { value: 'desc', label: 'Turun' },
                 ].map((arah) => (
                   <label key={arah.value} className="flex cursor-pointer items-center gap-3 rounded-sm px-3.5 py-3 hover:bg-grey2-100 has-focus-visible:outline-2 has-focus-visible:outline-grey-300">
                     <input
@@ -360,13 +368,13 @@ function RencanaKegiatan() {
                     <td className="py-5 text-center font-medium">{(currentPage - 1) * PAGE_SIZE + rows.indexOf(k) + 1}</td>
                     <td className="py-5 pr-4">
                       <p className="text-body font-semibold">{k.nama}</p>
-                      {k.deskripsi && <p className="mt-2 font-light">{k.deskripsi}</p>}
+                      {k.deskripsi && <p title={k.deskripsi} className="mt-2 line-clamp-3 font-light">{k.deskripsi}</p>}
                     </td>
                     <td className="py-5 pr-4">
                       <IndikatorTerkait kegiatan={k} detail={rencana.detail} />
                     </td>
                     <td className="py-5 pr-4">
-                      <span className="inline-block max-w-full rounded-sm bg-grey-200 px-2.5 py-1 whitespace-normal font-medium text-white">{k.opd}</span>
+                      <span title={k.opd} className="inline-block max-w-full truncate rounded-sm bg-grey-200 px-2.5 py-1 align-middle font-medium text-white">{k.opd}</span>
                     </td>
                     <td className="py-5 pr-4">
                       <p className="flex items-center gap-1">
@@ -395,7 +403,7 @@ function RencanaKegiatan() {
                           >
                             <img src={eyeIcon} alt="" width={15} height={15} />
                           </Link>
-                          <button type="button" onClick={() => buka(k)} aria-label={`Edit ${k.nama}`} className="rounded-xs bg-lime-300">
+                          <button type="button" onClick={() => buka(k)} aria-label={`Ubah ${k.nama}`} className="rounded-xs bg-lime-300">
                             <img src={editIcon} alt="" width={24} height={24} />
                           </button>
                           <button type="button" onClick={() => hapus(k)} aria-label={`Hapus ${k.nama}`} className="grid size-6 place-items-center rounded-xs bg-red-200">
@@ -439,7 +447,7 @@ function RencanaKegiatan() {
       {kegiatanBaruId && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-grey-500/40 px-4" role="dialog" aria-modal="true" aria-labelledby="kegiatan-berhasil-title">
           <div className="flex w-full max-w-lg flex-col items-center gap-5 rounded-xl bg-white px-6 py-8 text-center shadow-xl sm:px-8 sm:py-9">
-            <span className="grid size-16 place-items-center rounded-full bg-green-50 text-green-500">
+            <span className="grid size-16 place-items-center rounded-full bg-green-50 text-green-600">
               <Check size={34} strokeWidth={3} aria-hidden="true" />
             </span>
             <p id="kegiatan-berhasil-title" className="text-h3 font-semibold">Rencana kegiatan berhasil dibuat</p>

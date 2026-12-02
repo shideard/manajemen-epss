@@ -8,17 +8,16 @@ import divider from '../../assets/sidebar/divider.svg'
 import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
 import arrowDownIcon from '../../assets/sidebar/arrow-down-s-line.svg'
 
-function MenuIcon({ icon: Icon }) {
-  if (typeof Icon === 'string') {
-    return <img src={Icon} alt="" width={24} height={24} className="shrink-0" />
-  }
-  return <Icon size={24} className="shrink-0 text-grey-50" />
+function MenuIcon({ icon }) {
+  return <img src={icon} alt="" width={24} height={24} className="shrink-0" />
 }
 
 // Tinggi menu aktif (50px) beda dengan menu biasa (24px); layout="position" membuat
 // elemen yang posisinya bergeser ikut beranimasi, bukan melompat
 const MotionNavLink = motion.create(NavLink)
 
+// Radius bubble lewat style, bukan class: Motion hanya mengoreksi radius yang ditulis di style saat bubble
+// berpindah (animasi layoutId memakai scale), jadi sudutnya tidak gepeng di tengah animasi
 const bubbleTransition = { type: 'spring', stiffness: 500, damping: 38 }
 
 function SectionTitle({ children, className }) {
@@ -44,7 +43,7 @@ function MenuGroup({ item, ringkas, sembunyikanSub, rk, onClose }) {
         aria-expanded={buka}
         title={ringkas ? item.label : undefined}
         layout="position"
-        className={`relative flex w-[196px] shrink-0 items-center px-2 text-small font-semibold whitespace-nowrap text-grey-50 hover:text-white ${aktif ? 'h-[50px]' : 'h-6'} ${rk('lg:w-10')}`}
+        className={`relative flex w-[196px] shrink-0 items-center px-2 text-small font-semibold whitespace-nowrap text-grey-50 hover:text-white ${aktif ? 'h-[50px]' : 'h-6 max-lg:h-10'} ${rk('lg:w-10')}`}
       >
         {aktif && <motion.span layoutId="sidebar-active-bubble" className="absolute inset-0 bg-grey-75/50" style={{ borderRadius: 10 }} />}
         <motion.span layout="position" className="relative flex items-center gap-2">
@@ -71,9 +70,9 @@ function MenuGroup({ item, ringkas, sembunyikanSub, rk, onClose }) {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="-mt-5 w-full overflow-hidden"
+            className="-mt-5 w-full overflow-hidden max-lg:-mt-2"
           >
-            <div className="flex flex-col gap-3 pt-3">
+            <div className="flex flex-col gap-3 pt-3 max-lg:gap-1">
               {item.children.map((child) => (
                 // Teks sama dengan menu utama; dot di kolom selebar ikon induk, jadi teksnya sejajar dengan label induk
                 <NavLink
@@ -81,7 +80,7 @@ function MenuGroup({ item, ringkas, sembunyikanSub, rk, onClose }) {
                   to={child.path}
                   end
                   onClick={onClose}
-                  className="group flex h-6 items-center gap-2 px-2 text-small font-semibold whitespace-nowrap text-grey-50 hover:text-white [&.active]:text-white"
+                  className="group flex h-6 items-center gap-2 px-2 max-lg:h-10 text-small font-semibold whitespace-nowrap text-grey-50 hover:text-white [&.active]:text-white"
                 >
                   <span className="grid w-6 shrink-0 place-items-center">
                     <span className="size-1.5 rounded-full bg-grey-75 group-[.active]:bg-lime-300" />
@@ -144,7 +143,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
       onPointerLeave={tutupHover}
       onFocus={() => setHover(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && tutupHover()}
-      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-[242px] shrink-0 flex-col bg-grey-300 font-sans transition-[translate,visibility,width] duration-300 ease-out-quint lg:translate-x-0 lg:overflow-hidden ${ringkas ? 'lg:w-[88px]' : ''} ${tetapRingkas && hover ? 'lg:shadow-lg' : ''} ${
+      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-[242px] shrink-0 flex-col bg-grey-300 max-lg:overflow-y-auto font-sans transition-[translate,visibility,width] duration-300 ease-out-quint lg:translate-x-0 lg:overflow-hidden ${ringkas ? 'lg:w-[88px]' : ''} ${tetapRingkas && hover ? 'lg:shadow-lg' : ''} ${
         open ? 'translate-x-0' : 'max-lg:invisible -translate-x-full'
       }`}
     >
@@ -163,7 +162,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
 
       {/* Menu navigasi; reducedMotion="user" mematikan animasi jika user memilih "kurangi animasi" di OS */}
       <MotionConfig transition={bubbleTransition} reducedMotion="user">
-        <nav className="mt-15 ml-6 flex w-[194px] flex-col items-start gap-5">
+        <nav className="mt-15 ml-6 flex w-[194px] flex-col items-start gap-5 max-lg:gap-2">
           {sections.map((section, index) => (
             <Fragment key={section.title}>
               {index > 0 && <motion.img layout="position" src={divider} alt="" width={192} height={1} className={rk('lg:w-10')} />}
@@ -181,7 +180,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
                   title={ringkas ? item.label : undefined}
                   layout="position"
                   // NavLink otomatis memberi class "active" pada menu halaman saat ini
-                  className={`relative flex h-6 w-[196px] shrink-0 items-center px-2 text-small font-semibold whitespace-nowrap text-grey-50 hover:text-white [&.active]:h-[50px] ${rk('lg:w-10')}`}
+                  className={`relative flex h-6 w-[196px] shrink-0 items-center px-2 text-small font-semibold whitespace-nowrap text-grey-50 hover:text-white max-lg:h-10 [&.active]:h-[50px] ${rk('lg:w-10')}`}
                 >
                   {({ isActive }) => (
                     <>
@@ -227,7 +226,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
                     onClick={() => { setMenuOpen(false); onClose() }}
                     className="rounded-sm px-3.5 py-3 text-left text-small font-semibold text-grey-50 hover:bg-grey-75/50 hover:text-white"
                   >
-                    Ganti Password
+                    Ganti Kata Sandi
                   </NavLink>
                 )}
                 <button

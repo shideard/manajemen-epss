@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Building2, CalendarDays, Clock3, File, FileImage, FileSpreadsheet, FileText, FileType, UserRound } from 'lucide-react'
-import { Link, Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode, useRencanaKegiatan, useSemuaKegiatan, useSkor } from '../../lib/store'
+import { Link, Navigate, useLocation, useOutletContext, useParams } from 'react-router-dom'
+import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../../lib/store'
 import { ajuanBerkas, buktiKey, formatTanggal, kelompokOutput, LEVELS, metaBerkas } from '../../lib/epss'
 import { bukaBerkas } from '../../lib/api'
 import { bolehUbah } from '../../config/menu'
@@ -10,7 +10,6 @@ import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
 import PedomanModal from '../../components/PedomanModal'
 import PilihIndikatorModal from './PilihIndikatorModal'
-import searchIcon from '../../assets/rencana/search-2-line.svg'
 import arrowUpRight from '../../assets/rencana/arrow-right-up-line.svg'
 import bookIcon from '../../assets/icons/book-mark-fill-sm.svg'
 import eyeIcon from '../../assets/icons/eye-line.svg'
@@ -30,12 +29,12 @@ const ikonJenis = (output) => IKON_JENIS.find(([pola]) => pola.test(`${output.je
 // Satu berkas bukti (baris ringkas): nama, info, tombol lihat/hapus; children = keterangan tambahan (mis. indikator tertaut)
 function BerkasBaris({ f, onLihat, onHapus, children }) {
   return (
-    <li className="flex items-center justify-between gap-4 rounded-sm bg-grey2-75 px-4 py-2.5">
+    <li className="flex items-center justify-between gap-4 rounded-sm bg-grey2-75 px-4 py-3">
       <div className="flex min-w-0 items-start gap-3">
-        <FileText size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-grey-300" />
+        <FileText size={24} aria-hidden="true" className="shrink-0 text-grey-300" />
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="truncate text-small font-medium">{f.nama}</span>
-          <span className="text-caption text-grey-200">
+          <span className="truncate font-medium">{f.nama}</span>
+          <span className="text-small text-grey-200">
             {metaBerkas(f)}
             {f.sumber && ` · Pintasan dari ${f.sumber.kegiatanNama}`}
           </span>
@@ -80,7 +79,7 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
     if (!lengkap) return setError(`Centang seluruh persyaratan Level ${level} sebelum mengajukan verifikasi.`)
     konfirmasi({
       title: 'Ajukan Verifikasi',
-      message: `Ajukan bukti dukung Indikator ${indikator.nomor} untuk Level ${level} (${LEVELS[level - 1]}) ke verifikator? Checklist tidak bisa diubah selama menunggu verifikasi.`,
+      message: `Ajukan bukti dukung Indikator ${indikator.nomor} untuk Level ${level} (${LEVELS[level - 1]}) ke verifikator? Daftar periksa tidak bisa diubah selama menunggu verifikasi.`,
       confirmLabel: 'Ajukan',
       onConfirm: () => onSave({ checked: { [level]: baris }, ajukan: true }).catch((err) => setError(err.message)),
     })
@@ -102,13 +101,13 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
           <p className="font-light">
             Level {level} ({LEVELS[level - 1]})
           </p>
-          <p className="text-small font-light">Level indikator saat ini: {levelTerverifikasi ? `Level ${levelTerverifikasi}` : 'belum terverifikasi'}</p>
+          <p className="text-small font-light">Level indikator saat ini: Level {levelTerverifikasi ?? 1}</p>
         </div>
       </header>
 
       <div className="flex flex-col gap-3 rounded-lg bg-white px-7 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-semibold">Checklist Persyaratan Bukti Dukung (Level {level}) :</p>
+          <p className="font-semibold">Daftar Periksa Persyaratan Bukti Dukung (Level {level}) :</p>
           <StatusBukti status={bukti.status} className="text-small" />
         </div>
         {bukti.status === 'perbaikan' && bukti.catatan && (
@@ -148,7 +147,7 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
         {!terkunci && (
           <div className="flex flex-wrap items-center justify-end gap-4">
             <p role="status" className="text-small text-grey-200">
-              Draft tersimpan otomatis.
+              Draf tersimpan otomatis.
             </p>
             <button type="button" onClick={ajukan} className={buttonClass()}>
               Ajukan Verifikasi
@@ -167,12 +166,9 @@ function RepositoriDetail() {
   const { kegiatanId } = useParams()
   const { pathname } = useLocation()
   const { user } = useOutletContext()
-  const navigate = useNavigate()
   const dariRencana = pathname.startsWith('/rencana-kegiatan/')
   const daftarKegiatanPath = dariRencana ? '/rencana-kegiatan' : '/repositori-bukti-dukung'
-  const detailKegiatanPath = daftarKegiatanPath
   const { aktif } = usePeriode()
-  const { kegiatan } = useRencanaKegiatan(aktif?.id)
   const semuaKegiatan = useSemuaKegiatan(aktif?.id)
   const detail = useDetailKegiatan(kegiatanId)
   const dokumen = useDokumenBukti(kegiatanId)
@@ -182,7 +178,6 @@ function RepositoriDetail() {
   const muat = [buktiData, skorData, dokumen, instrumenData, semuaKegiatan]
   const { bukti: semuaBukti, simpan: simpanAjuan } = buktiData
   const { levels } = skorData
-  const [cari, setCari] = useState('')
   const [mengunggah, setMengunggah] = useState(false)
   const [errorBerkas, setErrorBerkas] = useState('')
   const [errorOutput, setErrorOutput] = useState('')
@@ -271,7 +266,12 @@ function RepositoriDetail() {
         back={daftarKegiatanPath}
         title="Pengumpulan Bukti Dukung"
         subtitle="Unggah dan kelola berkas bukti fisik terpusat berdasarkan kegiatan statistik dan indikator EPSS yang telah dipetakan."
-      />
+      >
+        <Link to="/rencana-kegiatan" className={`gap-4! ${buttonClass('outline')}`}>
+          Lihat Daftar Rencana Kegiatan
+          <img src={arrowUpRight} alt="" width={24} height={24} />
+        </Link>
+      </PageHeader>
 
       {!bolehEdit && (
         <Notice tone="yellow">
@@ -282,37 +282,6 @@ function RepositoriDetail() {
       )}
 
       <section className="flex flex-col gap-5 rounded-lg border-5 border-dashed border-lime-500 bg-lime-300 px-2.5 py-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4.5">
-          {/* Input dengan datalist bawaan browser untuk pindah ke kegiatan lain */}
-          <label className="relative flex h-[45px] w-[330px] max-w-full items-center">
-            <span className="sr-only">Cari rencana kegiatan</span>
-            <img src={searchIcon} alt="" width={31} height={31} className="pointer-events-none absolute left-2 rounded-sm bg-grey-300" />
-            <input
-              list="daftar-kegiatan"
-              value={cari}
-              onChange={(e) => {
-                setCari(e.target.value)
-                const tujuan = kegiatan.find((item) => item.nama === e.target.value)
-                if (tujuan) {
-                  setCari('')
-                  navigate(`${detailKegiatanPath}/${tujuan.id}`)
-                }
-              }}
-              placeholder="Cari Rencana Kegiatan..."
-              className="size-full rounded-md bg-grey2-75 pr-4 pl-13 placeholder:font-light placeholder:text-grey-75 placeholder:italic focus:outline-2 focus:outline-grey-300"
-            />
-            <datalist id="daftar-kegiatan">
-              {kegiatan.map((item) => (
-                <option key={item.id} value={item.nama} />
-              ))}
-            </datalist>
-          </label>
-          <Link to="/rencana-kegiatan" className={`gap-4! ${buttonClass('outline')}`}>
-            Lihat Daftar Rencana Kegiatan
-            <img src={arrowUpRight} alt="" width={24} height={24} />
-          </Link>
-        </div>
-
         <div className="flex flex-col items-center gap-12.5 rounded-lg bg-grey2-50 px-4 py-9 md:px-10">
           <div className="flex w-full flex-col items-center gap-4">
             <span className="rounded-md border border-grey-500 px-5 py-1">Rencana Kegiatan</span>
@@ -344,12 +313,12 @@ function RepositoriDetail() {
             <section className="flex w-full flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h3 className="text-h3">Output Bukti Dukung yang Ditargetkan</h3>
-                {bolehEdit && <p className="text-small text-grey-200">Unggah berkas pada output yang sesuai. Berkas otomatis tertaut ke indikator output tersebut.</p>}
+                {bolehEdit && <p className="text-grey-200">Unggah berkas pada output yang sesuai. Berkas otomatis tertaut ke indikator output tersebut.</p>}
               </div>
               {/* Satu kartu per indikator; indikator tanpa output tidak ditampilkan */}
               {kelompokOutput(k.output, k.indikator).filter((g) => g.output.length).map(({ indikator: ind, output: milik }) => (
                 <div key={ind?.id ?? 'tanpa-indikator'} className="overflow-hidden rounded-md border border-grey-75 bg-white">
-                  <p className="bg-grey-500 px-5 py-3 text-small font-semibold text-lime-300">
+                  <p className="bg-grey-500 px-6 py-4 font-semibold text-lime-300">
                     {ind ? `Indikator ${ind.kode}: ${ind.nama}` : 'Output tanpa indikator'}
                   </p>
                   <ul>
@@ -357,20 +326,20 @@ function RepositoriDetail() {
                       const Ikon = ikonJenis(o)
                       const berkasOutput = files.filter((f) => f.outputId === o.id)
                       return (
-                        <li key={o.id} className="flex flex-col gap-3 border-b border-grey-75/50 px-5 py-4 last:border-0">
+                        <li key={o.id} className="flex flex-col gap-3 border-b border-grey-75/50 px-6 py-5 last:border-0">
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3.5">
-                              <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-lime-300">
-                                <Ikon size={22} aria-hidden="true" />
+                              <span className="grid size-12 shrink-0 place-items-center rounded-sm bg-lime-300">
+                                <Ikon size={24} aria-hidden="true" />
                               </span>
-                              <span className="flex min-w-0 flex-col gap-0.5">
-                                <span className="font-medium">{o.judul}</span>
-                                <span className="text-small text-grey-200">
-                                  {o.jenis || 'Jenis file bebas'} · {berkasOutput.length ? `${berkasOutput.length} berkas terunggah` : 'belum ada berkas'}
+                              <span className="flex min-w-0 flex-col gap-1">
+                                <span className="font-semibold">{o.judul}</span>
+                                <span className="text-grey-200">
+                                  {o.jenis || 'Jenis berkas bebas'} · {berkasOutput.length ? `${berkasOutput.length} berkas terunggah` : 'belum ada berkas'}
                                 </span>
                                 {/* Output bersama: berkas yang diunggah di sini juga berlaku untuk indikator lain */}
                                 {ind && o.indikatorIds.length > 1 && (
-                                  <span className="text-small text-grey-200">
+                                  <span className="text-grey-200">
                                     Juga untuk {o.indikatorIds.filter((id) => id !== ind.id).map((id) => `Indikator ${namaIndikator(id)?.kode ?? '?'}`).join(', ')}
                                   </span>
                                 )}
@@ -390,14 +359,14 @@ function RepositoriDetail() {
                                 </button>
                               )}
                               {bolehEdit && (
-                                <button type="button" onClick={() => pilihBerkasOutput(o)} disabled={mengunggah} className={buttonClass('primary', 'sm')}>
+                                <button type="button" onClick={() => pilihBerkasOutput(o)} disabled={mengunggah} className={buttonClass()}>
                                   {mengunggah ? 'Mengunggah…' : 'Unggah Berkas'}
                                 </button>
                               )}
                             </div>
                           </div>
                           {berkasOutput.length > 0 && (
-                            <ul className="flex flex-col gap-2 sm:pl-13.5">
+                            <ul className="flex flex-col gap-2 sm:pl-15.5">
                               {berkasOutput.map((f) => (
                                 <BerkasBaris key={f.id} f={f} onLihat={lihat} onHapus={bolehHapus(f) ? hapus : null} />
                               ))}
@@ -419,7 +388,7 @@ function RepositoriDetail() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <h3 className="text-h3">Dokumen Bukti Umum</h3>
-                <p className="text-small text-grey-200">Berkas pendukung di luar output, ditautkan ke indikator yang didukungnya.</p>
+                <p className="text-grey-200">Berkas pendukung di luar output, ditautkan ke indikator yang didukungnya.</p>
               </div>
               {bolehEdit && (
                 <button type="button" onClick={() => setModalIndikator({ mode: 'unggah' })} disabled={k.indikator.length === 0} className={buttonClass()}>
@@ -430,7 +399,7 @@ function RepositoriDetail() {
             </div>
             <div className="rounded-md border border-grey-75 bg-white p-3">
               {berkasUmum.length === 0 ? (
-                <p className="py-6 text-center text-small text-grey-200">
+                <p className="py-6 text-center text-grey-200">
                   {k.indikator.length === 0 ? 'Belum ada indikator tertaut, berkas umum belum dapat diunggah.' : 'Belum ada berkas umum.'}
                 </p>
               ) : (
@@ -439,16 +408,16 @@ function RepositoriDetail() {
                     <BerkasBaris key={f.id} f={f} onLihat={lihat} onHapus={bolehHapus(f) ? hapus : null}>
                       <span className="flex flex-wrap items-center gap-1.5">
                         {f.indikatorIds.length === 0 ? (
-                          <Badge tone="red" className="px-3! py-0.5! text-caption">Belum ditautkan, belum terlihat oleh verifikator</Badge>
+                          <Badge tone="red" className="px-3! py-0.5! text-small">Belum ditautkan, belum terlihat oleh verifikator</Badge>
                         ) : (
                           f.indikatorIds.map((id) => (
-                            <span key={id} className="rounded-full border border-grey-500 bg-lime-75 px-3 py-0.5 text-caption">
+                            <span key={id} className="rounded-full border border-grey-500 bg-lime-75 px-3 py-0.5 text-small">
                               Indikator {namaIndikator(id)?.kode ?? '?'}
                             </span>
                           ))
                         )}
                         {bolehEdit && f.isCurrent && k.indikator.length > 0 && (
-                          <button type="button" onClick={() => setModalIndikator({ mode: 'atur', berkas: f })} className="text-caption font-semibold underline">
+                          <button type="button" onClick={() => setModalIndikator({ mode: 'atur', berkas: f })} className="text-small font-semibold underline">
                             Atur indikator
                           </button>
                         )}

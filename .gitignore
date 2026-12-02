@@ -5,3 +5,5 @@ dist/
 /.env.minio
 /.env.minio.community
 /minio.license
+.playwright-cli/
+/laporan-magang/

@@ -53,7 +53,7 @@ function RencanaKegiatanDetailVerifikator() {
         {bolehEdit && (
           <button type="button" onClick={() => setEditing(true)} className={buttonClass()}>
             <span aria-hidden className="size-[19px] bg-current" style={{ mask: `url("${editIcon}") center / contain no-repeat` }} />
-            Edit Kegiatan
+            Ubah Kegiatan
           </button>
         )}
       </PageHeader>
