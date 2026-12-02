@@ -375,8 +375,15 @@ function RencanaKegiatan() {
               <KeadaanKosong Ikon={kegiatan.length ? SearchX : CalendarX} judul={kegiatan.length ? 'Tidak ada yang cocok' : 'Belum ada rencana kegiatan'} pesan={kosong} />
             </li>
           )}
-          {rows.map((k) => (
-            <li key={k.id} className="flex flex-col gap-3 rounded-lg bg-grey2-50 px-4 py-4 text-small">
+          {/* Operator hanya bisa melihat detail, jadi seluruh kartu menjadi tautan tanpa baris aksi */}
+          {rows.map((k) => {
+            const Kartu = kelola ? 'div' : Link
+            return (
+            <li key={k.id}>
+            <Kartu
+              {...(kelola ? {} : { to: `/rencana-kegiatan/${k.id}` })}
+              className={`flex flex-col gap-3 rounded-lg bg-grey2-50 px-4 py-4 text-small ${kelola ? '' : 'transition-colors hover:bg-grey2-200'}`}
+            >
               <div className="flex items-start justify-between gap-3">
                 <p className="min-w-0 text-body font-semibold">{k.nama}</p>
                 <StatusKegiatan status={statusOf(k)} />
@@ -390,41 +397,59 @@ function RencanaKegiatan() {
               </p>
               <PeringatanMulai kegiatan={k} />
               <span className="w-fit max-w-full truncate rounded-sm bg-grey-200 px-2.5 py-1 font-medium text-white">{k.opd}</span>
-              <div className="flex justify-end border-t border-grey-75/50 pt-3">
-                {aksiBaris(k)}
-              </div>
+              {kelola && (
+                <div className="flex justify-end border-t border-grey-75/50 pt-3">
+                  {aksiBaris(k)}
+                </div>
+              )}
+            </Kartu>
             </li>
-          ))}
+            )
+          })}
         </ul>
         <div className="overflow-x-auto rounded-lg bg-grey2-50 px-5 py-3 max-md:hidden">
           <table className="w-full min-w-[1200px] table-fixed text-left text-grey-500">
             <thead>
               <tr className="border-b border-grey-75 text-body font-semibold">
+                {/* Tanpa kolom Aksi (operator), lebar dibagi ulang dalam persen supaya tabel tetap penuh */}
                 <th className="w-[4%] py-5 text-center">No.</th>
-                <th className="w-[18%] py-5">Informasi Kegiatan</th>
-                <th className="w-[14%] py-5">Indikator terkait</th>
-                <th className="w-[15%] py-5">OPD</th>
-                <th className="w-[10%] py-5">PIC</th>
+                <th className={`${kelola ? 'w-[18%]' : 'w-[23%]'} py-5`}>Informasi Kegiatan</th>
+                <th className={`${kelola ? 'w-[14%]' : 'w-[18%]'} py-5`}>Indikator terkait</th>
+                <th className={`${kelola ? 'w-[15%]' : 'w-[16%]'} py-5`}>OPD</th>
+                <th className={`${kelola ? 'w-[10%]' : 'w-[12%]'} py-5`}>PIC</th>
                 <th className="w-[14%] py-5">Jadwal Kegiatan</th>
-                <th className="w-[140px] py-5">Status</th>
-                <th className="w-[140px] py-5 text-center">Aksi</th>
+                <th className={`${kelola ? 'w-[140px]' : 'w-[13%]'} py-5`}>Status</th>
+                {kelola && <th className="w-[140px] py-5 text-center">Aksi</th>}
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-6">
+                  <td colSpan={kelola ? 8 : 7} className="py-6">
                     <KeadaanKosong Ikon={kegiatan.length ? SearchX : CalendarX} judul={kegiatan.length ? 'Tidak ada yang cocok' : 'Belum ada rencana kegiatan'} pesan={kosong} className="border-0" />
                   </td>
                 </tr>
               )}
               {rows.map((k) => {
                 const status = statusOf(k)
+                const href = `/rencana-kegiatan/${k.id}`
+                // Operator: kolom Aksi (hanya ikon mata) diganti baris yang bisa diklik ke detail kegiatan
                 return (
-                  <tr key={k.id} className="border-b border-grey-75/50 align-top text-small last:border-0">
+                  <tr
+                    key={k.id}
+                    onClick={kelola ? undefined : () => navigate(href)}
+                    className={`border-b border-grey-75/50 align-top text-small last:border-0 ${kelola ? '' : 'cursor-pointer transition-colors hover:bg-grey2-200'}`}
+                  >
                     <td className="py-5 text-center font-medium">{(currentPage - 1) * PAGE_SIZE + rows.indexOf(k) + 1}</td>
                     <td className="py-5 pr-4">
-                      <p className="text-body font-semibold">{k.nama}</p>
+                      {kelola ? (
+                        <p className="text-body font-semibold">{k.nama}</p>
+                      ) : (
+                        // Tautan tetap ada supaya baris bisa dibuka lewat keyboard & pembaca layar
+                        <Link to={href} onClick={(e) => e.stopPropagation()} className="block text-body font-semibold focus-visible:underline">
+                          {k.nama}
+                        </Link>
+                      )}
                       {k.deskripsi && <p title={k.deskripsi} className="mt-2 line-clamp-3 font-light">{k.deskripsi}</p>}
                     </td>
                     <td className="py-5 pr-4">
@@ -451,9 +476,11 @@ function RencanaKegiatan() {
                     <td className="py-5 pr-4">
                       <StatusKegiatan status={status} />
                     </td>
-                    <td className="py-5 text-center">
-                      {aksiBaris(k)}
-                    </td>
+                    {kelola && (
+                      <td className="py-5 text-center">
+                        {aksiBaris(k)}
+                      </td>
+                    )}
                   </tr>
                 )
               })}
