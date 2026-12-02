@@ -8,7 +8,7 @@ import { buttonClass } from '../../components/classes'
 import editIcon from '../../assets/rencana/edit-2-fill.svg'
 import { usePeriode, useRencanaKegiatan } from '../../lib/store'
 import { formatTanggal, kelompokOutput, LEVELS, statusOf } from '../../lib/epss'
-import { Badge, ContohOutput, Memuat, PageHeader } from '../../components/ui'
+import { Badge, ContohOutput, StatusKegiatan, Memuat, PageHeader } from '../../components/ui'
 
 function RencanaKegiatanDetailVerifikator() {
   const { kegiatanId } = useParams()
@@ -63,8 +63,9 @@ function RencanaKegiatanDetailVerifikator() {
           <div className="flex w-full flex-col items-center gap-4">
             <span className="rounded-md border border-grey-500 px-5 py-1">Rencana Kegiatan</span>
             <h2 className="text-center text-h2">{k.nama}</h2>
-            <div className="rounded-full bg-lime-300 px-3 py-1 text-small font-medium">{statusOf(k)}</div>
-            {k.deskripsi && <p className="max-w-3xl text-center text-grey-200">{k.deskripsi}</p>}
+            <StatusKegiatan status={statusOf(k)} />
+            {/* Paragraf rata kiri (lebih mudah dibaca dari rata tengah), lebar baris dibatasi */}
+            {k.deskripsi && <p className="w-full max-w-prose leading-normal whitespace-pre-line text-grey-200">{k.deskripsi}</p>}
             <hr className="w-full border-grey-50" />
             {/* Jadwal memakai dua kolom supaya rentang tanggalnya muat satu baris */}
             <dl className="grid w-full max-w-4xl grid-cols-1 gap-4 text-center sm:grid-cols-4">
