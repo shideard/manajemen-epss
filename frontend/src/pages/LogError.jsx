@@ -76,10 +76,7 @@ function LogError() {
                     <td className="max-w-[280px] break-words px-3 py-3">{log.message || 'Tidak ada pesan'}</td>
                     <td className="max-w-[200px] break-all px-3 py-3">{log.method && `${log.method} `}{log.path ?? '—'}{log.status_code ? ` · ${log.status_code}` : ''}</td>
                     <td className="px-3 py-3 text-small">
-                      <details><summary className="cursor-pointer">Stack trace</summary>
-                        <p className="mt-2 break-all">{log.location}</p>
-                        <pre className="mt-2 max-h-64 max-w-[420px] overflow-auto whitespace-pre-wrap break-all">{log.stack_trace}</pre>
-                      </details>
+                      <span>Detail teknis tersedia di log server.</span>
                     </td>
                   </tr>
                 ))}

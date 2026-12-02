@@ -16,6 +16,9 @@ class RecoveryEmailController extends Controller
         $user = $request->user();
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'current_password' => $user->hasVerifiedEmail()
+                ? ['required', 'string', 'current_password:web']
+                : ['sometimes', 'string'],
         ]);
 
         if ($user->email !== $data['email']) {
