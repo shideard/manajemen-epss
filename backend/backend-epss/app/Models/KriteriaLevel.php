@@ -13,6 +13,15 @@ class KriteriaLevel extends Model
 
     protected $table = 'kriteria_level';
 
+    // Nama baku tiap level kematangan EPSS (dipakai saat versi instrumen dibuat dari impor)
+    public const NAMA_LEVEL = [
+        1 => 'Rintisan',
+        2 => 'Terkelola',
+        3 => 'Terstandarisasi',
+        4 => 'Terpadu',
+        5 => 'Optimum',
+    ];
+
     protected $fillable = [
         'indikator_id',
         'level',

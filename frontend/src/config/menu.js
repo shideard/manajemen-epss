@@ -50,6 +50,7 @@ export const menuSections = [
         ],
       },
       { label: 'Kelola Pengguna', path: '/users', icon: userSettingsIcon, roles: [SUPER_ADMIN_BIDANG] },
+      { label: 'Versi Instrumen', path: '/versi-instrumen', icon: bookIcon, roles: [SUPER_ADMIN_BIDANG] },
       { label: 'Log Aktivitas', path: '/log-aktivitas', icon: fileListIcon, roles: [SUPER_ADMIN_BIDANG] },
       { label: 'Log Error', path: '/log-error', icon: fileListIcon, roles: [SUPER_ADMIN_BIDANG] },
       { label: 'Verifikasi Bukti Dukung', path: '/verifikasi-bukti-dukung', icon: scalesIcon, roles: [VERIFIKATOR] },
@@ -78,7 +79,7 @@ export const menuPathsForRole = (role) =>
 // Hak akses aksi di dalam halaman (akses halaman diatur oleh `roles` di menuSections).
 //   Operator    : lihat Rencana Kegiatan; unggah & ajukan bukti hanya untuk kegiatan yang ia PIC-nya
 //   Verifikator : kelola Rencana Kegiatan + pemetaan indikator, verifikasi bukti, kelola periode
-//   Superadmin  : kelola pengguna saja
+//   Superadmin  : kelola pengguna dan versi instrumen (impor & sunting isi indikator)
 // Periode yang dikunci membuat semua data hanya-baca (lihat `bolehUbah`).
 // ponytail: aturan ini hanya di UI; backend tetap wajib memeriksa role yang sama di setiap endpoint
 const AKSI = {
@@ -87,6 +88,7 @@ const AKSI = {
   verifikasiBukti: [VERIFIKATOR],
   kelolaPeriode: [VERIFIKATOR],
   kelolaPengguna: [SUPER_ADMIN_BIDANG],
+  kelolaInstrumen: [SUPER_ADMIN_BIDANG],
 }
 
 export const bisa = (user, aksi) => AKSI[aksi].includes(user.role)

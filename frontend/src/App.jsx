@@ -6,6 +6,9 @@ import Dashboard from './pages/Dashboard'
 import Users from './pages/Users'
 import LogAktivitas from './pages/LogAktivitas'
 import LogError from './pages/LogError'
+import VersiInstrumen from './pages/versi-instrumen/VersiInstrumen'
+import TambahVersiInstrumen from './pages/versi-instrumen/TambahVersiInstrumen'
+import VersiInstrumenDetail from './pages/versi-instrumen/VersiInstrumenDetail'
 import Login from './pages/Login'
 import LupaPassword from './pages/LupaPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -55,6 +58,9 @@ function App() {
           <Route path="/pengaturan-periode" element={<PengaturanPeriode />} />
           <Route path="/pengaturan-periode/:id" element={<KonfigurasiPeriode />} />
           <Route path="/users" element={<Users />} />
+          <Route path="/versi-instrumen" element={<VersiInstrumen />} />
+          <Route path="/versi-instrumen/baru" element={<TambahVersiInstrumen />} />
+          <Route path="/versi-instrumen/:id" element={<VersiInstrumenDetail />} />
           <Route path="/log-aktivitas" element={<LogAktivitas />} />
           <Route path="/log-error" element={<LogError />} />
         </Route>

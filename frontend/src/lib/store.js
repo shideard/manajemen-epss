@@ -747,6 +747,50 @@ export function useVersiInstrumen() {
   return { daftar, ...state }
 }
 
+// Pengelolaan versi instrumen (Super Admin Bidang): daftar + impor versi baru
+const ambilDaftarVersi = () => api('/api/versi-instrumen').then((res) => res.data ?? [])
+export function useKelolaVersiInstrumen() {
+  const { data, ...state } = useMuat('versi-instrumen', ambilDaftarVersi)
+  return {
+    daftar: data ?? EMPTY_LIST,
+    ...state,
+    // data = { nama, versi, berlaku_mulai, berlaku_sampai, domain: [...] } (lihat lib/instrumenImpor.js)
+    tambah: (data) => api('/api/versi-instrumen', { method: 'POST', body: data }).then((res) => res.data),
+  }
+}
+
+// Satu versi instrumen lengkap: domain → aspek → indikator → level & persyaratan bukti.
+// Hasil simpan digabung ke data yang sudah dimuat (tanpa muat ulang), jadi halaman tidak berkedip dan posisi gulir tetap.
+export function useDetailVersiInstrumen(id) {
+  const ambil = useCallback(() => api(`/api/versi-instrumen/${encodeURIComponent(id)}`).then((res) => res.data), [id])
+  const { data, ...state } = useMuat(id, ambil)
+  const [ubahan, setUbahan] = useState({ id: null, versi: {}, indikator: {} })
+  const milik = ubahan.id === id ? ubahan : { versi: {}, indikator: {} }
+  const versi = data && {
+    ...data,
+    ...milik.versi,
+    domain: data.domain.map((d) => ({
+      ...d,
+      aspek: d.aspek.map((a) => ({ ...a, indikator: a.indikator.map((i) => ({ ...i, ...milik.indikator[i.id] })) })),
+    })),
+  }
+  return {
+    versi: versi ?? null,
+    ...state,
+    async ubah(perubahan) {
+      const res = await api(`/api/versi-instrumen/${encodeURIComponent(id)}`, { method: 'PATCH', body: perubahan })
+      setUbahan((u) => ({ ...(u.id === id ? u : { indikator: {} }), id, versi: res.data }))
+    },
+    async ubahIndikator(indikatorId, isi) {
+      const res = await api(`/api/versi-instrumen/${encodeURIComponent(id)}/indikator/${encodeURIComponent(indikatorId)}`, { method: 'PUT', body: isi })
+      setUbahan((u) => {
+        const dasar = u.id === id ? u : { versi: {}, indikator: {} }
+        return { ...dasar, id, indikator: { ...dasar.indikator, [indikatorId]: res.data } }
+      })
+    },
+  }
+}
+
 // Daftar, pembuatan, dan status akun semuanya bersumber dari API Laravel.
 export function useUsers() {
   const [users, setUsers] = useState(EMPTY_LIST)
