@@ -297,12 +297,13 @@ export const AI_PREDICTION_PRESETS = [
 // Daftar pengajuan TIDAK lagi memakai data contoh: isinya selalu dibaca dari
 // server lewat `data/metadataApi.js`, dan keadaan awal daftar adalah kosong.
 
+export const STATUS_TERKUNCI = ['Sedang diperiksa', 'Diterima', 'Ditolak']
+
 export const STATUS_BADGE_STYLE = {
   Draft: 'bg-grey-50 text-grey-200 border-grey-75',
   Submit: 'bg-blue-50 text-blue-700 border-blue-200',
   'Sedang diperiksa': 'bg-lime-100 text-lime-500 border-lime-300 font-semibold',
   'Perlu perbaikan': 'bg-amber-50 text-amber-700 border-amber-300',
-  'Sudah diperbaiki': 'bg-indigo-50 text-indigo-700 border-indigo-200',
   Ditolak: 'bg-red-50 text-red-700 border-red-200',
   Diterima: 'bg-green-50 text-emerald-700 border-emerald-300 font-semibold',
 }

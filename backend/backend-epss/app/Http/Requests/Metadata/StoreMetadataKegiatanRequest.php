@@ -25,8 +25,12 @@ class StoreMetadataKegiatanRequest extends FormRequest
             'instansi' => ['nullable', 'string', 'max:255'],
             'tahun' => ['nullable', 'string', 'max:4'],
             'cara_pengumpulan' => ['nullable', 'string', 'max:150'],
-            'status' => ['nullable', 'string', 'max:30'],
             'kode_kegiatan' => ['nullable', 'string', 'max:50'],
+
+            // Diminta operator saat menekan "Ajukan": draft tetap `Draft`, ajukan
+            // langsung membuat baris masuk antrean verifikator. Status sendiri
+            // ditentukan server, bukan dikirim klien.
+            'ajukan' => ['boolean'],
 
             // Isian lengkap wizard disimpan apa adanya sebagai JSON.
             'form' => ['required', 'array'],
@@ -74,11 +78,10 @@ class StoreMetadataKegiatanRequest extends FormRequest
             'cara_pengumpulan.string' => 'Cara pengumpulan harus berupa teks.',
             'cara_pengumpulan.max' => 'Cara pengumpulan maksimal 150 karakter.',
 
-            'status.string' => 'Status harus berupa teks.',
-            'status.max' => 'Status maksimal 30 karakter.',
-
             'kode_kegiatan.string' => 'Kode kegiatan harus berupa teks.',
             'kode_kegiatan.max' => 'Kode kegiatan maksimal 50 karakter.',
+
+            'ajukan.boolean' => 'Penanda pengajuan verifikasi harus bernilai benar atau salah.',
 
             'form.required' => 'Isian formulir wajib dikirim.',
             'form.array' => 'Isian formulir tidak terbaca.',

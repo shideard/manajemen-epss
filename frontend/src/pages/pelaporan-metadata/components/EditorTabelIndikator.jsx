@@ -100,6 +100,7 @@ function EditorTabelIndikator({
   onHapus,
   onSimpan,
   onBack,
+  hanyaBaca = false,
 }) {
   const [touched, setTouched] = useState({})
   const [divalidasi, setDivalidasi] = useState(false)
@@ -166,7 +167,8 @@ function EditorTabelIndikator({
           aria-label={aria}
           value={indikator[kolom.key]}
           onChange={(e) => handleChange(indikator.id, kolom.key, e.target.value)}
-          className={`${kelas} bg-white`}
+          disabled={hanyaBaca}
+          className={`${kelas} bg-white disabled:bg-grey2-75/50 disabled:text-grey-200`}
         >
           <option value="">Pilih</option>
           {kolom.pilih.map((opsi) => (
@@ -187,9 +189,10 @@ function EditorTabelIndikator({
             aria-label={aria}
             value={indikator[kolom.key]}
             onChange={(e) => handleChange(indikator.id, kolom.key, e.target.value)}
-            className={kelas}
+            disabled={hanyaBaca}
+            className={`${kelas} disabled:bg-grey2-75/50 disabled:text-grey-200`}
           />
-          {tombolBantuan && (
+          {tombolBantuan && !hanyaBaca && (
             <BantuanKolom
               label={tombolBantuan}
               daftarPola={polaIndikator(kolom.key)}
@@ -215,7 +218,8 @@ function EditorTabelIndikator({
         aria-label={aria}
         value={indikator[kolom.key]}
         onChange={(e) => handleChange(indikator.id, kolom.key, e.target.value)}
-        className={kelas}
+        disabled={hanyaBaca}
+        className={`${kelas} disabled:bg-grey2-75/50 disabled:text-grey-200`}
       />
     )
   }
@@ -278,7 +282,8 @@ function EditorTabelIndikator({
                 placeholder="Diisi setelah kegiatan dilaporkan ke BPS"
                 value={kodeKegiatan}
                 onChange={(e) => onUbahKodeKegiatan(e.target.value)}
-                className="mt-1 w-full max-w-xs rounded-lg border border-grey-75/50 px-2 py-1.5 text-[13px] text-grey-300 outline-none focus:border-grey-300"
+                disabled={hanyaBaca}
+                className="mt-1 w-full max-w-xs rounded-lg border border-grey-75/50 px-2 py-1.5 text-[13px] text-grey-300 outline-none focus:border-grey-300 disabled:bg-grey2-75/50 disabled:text-grey-200"
               />
             </dd>
           </div>
@@ -295,31 +300,33 @@ function EditorTabelIndikator({
               yang ditambahkan. Baris tanpa isian sama sekali diabaikan.
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onTambah}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
-            >
-              <Plus size={14} />
-              Tambah Indikator
-            </button>
-            <button
-              type="button"
-              onClick={() => setDivalidasi(true)}
-              className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
-            >
-              Periksa kelengkapan
-            </button>
-            <button
-              type="button"
-              onClick={handleSimpan}
-              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-[12px] font-bold text-lime-300 hover:bg-grey-500 transition"
-            >
-              <Save size={14} />
-              Simpan
-            </button>
-          </div>
+          {!hanyaBaca && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onTambah}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+              >
+                <Plus size={14} />
+                Tambah Indikator
+              </button>
+              <button
+                type="button"
+                onClick={() => setDivalidasi(true)}
+                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+              >
+                Periksa kelengkapan
+              </button>
+              <button
+                type="button"
+                onClick={handleSimpan}
+                className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-[12px] font-bold text-lime-300 hover:bg-grey-500 transition"
+              >
+                <Save size={14} />
+                Simpan
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
@@ -344,8 +351,14 @@ function EditorTabelIndikator({
 
         {baris.length === 0 ? (
           <div className="mt-4 rounded-xl border border-dashed border-grey-75 bg-grey2-75/40 p-6 text-center text-[13px] text-grey-100">
-            Belum ada indikator pada kegiatan ini. Klik <strong>Tambah Indikator</strong> untuk mulai
-            mengisi.
+            {hanyaBaca ? (
+              <>Belum ada indikator pada kegiatan ini.</>
+            ) : (
+              <>
+                Belum ada indikator pada kegiatan ini. Klik <strong>Tambah Indikator</strong> untuk mulai
+                mengisi.
+              </>
+            )}
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto rounded-xl border border-grey-50">
@@ -365,7 +378,7 @@ function EditorTabelIndikator({
                     </th>
                   ))}
                   <th className="py-2.5 px-3 w-24">Status</th>
-                  <th className="py-2.5 px-3 w-16 text-center">Aksi</th>
+                  {!hanyaBaca && <th className="py-2.5 px-3 w-16 text-center">Aksi</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-grey-50">
@@ -390,15 +403,17 @@ function EditorTabelIndikator({
                         </span>
                       </td>
                       <td className="py-2 px-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => setHapusTarget(indikator)}
-                          aria-label={`Hapus indikator nomor ${nomor}`}
-                          title="Hapus indikator ini"
-                          className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-100 hover:border-red-400 hover:text-red-500 transition"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                        {!hanyaBaca && (
+                          <button
+                            type="button"
+                            onClick={() => setHapusTarget(indikator)}
+                            aria-label={`Hapus indikator nomor ${nomor}`}
+                            title="Hapus indikator ini"
+                            className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-100 hover:border-red-400 hover:text-red-500 transition"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   )
@@ -413,14 +428,16 @@ function EditorTabelIndikator({
             Menghapus indikator berlaku permanen untuk kegiatan ini karena daftar indikator tidak
             berasal dari formulir kegiatan.
           </p>
-          <button
-            type="button"
-            onClick={handleSimpan}
-            className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 hover:bg-grey-500 transition"
-          >
-            <Save size={15} />
-            Simpan Data Indikator
-          </button>
+          {!hanyaBaca && (
+            <button
+              type="button"
+              onClick={handleSimpan}
+              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 hover:bg-grey-500 transition"
+            >
+              <Save size={15} />
+              Simpan Data Indikator
+            </button>
+          )}
         </div>
       </div>
 

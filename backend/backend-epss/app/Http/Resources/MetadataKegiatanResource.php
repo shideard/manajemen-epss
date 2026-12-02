@@ -25,6 +25,11 @@ class MetadataKegiatanResource extends JsonResource
             'cara_pengumpulan' => $this->cara_pengumpulan,
             'status' => $this->status,
             'kode_kegiatan' => $this->kode_kegiatan,
+            'catatan_verifikator' => $this->catatan_verifikator,
+            'diajukan_pada' => $this->diajukan_pada?->toISOString(),
+            'diverifikasi_pada' => $this->diverifikasi_pada?->toISOString(),
+            'pembuat' => $this->pembuat?->name,
+            'verifikator' => $this->verifikator?->name,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
 

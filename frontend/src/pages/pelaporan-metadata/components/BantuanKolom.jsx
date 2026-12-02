@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, ChevronUp, Sparkles, X } from 'lucide-react'
 import { kataKunciCocok, peringkatContoh } from '../lib/narasiHelper'
+import { useBantuanMode } from './bantuanModeContext'
 
 // Batas jumlah contoh yang ditampilkan sekaligus; sisanya bisa dibuka sendiri.
 const BATAS_AWAL_CONTOH = 4
@@ -40,6 +41,7 @@ function BantuanKolom({
   onGanti,
   helper,
 }) {
+  const { hanyaBaca } = useBantuanMode()
   const [terbuka, setTerbuka] = useState(false)
   const [polaAktif, setPolaAktif] = useState(BELUM_DIPILIH)
   const [nilaiSlot, setNilaiSlot] = useState({})
@@ -94,6 +96,9 @@ function BantuanKolom({
     }
     if (isiSekarang !== teks.trim()) setTeksMenunggu(teks)
   }
+
+  // Mode lihat saja: alat bantu tulis disembunyikan karena isian terkunci.
+  if (hanyaBaca) return null
 
   // Tidak ada pola dan tidak ada contoh untuk kolom ini: jangan tampilkan apa pun.
   if (daftarPola.length === 0 && daftarContoh.length === 0) return null

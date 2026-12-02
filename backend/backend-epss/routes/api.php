@@ -263,6 +263,12 @@ Route::middleware(['auth:sanctum', EnforceSessionAge::class, 'active', RecordUse
         ])->whereUuid('metadataKegiatan')
             ->name('metadata-kegiatan.destroy');
 
+        Route::patch('/metadata-kegiatan/{metadataKegiatan}/putusan', [
+            MetadataKegiatanController::class,
+            'putuskan',
+        ])->whereUuid('metadataKegiatan')
+            ->name('metadata-kegiatan.putuskan');
+
         Route::patch('/ajuan-bukti/{ajuanBukti}/cabut',
             [AjuanBuktiController::class, 'revoke']
         )->whereUuid('ajuanBukti')

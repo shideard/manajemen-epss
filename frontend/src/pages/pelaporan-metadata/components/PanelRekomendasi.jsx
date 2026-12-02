@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Sparkles, ChevronDown, ChevronUp, Check, Info } from 'lucide-react'
 import { formatNilaiRekomendasi } from '../lib/rekomendasiHelper'
+import { useBantuanMode } from './bantuanModeContext'
 
 /**
  * Panel rekomendasi berbasis judul kegiatan untuk satu blok.
@@ -15,7 +16,11 @@ import { formatNilaiRekomendasi } from '../lib/rekomendasiHelper'
  * - onTerapkan    : (fieldKey, nilai) => void
  */
 function PanelRekomendasi({ judulKegiatan, rekomendasi, items, onTerapkan, labelNilai }) {
+  const { hanyaBaca } = useBantuanMode()
   const [terbuka, setTerbuka] = useState(false)
+
+  // Mode lihat saja: rekomendasi hanya berguna untuk mengubah isian.
+  if (hanyaBaca) return null
 
   // Tidak ada saran untuk judul ini -> panel tidak ditampilkan sama sekali.
   if (!rekomendasi || !items || items.length === 0) return null

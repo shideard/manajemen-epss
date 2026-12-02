@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
+import { useBantuanMode } from './bantuanModeContext'
 
 /**
  * Isian teks dengan daftar saran (semi-dropdown).
@@ -20,6 +21,7 @@ import { ChevronDown } from 'lucide-react'
  * - maxTampil               : batas jumlah saran yang dirender (default 8)
  */
 function IsianSaran({ value, onChange, daftar = [], placeholder = '', id, maxTampil = 8 }) {
+  const { hanyaBaca } = useBantuanMode()
   const [terbuka, setTerbuka] = useState(false)
   const wadahRef = useRef(null)
   const inputRef = useRef(null)
@@ -56,6 +58,21 @@ function IsianSaran({ value, onChange, daftar = [], placeholder = '', id, maxTam
     onChange(nama)
     setTerbuka(false)
     inputRef.current?.focus()
+  }
+
+  // Mode lihat saja (mis. verifikator): dropdown saran tidak berguna karena
+  // isian terkunci, jadi diganti input polos tanpa ikon/daftar saran.
+  if (hanyaBaca) {
+    return (
+      <input
+        id={id}
+        type="text"
+        placeholder={placeholder}
+        value={value}
+        disabled
+        className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-[14px] bg-grey2-75/50 text-grey-200 outline-none transition"
+      />
+    )
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Info, X } from 'lucide-react'
 import { ambilIstilah } from '../data/kamusIstilah'
+import { useBantuanMode } from './bantuanModeContext'
 
 /**
  * Ikon ⓘ + popover penjelasan istilah.
@@ -24,6 +25,7 @@ import { ambilIstilah } from '../data/kamusIstilah'
 function IstilahTooltip({ id, istilah, className = '', align = 'left' }) {
   const [terbuka, setTerbuka] = useState(false)
   const wadahRef = useRef(null)
+  const { hanyaBaca } = useBantuanMode()
   const entri = ambilIstilah(id)
 
   // Tutup saat klik di luar popover.
@@ -54,6 +56,9 @@ function IstilahTooltip({ id, istilah, className = '', align = 'left' }) {
 
   // Istilah tanpa entri kamus sengaja tidak menampilkan ikon.
   if (!entri) return null
+
+  // Mode lihat saja: ikon istilah disembunyikan agar tampilan bersih.
+  if (hanyaBaca) return null
 
   const judul = istilah || entri.istilah
 

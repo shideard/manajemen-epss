@@ -1,5 +1,6 @@
 import { Lightbulb, CircleOff } from 'lucide-react'
 import { labelArahSaran, formatDetailSaran } from '../lib/saranHelper'
+import { useBantuanMode } from './bantuanModeContext'
 
 /**
  * Pill kecil penanda opsi berdasarkan kebiasaan kegiatan historis.
@@ -10,6 +11,10 @@ import { labelArahSaran, formatDetailSaran } from '../lib/saranHelper'
  *   mis. mayoritas kegiatan kompilasi tidak menyediakan data mikro.
  */
 function SaranPill({ saran }) {
+  const { hanyaBaca } = useBantuanMode()
+
+  // Mode lihat saja: penanda saran hanya relevan saat mengisi formulir.
+  if (hanyaBaca) return null
   if (!saran) return null
 
   const tidakDicentang = saran.arahCentang === false

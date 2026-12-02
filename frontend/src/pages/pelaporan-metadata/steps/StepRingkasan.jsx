@@ -16,7 +16,7 @@ function SummaryItem({ label, value }) {
   )
 }
 
-function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting }) {
+function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting, hanyaBaca = false }) {
   const { halamanAwal, blok1, blok2, blok3, blok4, blok5, blok6, blok7, blok8 } = formData
   const isSurvei = halamanAwal.caraPengumpulan === 'Survei'
   const isBerulang = blok4.frekuensiKegiatan === 'Berulang'
@@ -243,32 +243,35 @@ function StepRingkasan({ formData, onSaveDraft, onSubmitForm, isSubmitting }) {
       </div>
 
       {/* Confirmation & Submit Actions */}
-      <div data-cetak-sembunyi className="rounded-2xl border border-lime-300 bg-lime-100/50 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h4 className="text-[15px] font-bold text-grey-300">Sudah Memastikan Semua Data Sesuai?</h4>
-          <p className="text-[13px] text-grey-100 mt-0.5">
-            Formulir yang disubmit akan dikirimkan ke antrean verifikasi Walidata dan Pembina Data Statistik BPS Kota Bogor.
-          </p>
+      {!hanyaBaca && (
+        <div data-cetak-sembunyi className="rounded-2xl border border-lime-300 bg-lime-100/50 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h4 className="text-[15px] font-bold text-grey-300">Sudah Memastikan Semua Data Sesuai?</h4>
+            <p className="text-[13px] text-grey-100 mt-0.5">
+              Formulir yang disubmit akan dikirimkan ke antrean verifikasi Walidata dan Pembina Data Statistik BPS Kota Bogor.
+            </p>
+          </div>
+          <div data-cetak-sembunyi className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onSaveDraft}
+              disabled={isSubmitting}
+              className="rounded-full border border-grey-75 bg-white px-5 py-2.5 text-[13px] font-bold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-50"
+            >
+              Simpan Draft
+            </button>
+            <button
+              type="button"
+              onClick={onSubmitForm}
+              disabled={isSubmitting}
+              className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-[13px] font-bold text-lime-300 shadow-md hover:bg-grey-500 transition disabled:opacity-50"
+            >
+              <Send size={16} />
+              {isSubmitting ? 'Mengirim...' : 'Submit Laporan'}
+            </button>
+          </div>
         </div>
-        <div data-cetak-sembunyi className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onSaveDraft}
-            className="rounded-full border border-grey-75 bg-white px-5 py-2.5 text-[13px] font-bold text-grey-300 hover:bg-grey2-75 transition"
-          >
-            Simpan Draft
-          </button>
-          <button
-            type="button"
-            onClick={onSubmitForm}
-            disabled={isSubmitting}
-            className="flex items-center gap-2 rounded-full bg-grey-300 px-6 py-2.5 text-[13px] font-bold text-lime-300 shadow-md hover:bg-grey-500 transition disabled:opacity-50"
-          >
-            <Send size={16} />
-            {isSubmitting ? 'Mengirim...' : 'Submit Laporan'}
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   )
 }

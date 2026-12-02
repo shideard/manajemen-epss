@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusMetadata;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,19 +31,35 @@ class MetadataKegiatan extends Model
         'status',
         'kode_kegiatan',
         'form',
+        'catatan_verifikator',
+        'diverifikasi_oleh',
+        'diverifikasi_pada',
+        'diajukan_pada',
     ];
 
+    /**
+     * `status` sengaja TIDAK di-cast ke `StatusMetadata`. Baris lama masih
+     * menyimpan nilai di luar 5 status baku ("Submit", "Sudah diperbaiki");
+     * cast enum akan melempar `ValueError` saat model dihidrasi.
+     */
     protected function casts(): array
     {
         return [
             'form' => 'array',
             'tahun' => 'string',
+            'diverifikasi_pada' => 'datetime',
+            'diajukan_pada' => 'datetime',
         ];
     }
 
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function verifikator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diverifikasi_oleh');
     }
 
     public function periode(): BelongsTo

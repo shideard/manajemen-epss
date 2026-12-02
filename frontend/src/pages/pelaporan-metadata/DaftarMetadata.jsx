@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import {
   Plus,
   Search,
@@ -11,8 +12,12 @@ import {
   Gauge,
   Printer,
   Lightbulb,
+  ClipboardCheck,
 } from 'lucide-react'
 import { STATUS_BADGE_STYLE } from './metadataData'
+import { ROLES } from '../../config/menu'
+import { Field, FormError, Modal } from '../../components/ui'
+import { buttonClass, fieldClass } from '../../components/classes'
 
 function MetricCard({ title, value, subtitle, icon: Icon, colorClass }) {
   return (
@@ -37,11 +42,58 @@ function DaftarMetadata({
   onOpenVariabel,
   onOpenIndikator,
   onCetakPdf,
+  onPutuskan,
   jumlahVariabelTerisi,
   jumlahIndikatorTerisi,
 }) {
+  const { user } = useOutletContext()
+  const isOperator = user?.role === ROLES.OPERATOR
+  const isVerifikator = user?.role === ROLES.VERIFIKATOR
+
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('Semua')
+  const [targetPutusan, setTargetPutusan] = useState(null)
+  const [keputusan, setKeputusan] = useState('Diterima')
+  const [catatan, setCatatan] = useState('')
+  const [galatPutusan, setGalatPutusan] = useState('')
+  const [memprosesPutusan, setMemprosesPutusan] = useState(false)
+
+  const bukaDialogPutusan = (item) => {
+    setTargetPutusan(item)
+    setKeputusan('Diterima')
+    setCatatan('')
+    setGalatPutusan('')
+  }
+
+  const tutupDialogPutusan = () => {
+    if (memprosesPutusan) return
+    setTargetPutusan(null)
+    setGalatPutusan('')
+  }
+
+  const kirimPutusan = async (e) => {
+    e.preventDefault()
+    if (!targetPutusan) return
+
+    if ((keputusan === 'Perlu perbaikan' || keputusan === 'Ditolak') && !catatan.trim()) {
+      setGalatPutusan('Catatan verifikator wajib diisi untuk keputusan Perlu perbaikan atau Ditolak.')
+      return
+    }
+
+    setMemprosesPutusan(true)
+    setGalatPutusan('')
+    try {
+      await onPutuskan?.(targetPutusan, {
+        keputusan,
+        catatan: catatan.trim() || null,
+      })
+      setTargetPutusan(null)
+    } catch (err) {
+      setGalatPutusan(err.message || 'Gagal menyimpan keputusan verifikasi.')
+    } finally {
+      setMemprosesPutusan(false)
+    }
+  }
 
   // Metrik ringkas dihitung dari baris yang benar-benar terisi di server,
   // bukan dari perkiraan per pengajuan.
@@ -72,10 +124,8 @@ function DaftarMetadata({
   // Status counters for summary
   const statusCounts = {
     Draft: submissions.filter((s) => s.status === 'Draft').length,
-    Submit: submissions.filter((s) => s.status === 'Submit').length,
     'Sedang diperiksa': submissions.filter((s) => s.status === 'Sedang diperiksa').length,
     'Perlu perbaikan': submissions.filter((s) => s.status === 'Perlu perbaikan').length,
-    'Sudah diperbaiki': submissions.filter((s) => s.status === 'Sudah diperbaiki').length,
     Ditolak: submissions.filter((s) => s.status === 'Ditolak').length,
     Diterima: submissions.filter((s) => s.status === 'Diterima').length,
   }
@@ -144,18 +194,21 @@ function DaftarMetadata({
                 <option value="Draft">Draft</option>
                 <option value="Sedang diperiksa">Sedang Diperiksa</option>
                 <option value="Perlu perbaikan">Perlu Perbaikan</option>
+                <option value="Ditolak">Ditolak</option>
                 <option value="Diterima">Diterima</option>
               </select>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenCreate}
-              className="flex shrink-0 items-center gap-2 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 shadow hover:bg-grey-500 transition"
-            >
-              <Plus size={16} />
-              Lapor Metadata Baru
-            </button>
+            {isOperator && (
+              <button
+                type="button"
+                onClick={onOpenCreate}
+                className="flex shrink-0 items-center gap-2 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 shadow hover:bg-grey-500 transition"
+              >
+                <Plus size={16} />
+                Lapor Metadata Baru
+              </button>
+            )}
           </div>
         </div>
 
@@ -266,6 +319,16 @@ function DaftarMetadata({
                           <span>Buka Form</span>
                           <ChevronRight size={14} />
                         </button>
+                        {isVerifikator && item.status === 'Sedang diperiksa' && (
+                          <button
+                            type="button"
+                            onClick={() => bukaDialogPutusan(item)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-grey-300 px-3 py-1 text-[12px] font-bold text-lime-300 hover:bg-grey-500 transition"
+                          >
+                            <ClipboardCheck size={13} />
+                            <span>Putuskan</span>
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -293,6 +356,105 @@ function DaftarMetadata({
           </div>
         </div>
       </div>
+
+      {targetPutusan && (
+        <Modal
+          title={`Putuskan Pengajuan (${targetPutusan.id})`}
+          width={560}
+          onClose={tutupDialogPutusan}
+        >
+          <form onSubmit={kirimPutusan} className="flex flex-col gap-5 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8">
+            <div className="rounded-lg border border-grey-50 bg-grey2-75/60 p-4 text-[13px]">
+              <p className="font-bold text-grey-300">{targetPutusan.judulKegiatan || '-'}</p>
+              <p className="mt-1 text-grey-100">
+                {targetPutusan.instansi || '-'}
+                {targetPutusan.pembuat ? ` • Pengaju: ${targetPutusan.pembuat}` : ''}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-body font-semibold text-grey-500">Keputusan Verifikasi</span>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {[
+                  { nilai: 'Diterima', label: 'Diterima', kelasAktif: 'border-emerald-500 bg-emerald-50 text-emerald-700' },
+                  { nilai: 'Perlu perbaikan', label: 'Perlu perbaikan', kelasAktif: 'border-amber-500 bg-amber-50 text-amber-800' },
+                  { nilai: 'Ditolak', label: 'Ditolak (Final)', kelasAktif: 'border-red-500 bg-red-50 text-red-700' },
+                ].map((opsi) => {
+                  const aktif = keputusan === opsi.nilai
+                  return (
+                    <button
+                      key={opsi.nilai}
+                      type="button"
+                      disabled={memprosesPutusan}
+                      onClick={() => {
+                        setKeputusan(opsi.nilai)
+                        setGalatPutusan('')
+                      }}
+                      aria-pressed={aktif}
+                      className={`rounded-md border px-3 py-2.5 text-[13px] font-semibold transition ${
+                        aktif
+                          ? opsi.kelasAktif
+                          : 'border-grey-75 bg-white text-grey-200 hover:border-grey-200'
+                      }`}
+                    >
+                      {opsi.label}
+                    </button>
+                  )
+                })}
+              </div>
+              {keputusan === 'Ditolak' && (
+                <p className="text-[12px] text-red-600">
+                  Status Ditolak bersifat final: operator tidak dapat merevisi pengajuan ini dan harus membuat pengajuan baru.
+                </p>
+              )}
+            </div>
+
+            <Field
+              label={
+                keputusan === 'Diterima'
+                  ? 'Catatan Verifikator (opsional)'
+                  : 'Catatan Verifikator (wajib)'
+              }
+            >
+              <textarea
+                rows={4}
+                value={catatan}
+                disabled={memprosesPutusan}
+                onChange={(e) => {
+                  setCatatan(e.target.value)
+                  setGalatPutusan('')
+                }}
+                placeholder={
+                  keputusan === 'Diterima'
+                    ? 'Tambahkan catatan bila diperlukan...'
+                    : 'Tuliskan bagian yang perlu diperbaiki atau alasan penolakan...'
+                }
+                className={`${fieldClass} py-3`}
+              />
+            </Field>
+
+            <FormError>{galatPutusan}</FormError>
+
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={tutupDialogPutusan}
+                disabled={memprosesPutusan}
+                className={buttonClass('secondary')}
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={memprosesPutusan}
+                className={buttonClass(keputusan === 'Ditolak' ? 'danger' : 'primary')}
+              >
+                {memprosesPutusan ? 'Menyimpan...' : 'Simpan Keputusan'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   )
 }

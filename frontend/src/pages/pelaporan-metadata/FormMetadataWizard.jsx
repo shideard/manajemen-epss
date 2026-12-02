@@ -1,4 +1,5 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,6 +7,9 @@ import {
   Send,
   Sparkles,
   Check,
+  AlertTriangle,
+  Lock,
+  XCircle,
 } from 'lucide-react'
 import StepHalamanAwal from './steps/StepHalamanAwal'
 import StepBlok1Penyelenggara from './steps/StepBlok1Penyelenggara'
@@ -17,7 +21,9 @@ import StepBlok6Pengumpulan from './steps/StepBlok6Pengumpulan'
 import StepBlok7Pengolahan from './steps/StepBlok7Pengolahan'
 import StepBlok8Diseminasi from './steps/StepBlok8Diseminasi'
 import StepRingkasan from './steps/StepRingkasan'
-import { INITIAL_METADATA_FORM } from './metadataData'
+import { BantuanModeProvider } from './components/BantuanModeProvider'
+import { INITIAL_METADATA_FORM, STATUS_TERKUNCI } from './metadataData'
+import { ROLES } from '../../config/menu'
 
 // Step kondisional: `isVisible(formData)` menentukan apakah step muncul di wizard.
 // Blok V hanya berlaku untuk kegiatan Survei, mengikuti alur BPS INDAH.
@@ -41,12 +47,19 @@ const STEPS = [
 const getVisibleSteps = (data) => STEPS.filter((step) => !step.isVisible || step.isVisible(data))
 
 function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
+  const { user } = useOutletContext()
+  const isOperator = user?.role === ROLES.OPERATOR
+
   const [currentStepId, setCurrentStepId] = useState('awal')
   const [formData, setFormData] = useState(initialData || INITIAL_METADATA_FORM)
   const [toastMessage, setToastMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [galatSimpan, setGalatSimpan] = useState('')
   const [idForm, setIdForm] = useState(initialData?.id)
+
+  const statusSaatIni = formData.status || 'Draft'
+  const statusTerkunci = STATUS_TERKUNCI.includes(statusSaatIni)
+  const hanyaBaca = !isOperator || statusTerkunci
 
   // Wizard dipakai ulang untuk draft berbeda tanpa di-unmount. Kalau id data
   // awal berganti, semua state lokal direset supaya tidak ada isian atau
@@ -175,33 +188,54 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
   // Simpan ke server bisa gagal (mis. sesi habis atau validasi backend).
   // Pesan kegagalan ditahan di state agar terlihat di wizard yang masih terbuka.
   const handleSaveDraft = async () => {
+    if (hanyaBaca) return
+    setIsSubmitting(true)
     const saved = {
       ...formData,
       id: formData.id || `MSB-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-      status: 'Draft',
+      ajukan: false,
       updatedAt: new Date().toISOString(),
     }
     setGalatSimpan('')
     try {
-      if (onSaveSuccess) await onSaveSuccess(saved)
-      showToast('Formulir berhasil disimpan sebagai Draft sementara!', 'success')
+      const hasil = onSaveSuccess ? await onSaveSuccess(saved) : null
+      const idBaru = hasil?.id || saved.id
+      setIdForm(idBaru)
+      setFormData((prev) => ({
+        ...prev,
+        id: idBaru,
+        status: hasil?.status || prev.status,
+        catatan_verifikator: hasil?.catatan_verifikator ?? prev.catatan_verifikator,
+      }))
+      showToast('Formulir berhasil disimpan!', 'success')
     } catch (e) {
       setGalatSimpan(e.message || 'Gagal menyimpan formulir ke server.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
   const handleSubmitForm = async () => {
+    if (hanyaBaca) return
     setIsSubmitting(true)
     setGalatSimpan('')
     const submitted = {
       ...formData,
       id: formData.id || `MSB-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-      status: 'Sedang diperiksa',
+      ajukan: true,
       updatedAt: new Date().toISOString(),
     }
     try {
-      if (onSaveSuccess) await onSaveSuccess(submitted)
-      showToast('Laporan Metadata Berhasil Disubmit ke Walidata!', 'success')
+      const hasil = onSaveSuccess ? await onSaveSuccess(submitted) : null
+      const idBaru = hasil?.id || submitted.id
+      setIdForm(idBaru)
+      setFormData((prev) => ({
+        ...prev,
+        id: idBaru,
+        status: hasil?.status || 'Sedang diperiksa',
+        catatan_verifikator: hasil?.catatan_verifikator ?? '',
+      }))
+      showToast('Laporan Metadata Berhasil Disubmit ke Verifikator!', 'success')
     } catch (e) {
       setGalatSimpan(e.message || 'Gagal mengirim laporan ke server.')
     } finally {
@@ -264,31 +298,82 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleSaveDraft}
-            className="flex items-center gap-1.5 rounded-full border border-grey-75 bg-white px-4 py-2 text-[13px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
-          >
-            <Save size={16} />
-            Simpan Sementara
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!isLastStep) {
-                goToStep(visibleSteps[visibleSteps.length - 1].id)
-              } else {
-                handleSubmitForm()
-              }
-            }}
-            className="flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2 text-[13px] font-bold text-lime-300 shadow hover:bg-grey-500 transition"
-          >
-            <Send size={16} />
-            {isLastStep ? 'Submit Laporan' : 'Periksa & Submit'}
-          </button>
-        </div>
+        {!hanyaBaca && (
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleSaveDraft}
+              disabled={isSubmitting}
+              className="flex items-center gap-1.5 rounded-full border border-grey-75 bg-white px-4 py-2 text-[13px] font-semibold text-grey-300 hover:bg-grey2-75 transition disabled:opacity-50"
+            >
+              <Save size={16} />
+              Simpan Sementara
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!isLastStep) {
+                  goToStep(visibleSteps[visibleSteps.length - 1].id)
+                } else {
+                  handleSubmitForm()
+                }
+              }}
+              disabled={isSubmitting}
+              className="flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2 text-[13px] font-bold text-lime-300 shadow hover:bg-grey-500 transition disabled:opacity-50"
+            >
+              <Send size={16} />
+              {isLastStep ? 'Submit Laporan' : 'Periksa & Submit'}
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Banner catatan verifikator untuk status Perlu perbaikan / Ditolak */}
+      {(statusSaatIni === 'Perlu perbaikan' || statusSaatIni === 'Ditolak') && formData.catatan_verifikator && (
+        <div
+          data-cetak-sembunyi
+          role="status"
+          className={`flex items-start gap-3 rounded-2xl border px-5 py-4 text-[13px] ${
+            statusSaatIni === 'Ditolak'
+              ? 'border-red-300 bg-red-50 text-red-800'
+              : 'border-amber-300 bg-amber-50 text-amber-900'
+          }`}
+        >
+          {statusSaatIni === 'Ditolak' ? (
+            <XCircle size={20} className="shrink-0 mt-0.5 text-red-600" />
+          ) : (
+            <AlertTriangle size={20} className="shrink-0 mt-0.5 text-amber-600" />
+          )}
+          <div className="flex flex-col gap-1">
+            <p className="font-bold">
+              {statusSaatIni === 'Ditolak'
+                ? 'Pengajuan Ditolak Verifikator (Final)'
+                : 'Catatan Perbaikan dari Verifikator'}
+              {formData.verifikator ? ` â€” ${formData.verifikator}` : ''}
+            </p>
+            <p className="whitespace-pre-wrap leading-relaxed">{formData.catatan_verifikator}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Banner penguncian saat status Sedang diperiksa / Diterima / Ditolak atau bukan operator */}
+      {(statusTerkunci || !isOperator) && (
+        <div
+          data-cetak-sembunyi
+          className="flex items-center gap-3 rounded-2xl border border-grey-75/70 bg-grey2-75 px-5 py-3.5 text-[13px] text-grey-200"
+        >
+          <Lock size={17} className="shrink-0 text-grey-100" />
+          <span>
+            {statusSaatIni === 'Sedang diperiksa'
+              ? 'Pengajuan ini sedang diperiksa oleh verifikator dan tidak dapat diubah.'
+              : statusSaatIni === 'Diterima'
+              ? 'Pengajuan ini sudah diterima oleh verifikator dan terkunci.'
+              : statusSaatIni === 'Ditolak'
+              ? 'Pengajuan ini ditolak secara final dan tidak dapat diubah. Buat pengajuan baru bila diperlukan.'
+              : 'Mode lihat saja: hanya operator pemilik pengajuan yang dapat mengubah dan mengirim formulir.'}
+          </span>
+        </div>
+      )}
 
       {/* Kegagalan simpan ke server; wizard tetap terbuka agar isian tidak hilang. */}
       {galatSimpan && (
@@ -336,76 +421,81 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
         })}
       </div>
 
-      {/* Main Step Body */}
-      <div className="min-h-[460px]">
-        {currentStep?.id === 'awal' && (
-          <StepHalamanAwal
-            formData={formData}
-            updateHalamanAwal={updateHalamanAwal}
-            terapkanRekomendasi={updateHalamanAwalDariRekomendasi}
-          />
-        )}
-        {currentStep?.id === 'blok1' && (
-          <StepBlok1Penyelenggara formData={formData} updateBlok1={updateBlok1} />
-        )}
-        {currentStep?.id === 'blok2' && (
-          <StepBlok2PenanggungJawab formData={formData} updateBlok2={updateBlok2} />
-        )}
-        {currentStep?.id === 'blok3' && (
-          <StepBlok3Perencanaan formData={formData} updateBlok3={updateBlok3} />
-        )}
-        {currentStep?.id === 'blok4' && (
-          <StepBlok4Desain
-            formData={formData}
-            updateBlok4={updateBlok4}
-            caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
-            onTerapkanRekomendasi={(fieldKey, nilai, label) =>
-              terapkanRekomendasi('blok4', fieldKey, nilai, label)
-            }
-          />
-        )}
-        {currentStep?.id === 'blok5' && (
-          <StepBlok5DesainSampel formData={formData} updateBlok5={updateBlok5} />
-        )}
-        {currentStep?.id === 'blok6' && (
-          <StepBlok6Pengumpulan
-            formData={formData}
-            updateBlok6={updateBlok6}
-            caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
-            onTerapkanRekomendasi={(fieldKey, nilai, label) =>
-              terapkanRekomendasi('blok6', fieldKey, nilai, label)
-            }
-          />
-        )}
-        {currentStep?.id === 'blok7' && (
-          <StepBlok7Pengolahan
-            formData={formData}
-            updateBlok7={updateBlok7}
-            caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
-            onTerapkanRekomendasi={(fieldKey, nilai, label) =>
-              terapkanRekomendasi('blok7', fieldKey, nilai, label)
-            }
-          />
-        )}
-        {currentStep?.id === 'blok8' && (
-          <StepBlok8Diseminasi
-            formData={formData}
-            updateBlok8={updateBlok8}
-            caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
-            onTerapkanRekomendasi={(fieldKey, nilai, label) =>
-              terapkanRekomendasi('blok8', fieldKey, nilai, label)
-            }
-          />
-        )}
-        {currentStep?.id === 'ringkasan' && (
-          <StepRingkasan
-            formData={formData}
-            onSaveDraft={handleSaveDraft}
-            onSubmitForm={handleSubmitForm}
-            isSubmitting={isSubmitting}
-          />
-        )}
-      </div>
+      {/* Main Step Body: seluruh isian blok dinonaktifkan lewat <fieldset> saat
+          form terkunci, supaya semua input/textarea/select/tombol ikut mati
+          tanpa perlu menambahkan prop `hanyaBaca` satu per satu. */}
+      <BantuanModeProvider hanyaBaca={hanyaBaca}>
+        <fieldset disabled={hanyaBaca} className="m-0 min-h-[460px] min-w-0 border-0 p-0">
+          {currentStep?.id === 'awal' && (
+            <StepHalamanAwal
+              formData={formData}
+              updateHalamanAwal={updateHalamanAwal}
+              terapkanRekomendasi={updateHalamanAwalDariRekomendasi}
+            />
+          )}
+          {currentStep?.id === 'blok1' && (
+            <StepBlok1Penyelenggara formData={formData} updateBlok1={updateBlok1} />
+          )}
+          {currentStep?.id === 'blok2' && (
+            <StepBlok2PenanggungJawab formData={formData} updateBlok2={updateBlok2} />
+          )}
+          {currentStep?.id === 'blok3' && (
+            <StepBlok3Perencanaan formData={formData} updateBlok3={updateBlok3} />
+          )}
+          {currentStep?.id === 'blok4' && (
+            <StepBlok4Desain
+              formData={formData}
+              updateBlok4={updateBlok4}
+              caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
+              onTerapkanRekomendasi={(fieldKey, nilai, label) =>
+                terapkanRekomendasi('blok4', fieldKey, nilai, label)
+              }
+            />
+          )}
+          {currentStep?.id === 'blok5' && (
+            <StepBlok5DesainSampel formData={formData} updateBlok5={updateBlok5} />
+          )}
+          {currentStep?.id === 'blok6' && (
+            <StepBlok6Pengumpulan
+              formData={formData}
+              updateBlok6={updateBlok6}
+              caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
+              onTerapkanRekomendasi={(fieldKey, nilai, label) =>
+                terapkanRekomendasi('blok6', fieldKey, nilai, label)
+              }
+            />
+          )}
+          {currentStep?.id === 'blok7' && (
+            <StepBlok7Pengolahan
+              formData={formData}
+              updateBlok7={updateBlok7}
+              caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
+              onTerapkanRekomendasi={(fieldKey, nilai, label) =>
+                terapkanRekomendasi('blok7', fieldKey, nilai, label)
+              }
+            />
+          )}
+          {currentStep?.id === 'blok8' && (
+            <StepBlok8Diseminasi
+              formData={formData}
+              updateBlok8={updateBlok8}
+              caraPengumpulan={formData.halamanAwal?.caraPengumpulan}
+              onTerapkanRekomendasi={(fieldKey, nilai, label) =>
+                terapkanRekomendasi('blok8', fieldKey, nilai, label)
+              }
+            />
+          )}
+          {currentStep?.id === 'ringkasan' && (
+            <StepRingkasan
+              formData={formData}
+              onSaveDraft={handleSaveDraft}
+              onSubmitForm={handleSubmitForm}
+              isSubmitting={isSubmitting}
+              hanyaBaca={hanyaBaca}
+            />
+          )}
+        </fieldset>
+      </BantuanModeProvider>
 
       {/* Bottom Navigation Buttons */}
       <div data-cetak-sembunyi className="flex items-center justify-between border-t border-grey-50 pt-5 mt-2">
@@ -432,7 +522,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
             Selanjutnya
             <ArrowRight size={16} />
           </button>
-        ) : (
+        ) : !hanyaBaca ? (
           <button
             type="button"
             onClick={handleSubmitForm}
@@ -442,6 +532,8 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
             <Send size={16} />
             {isSubmitting ? 'Mengirim...' : 'Submit Laporan'}
           </button>
+        ) : (
+          <span className="w-[140px]" aria-hidden />
         )}
       </div>
     </div>

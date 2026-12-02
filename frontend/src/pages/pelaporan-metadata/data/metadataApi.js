@@ -27,6 +27,11 @@ export function normalisasiEntri(row) {
       row.caraPengumpulan ||
       '',
     tanggalPengajuan: row.tanggalPengajuan || '',
+    catatan_verifikator: row.catatan_verifikator || '',
+    diajukan_pada: row.diajukan_pada || null,
+    diverifikasi_pada: row.diverifikasi_pada || null,
+    verifikator: row.verifikator || null,
+    pembuat: row.pembuat || null,
     // Penanda "pernah memakai saran" hanya untuk tampilan daftar; riwayat
     // penerapan per field tetap berada di dalam form.
     aiAssisted: (form.rekomendasiDiterapkan || []).length > 0,
@@ -51,7 +56,7 @@ export function bangunPayload(entri) {
     tahun: form.halamanAwal?.tahun || entri.tahun || '',
     cara_pengumpulan:
       form.halamanAwal?.caraPengumpulan || entri.caraPengumpulan || '',
-    status: entri.status || 'Draft',
+    ajukan: Boolean(entri.ajukan),
     form,
     variabel: Array.isArray(entri.variabel) ? entri.variabel : [],
     indikator: {
@@ -73,6 +78,17 @@ export async function simpanMetadata(entri) {
   const response = await api('/api/metadata-kegiatan', {
     method: 'POST',
     body: bangunPayload(entri),
+  })
+  return normalisasiEntri(response.data)
+}
+
+export async function putuskanMetadata(uuid, { keputusan, catatan }) {
+  const response = await api(`/api/metadata-kegiatan/${uuid}/putusan`, {
+    method: 'PATCH',
+    body: {
+      keputusan,
+      catatan: catatan || null,
+    },
   })
   return normalisasiEntri(response.data)
 }

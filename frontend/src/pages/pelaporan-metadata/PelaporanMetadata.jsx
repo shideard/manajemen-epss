@@ -1,17 +1,29 @@
 import { useState, useEffect, useMemo } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { flushSync } from 'react-dom'
 import DaftarMetadata from './DaftarMetadata'
 import FormMetadataWizard from './FormMetadataWizard'
 import EditorTabelVariabel from './components/EditorTabelVariabel'
 import EditorTabelIndikator from './components/EditorTabelIndikator'
+import { BantuanModeProvider } from './components/BantuanModeProvider'
 import CetakMetadataLengkap from './components/CetakMetadataLengkap'
-import { INITIAL_METADATA_FORM, normalisasiBlok4, normalisasiJadwal } from './metadataData'
+import {
+  INITIAL_METADATA_FORM,
+  STATUS_TERKUNCI,
+  normalisasiBlok4,
+  normalisasiJadwal,
+} from './metadataData'
 import { buatKolomVariabel, barisDipakai } from './data/variabelData'
 import {
   buatIndikator,
   barisDipakai as indikatorDipakai,
 } from './data/indikatorData'
-import { muatDaftarMetadata, simpanMetadata } from './data/metadataApi'
+import {
+  muatDaftarMetadata,
+  putuskanMetadata,
+  simpanMetadata,
+} from './data/metadataApi'
+import { ROLES } from '../../config/menu'
 
 // Entri daftar menyimpan isian lengkap di `form`. Entri lama tanpa `form`
 // (mis. data fitur lain) hanya dipakai ringkasannya.
@@ -30,9 +42,13 @@ function rakitFormLengkap(submission) {
   return {
     ...INITIAL_METADATA_FORM,
     ...sisa,
+    id: submission.id || sisa.id || '',
     // Status di daftar adalah status pengajuan ("Draft", "Sedang diperiksa",
-    // ...), bukan status form. Jangan ditimpa.
-    status: INITIAL_METADATA_FORM.status,
+    // ...) dari server, dipakai wizard untuk mengunci form & menampilkan banner.
+    status: submission.status || INITIAL_METADATA_FORM.status,
+    catatan_verifikator: submission.catatan_verifikator || '',
+    verifikator: submission.verifikator || null,
+    diverifikasi_pada: submission.diverifikasi_pada || null,
     // Penanda "dengan rekomendasi" di daftar bukan riwayat penerapan per
     // field, jadi tidak dibawa ke form.
     aiAssisted: undefined,
@@ -66,6 +82,9 @@ function rakitFormLengkap(submission) {
 }
 
 function PelaporanMetadata() {
+  const { user } = useOutletContext()
+  const isOperator = user?.role === ROLES.OPERATOR
+
   // Daftar pengajuan dari server. Setiap entri sudah membawa isian wizard
   // (`form`) beserta baris MS-Var (`variabel`) dan MS-Ind (`indikator`), jadi
   // satu permintaan cukup untuk seluruh tampilan.
@@ -315,19 +334,30 @@ function PelaporanMetadata() {
   // Error dilempar lagi supaya wizard bisa menampilkan pesan gagal.
   const handleSaveSuccess = async (savedForm) => {
     const lama = submissions.find((s) => s.id === savedForm.id)
+    const { ajukan, ...formBersih } = savedForm
+    delete formBersih.catatan_verifikator
+    delete formBersih.verifikator
+    delete formBersih.diverifikasi_pada
     const hasil = await simpanMetadata({
       id: savedForm.id,
-      form: savedForm,
+      form: formBersih,
       judulKegiatan: savedForm.halamanAwal?.judulKegiatan || 'Kegiatan Statistik Baru',
       instansi: savedForm.blok1?.instansiPenyelenggara || 'Diskominfo Kota Bogor',
       tahun: savedForm.halamanAwal?.tahun || new Date().getFullYear().toString(),
-      status: savedForm.status,
+      ajukan: Boolean(ajukan),
       caraPengumpulan: savedForm.halamanAwal?.caraPengumpulan || 'Survei',
       variabel: lama?.variabel || [],
       indikator: lama?.indikator || { kodeKegiatan: '', baris: [] },
     })
     gantiEntri(hasil)
     setViewMode('list')
+    return hasil
+  }
+
+  const handlePutuskan = async (item, { keputusan, catatan }) => {
+    const hasil = await putuskanMetadata(item.uuid, { keputusan, catatan })
+    gantiEntri(hasil)
+    return hasil
   }
 
   const isEditor = viewMode === 'variabel' || viewMode === 'indikator'
@@ -379,6 +409,7 @@ function PelaporanMetadata() {
           onOpenVariabel={handleOpenVariabel}
           onOpenIndikator={handleOpenIndikator}
           onCetakPdf={handleCetakPdf}
+          onPutuskan={handlePutuskan}
           jumlahVariabelTerisi={jumlahVariabelTerisi}
           jumlahIndikatorTerisi={jumlahIndikatorTerisi}
         />
@@ -391,55 +422,65 @@ function PelaporanMetadata() {
         />
       )}
       {viewMode === 'variabel' && currentVariabelKegiatan && (
-        <EditorTabelVariabel
-          identitas={{
-            namaKegiatan:
-              currentVariabelKegiatan.halamanAwal?.judulKegiatan ||
-              currentVariabelKegiatan.judulKegiatan ||
-              '',
-            penyelenggara:
-              currentVariabelKegiatan.blok1?.instansiPenyelenggara ||
-              currentVariabelKegiatan.instansi ||
-              '',
-            unitKerja: currentVariabelKegiatan.blok2?.eselon2 || '',
-            caraPengumpulan:
-              currentVariabelKegiatan.halamanAwal?.caraPengumpulan ||
-              currentVariabelKegiatan.caraPengumpulan ||
-              '',
-          }}
-          daftarVariabel={daftarVariabelKegiatan}
-          kolomTambahan={kolomVariabel}
-          onUbahKolom={handleUbahKolomVariabel}
-          onSimpan={simpanVariabel}
-          onBack={() => setViewMode('list')}
-        />
+        <BantuanModeProvider
+          hanyaBaca={!isOperator || STATUS_TERKUNCI.includes(currentVariabelKegiatan.status)}
+        >
+          <EditorTabelVariabel
+            identitas={{
+              namaKegiatan:
+                currentVariabelKegiatan.halamanAwal?.judulKegiatan ||
+                currentVariabelKegiatan.judulKegiatan ||
+                '',
+              penyelenggara:
+                currentVariabelKegiatan.blok1?.instansiPenyelenggara ||
+                currentVariabelKegiatan.instansi ||
+                '',
+              unitKerja: currentVariabelKegiatan.blok2?.eselon2 || '',
+              caraPengumpulan:
+                currentVariabelKegiatan.halamanAwal?.caraPengumpulan ||
+                currentVariabelKegiatan.caraPengumpulan ||
+                '',
+            }}
+            daftarVariabel={daftarVariabelKegiatan}
+            kolomTambahan={kolomVariabel}
+            onUbahKolom={handleUbahKolomVariabel}
+            onSimpan={simpanVariabel}
+            onBack={() => setViewMode('list')}
+            hanyaBaca={!isOperator || STATUS_TERKUNCI.includes(currentVariabelKegiatan.status)}
+          />
+        </BantuanModeProvider>
       )}
       {viewMode === 'indikator' && currentIndikatorKegiatan && (
-        <EditorTabelIndikator
-          identitas={{
-            namaKegiatan:
-              currentIndikatorKegiatan.halamanAwal?.judulKegiatan ||
-              currentIndikatorKegiatan.judulKegiatan ||
-              '',
-            penyelenggara:
-              currentIndikatorKegiatan.blok1?.instansiPenyelenggara ||
-              currentIndikatorKegiatan.instansi ||
-              '',
-            unitKerja: currentIndikatorKegiatan.blok2?.eselon2 || '',
-            caraPengumpulan:
-              currentIndikatorKegiatan.halamanAwal?.caraPengumpulan ||
-              currentIndikatorKegiatan.caraPengumpulan ||
-              '',
-          }}
-          kodeKegiatan={kodeKegiatan}
-          baris={barisIndikator}
-          onUbahKodeKegiatan={setKodeKegiatan}
-          onTambah={handleTambahIndikator}
-          onUbahBaris={handleUbahBarisIndikator}
-          onHapus={handleHapusIndikator}
-          onSimpan={simpanIndikator}
-          onBack={() => setViewMode('list')}
-        />
+        <BantuanModeProvider
+          hanyaBaca={!isOperator || STATUS_TERKUNCI.includes(currentIndikatorKegiatan.status)}
+        >
+          <EditorTabelIndikator
+            identitas={{
+              namaKegiatan:
+                currentIndikatorKegiatan.halamanAwal?.judulKegiatan ||
+                currentIndikatorKegiatan.judulKegiatan ||
+                '',
+              penyelenggara:
+                currentIndikatorKegiatan.blok1?.instansiPenyelenggara ||
+                currentIndikatorKegiatan.instansi ||
+                '',
+              unitKerja: currentIndikatorKegiatan.blok2?.eselon2 || '',
+              caraPengumpulan:
+                currentIndikatorKegiatan.halamanAwal?.caraPengumpulan ||
+                currentIndikatorKegiatan.caraPengumpulan ||
+                '',
+            }}
+            kodeKegiatan={kodeKegiatan}
+            baris={barisIndikator}
+            onUbahKodeKegiatan={setKodeKegiatan}
+            onTambah={handleTambahIndikator}
+            onUbahBaris={handleUbahBarisIndikator}
+            onHapus={handleHapusIndikator}
+            onSimpan={simpanIndikator}
+            onBack={() => setViewMode('list')}
+            hanyaBaca={!isOperator || STATUS_TERKUNCI.includes(currentIndikatorKegiatan.status)}
+          />
+        </BantuanModeProvider>
       )}
       {/* Galat di editor tetap ditampilkan agar pengguna tahu simpan gagal. */}
       {isEditor && galat && (

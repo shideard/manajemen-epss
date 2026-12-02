@@ -43,6 +43,7 @@ function EditorTabelVariabel({
   onUbahKolom,
   onSimpan,
   onBack,
+  hanyaBaca = false,
 }) {
   // Field yang sudah disentuh, kuncinya `${vId}.${field}`. Pola sama dengan
   // Blok 3: peringatan wajib tidak muncul serentak saat editor baru dibuka.
@@ -160,23 +161,25 @@ function EditorTabelVariabel({
               di formulir MS-Var; keduanya diisi pada formulir MS-Indikator.
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setDivalidasi(true)}
-              className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
-            >
-              Periksa kelengkapan
-            </button>
-            <button
-              type="button"
-              onClick={onSimpan}
-              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-[12px] font-bold text-lime-300 hover:bg-grey-500 transition"
-            >
-              <Save size={14} />
-              Simpan
-            </button>
-          </div>
+          {!hanyaBaca && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDivalidasi(true)}
+                className="rounded-lg border border-grey-75 bg-white px-3 py-1.5 text-[12px] font-semibold text-grey-300 hover:bg-grey2-75 transition"
+              >
+                Periksa kelengkapan
+              </button>
+              <button
+                type="button"
+                onClick={onSimpan}
+                className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-4 py-2 text-[12px] font-bold text-lime-300 hover:bg-grey-500 transition"
+              >
+                <Save size={14} />
+                Simpan
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
@@ -237,7 +240,7 @@ function EditorTabelVariabel({
                     </span>
                   </th>
                   <th className="py-2.5 px-3 w-24">Status</th>
-                  <th className="py-2.5 px-3 w-16 text-center">Aksi</th>
+                  {!hanyaBaca && <th className="py-2.5 px-3 w-16 text-center">Aksi</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-grey-50">
@@ -276,7 +279,8 @@ function EditorTabelVariabel({
                           aria-label={`Alias variabel nomor ${nomor}`}
                           value={kolom.alias}
                           onChange={(e) => handleChange(variabel.id, 'alias', e.target.value)}
-                          className={inputKelas('alias')}
+                          disabled={hanyaBaca}
+                          className={`${inputKelas('alias')} disabled:bg-grey2-75/50 disabled:text-grey-200`}
                         />
                       </td>
 
@@ -285,7 +289,8 @@ function EditorTabelVariabel({
                           aria-label={`Tipe data variabel nomor ${nomor}`}
                           value={kolom.tipeData}
                           onChange={(e) => handleChange(variabel.id, 'tipeData', e.target.value)}
-                          className={`${inputKelas('tipeData')} bg-white`}
+                          disabled={hanyaBaca}
+                          className={`${inputKelas('tipeData')} bg-white disabled:bg-grey2-75/50 disabled:text-grey-200`}
                         >
                           <option value="">Pilih tipe</option>
                           {OPSI_TIPE_DATA.map((opsi) => (
@@ -302,7 +307,8 @@ function EditorTabelVariabel({
                           aria-label={`Klasifikasi isian variabel nomor ${nomor}`}
                           value={kolom.klasifikasiIsian}
                           onChange={(e) => handleChange(variabel.id, 'klasifikasiIsian', e.target.value)}
-                          className={inputKelas('klasifikasiIsian')}
+                          disabled={hanyaBaca}
+                          className={`${inputKelas('klasifikasiIsian')} disabled:bg-grey2-75/50 disabled:text-grey-200`}
                         />
                       </td>
                       <td className="py-2 px-3">
@@ -312,7 +318,8 @@ function EditorTabelVariabel({
                           aria-label={`Aturan validasi variabel nomor ${nomor}`}
                           value={kolom.aturanValidasi}
                           onChange={(e) => handleChange(variabel.id, 'aturanValidasi', e.target.value)}
-                          className={inputKelas('aturanValidasi')}
+                          disabled={hanyaBaca}
+                          className={`${inputKelas('aturanValidasi')} disabled:bg-grey2-75/50 disabled:text-grey-200`}
                         />
                       </td>
                       <td className="py-2 px-3">
@@ -322,18 +329,21 @@ function EditorTabelVariabel({
                           aria-label={`Kalimat pertanyaan variabel nomor ${nomor}`}
                           value={kolom.kalimatPertanyaan}
                           onChange={(e) => handleChange(variabel.id, 'kalimatPertanyaan', e.target.value)}
-                          className={inputKelas('kalimatPertanyaan')}
+                          disabled={hanyaBaca}
+                          className={`${inputKelas('kalimatPertanyaan')} disabled:bg-grey2-75/50 disabled:text-grey-200`}
                         />
-                        <BantuanKolom
-                          label="Kalimat Pertanyaan"
-                          daftarPola={polaVariabel('kalimatPertanyaan')}
-                          konteks={{ nama: variabel.nama }}
-                          nilai={kolom.kalimatPertanyaan}
-                          onGanti={(teks) =>
-                            handleChange(variabel.id, 'kalimatPertanyaan', teks)
-                          }
-                          helper={HELPER_TEMPLATE}
-                        />
+                        {!hanyaBaca && (
+                          <BantuanKolom
+                            label="Kalimat Pertanyaan"
+                            daftarPola={polaVariabel('kalimatPertanyaan')}
+                            konteks={{ nama: variabel.nama }}
+                            nilai={kolom.kalimatPertanyaan}
+                            onGanti={(teks) =>
+                              handleChange(variabel.id, 'kalimatPertanyaan', teks)
+                            }
+                            helper={HELPER_TEMPLATE}
+                          />
+                        )}
                       </td>
                       <td className="py-2 px-3">
                         <textarea
@@ -342,7 +352,8 @@ function EditorTabelVariabel({
                           aria-label={`Referensi pemilihan variabel nomor ${nomor}`}
                           value={kolom.referensiPemilihan}
                           onChange={(e) => handleChange(variabel.id, 'referensiPemilihan', e.target.value)}
-                          className={inputKelas('referensiPemilihan')}
+                          disabled={hanyaBaca}
+                          className={`${inputKelas('referensiPemilihan')} disabled:bg-grey2-75/50 disabled:text-grey-200`}
                         />
                       </td>
                       <td className="py-2 px-3">
@@ -350,7 +361,8 @@ function EditorTabelVariabel({
                           aria-label={`Akses umum variabel nomor ${nomor}`}
                           value={kolom.aksesUmum}
                           onChange={(e) => handleChange(variabel.id, 'aksesUmum', e.target.value)}
-                          className={`${inputKelas('aksesUmum')} bg-white`}
+                          disabled={hanyaBaca}
+                          className={`${inputKelas('aksesUmum')} bg-white disabled:bg-grey2-75/50 disabled:text-grey-200`}
                         >
                           <option value="">Pilih</option>
                           {OPSI_AKSES_UMUM.map((opsi) => (
@@ -368,16 +380,18 @@ function EditorTabelVariabel({
                         </span>
                       </td>
                       <td className="py-2 px-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => handleKosongkan(variabel.id)}
-                          disabled={!terpakai}
-                          aria-label={`Kosongkan isian MS-Var variabel nomor ${nomor}`}
-                          title="Kosongkan isian MS-Var untuk baris ini (variabel di Blok 3 tidak terhapus)"
-                          className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-100 hover:border-grey-300 hover:text-grey-300 disabled:opacity-40 disabled:hover:border-grey-75/60 disabled:hover:text-grey-100 transition"
-                        >
-                          <Eraser size={14} />
-                        </button>
+                        {!hanyaBaca && (
+                          <button
+                            type="button"
+                            onClick={() => handleKosongkan(variabel.id)}
+                            disabled={!terpakai}
+                            aria-label={`Kosongkan isian MS-Var variabel nomor ${nomor}`}
+                            title="Kosongkan isian MS-Var untuk baris ini (variabel di Blok 3 tidak terhapus)"
+                            className="inline-flex items-center justify-center rounded-lg border border-grey-75/60 px-2 py-1 text-grey-100 hover:border-grey-300 hover:text-grey-300 disabled:opacity-40 disabled:hover:border-grey-75/60 disabled:hover:text-grey-100 transition"
+                          >
+                            <Eraser size={14} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   )
@@ -392,17 +406,19 @@ function EditorTabelVariabel({
             Menambah atau menghapus variabel dilakukan di Blok 3 formulir kegiatan agar MS-Keg dan MS-Var
             tetap konsisten.
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setDivalidasi(true)
-              onSimpan(jumlahKurang === 0)
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 hover:bg-grey-500 transition"
-          >
-            <Save size={15} />
-            Simpan Data Variabel
-          </button>
+          {!hanyaBaca && (
+            <button
+              type="button"
+              onClick={() => {
+                setDivalidasi(true)
+                onSimpan(jumlahKurang === 0)
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-grey-300 px-5 py-2.5 text-[13px] font-bold text-lime-300 hover:bg-grey-500 transition"
+            >
+              <Save size={15} />
+              Simpan Data Variabel
+            </button>
+          )}
         </div>
       </div>
     </div>

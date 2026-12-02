@@ -9,6 +9,7 @@ import {
   susunNarasi,
 } from '../data/templateNarasi'
 import { kataKunciCocok, peringkatContoh } from '../lib/narasiHelper'
+import { useBantuanMode } from './bantuanModeContext'
 
 /**
  * Bantuan penulisan narasi 3.1 (Latar Belakang) dan 3.2 (Tujuan).
@@ -30,6 +31,7 @@ import { kataKunciCocok, peringkatContoh } from '../lib/narasiHelper'
 const BELUM_DIPILIH = Symbol('belum dipilih')
 
 function BantuanNarasi({ bidang, formData, nilai, onGanti }) {
+  const { hanyaBaca } = useBantuanMode()
   const [terbuka, setTerbuka] = useState(false)
   // Pola aktif: BELUM_DIPILIH = panel baru dibuka (isi kosong), null = tab
   // "Contoh dari OPD lain" yang dipilih. Keduanya sengaja dibedakan agar panel
@@ -75,6 +77,10 @@ function BantuanNarasi({ bidang, formData, nilai, onGanti }) {
     }
     if (isiSekarang !== teks.trim()) setTeksMenunggu(teks)
   }
+
+  // Mode lihat saja (mis. verifikator membuka formulir): alat bantu tulis
+  // tidak berguna karena isian terkunci, jadi seluruh panel tidak dirender.
+  if (hanyaBaca) return null
 
   const labelBidang = bidang === '3.1' ? 'Latar Belakang' : 'Tujuan'
 

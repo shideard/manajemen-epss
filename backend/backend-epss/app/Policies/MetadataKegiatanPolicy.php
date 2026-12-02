@@ -2,14 +2,16 @@
 
 namespace App\Policies;
 
+use App\Enums\StatusMetadata;
 use App\Enums\UserRole;
 use App\Models\MetadataKegiatan;
 use App\Models\User;
 
 /**
  * Hak akses Metadata Statistik Sektoral:
- * - OPERATOR: CRUD penuh, tetapi hanya untuk formulir buatannya sendiri.
- * - SUPER_ADMIN_BIDANG & VERIFIKATOR: hanya melihat semua data.
+ * - OPERATOR: buat baru, ubah saat Draft/Perlu perbaikan, hapus saat Draft (miliknya sendiri).
+ * - VERIFIKATOR: melihat semua data dan memutus pengajuan yang Sedang diperiksa.
+ * - SUPER_ADMIN_BIDANG: hanya melihat semua data.
  */
 class MetadataKegiatanPolicy
 {
@@ -44,12 +46,25 @@ class MetadataKegiatanPolicy
     {
         return $user->status_aktif
             && $user->role === UserRole::OPERATOR
-            && $this->milikOperator($user, $metadataKegiatan);
+            && $this->milikOperator($user, $metadataKegiatan)
+            && in_array($metadataKegiatan->status, [
+                StatusMetadata::DRAFT->value,
+                StatusMetadata::PERLU_PERBAIKAN->value,
+            ], true);
     }
 
     public function delete(User $user, MetadataKegiatan $metadataKegiatan): bool
     {
-        return $this->update($user, $metadataKegiatan);
+        return $user->status_aktif
+            && $user->role === UserRole::OPERATOR
+            && $this->milikOperator($user, $metadataKegiatan)
+            && $metadataKegiatan->status === StatusMetadata::DRAFT->value;
+    }
+
+    public function putuskan(User $user, MetadataKegiatan $metadataKegiatan): bool
+    {
+        return $user->status_aktif
+            && $user->role === UserRole::VERIFIKATOR;
     }
 
     private function milikOperator(User $user, MetadataKegiatan $metadataKegiatan): bool
