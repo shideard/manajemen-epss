@@ -86,7 +86,7 @@ function KonfigurasiPeriode() {
       <PageHeader
         back="/pengaturan-periode"
         title="Konfigurasi Periode & Target IPS"
-        subtitle="Konfigurasi siklus 2 tahunan year-agnostic dan penetapan target IPS."
+        subtitle="Atur nama, tahun, versi instrumen, dan target IPS periode ini."
       />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
@@ -121,19 +121,22 @@ function KonfigurasiPeriode() {
             </p>
           )}
           {!p.terkunci && (
-            <div className="mt-auto flex flex-col gap-2">
+            <div className="mt-auto flex flex-col gap-8">
               <button type="submit" className={buttonClass()}>
                 Simpan konfigurasi
               </button>
 
+              {/* Zona berbahaya: dipisah dari Simpan supaya tidak terklik bersamaan; konfirmasinya tetap lewat modal */}
               {p.status === 'AKTIF' && (
-                <button
-                  type="button"
-                  onClick={kunci}
-                  className={buttonClass('danger')}
-                >
-                  Kunci Periode (Freeze Data)
-                </button>
+                <div className="flex flex-col gap-3 border-t border-grey-75 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-small text-grey-200">
+                    <span className="block font-semibold text-red-400">Kunci periode</span>
+                    Data periode ini dibekukan dan tidak bisa diubah lagi.
+                  </p>
+                  <button type="button" onClick={kunci} className={buttonClass('dangerOutline')}>
+                    Kunci Periode
+                  </button>
+                </div>
               )}
             </div>
           )}
