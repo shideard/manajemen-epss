@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import DomainBukti from './DomainBukti'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/store'
 import { includesText, paginate } from '../../lib/epss'
-import { Dropdown, Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
+import { Inbox } from 'lucide-react'
+import { Dropdown, KeadaanKosong, Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
 
 const PAGE_SIZE = 5
 
@@ -31,7 +32,8 @@ function  VerifikasiBukti() {
   return (
     <div className="flex w-full flex-col gap-8">
       <Memuat dari={muat} bentuk="daftar" />
-      <PageHeader title="Ajuan Terbaru">
+      <PageHeader title="Verifikasi Bukti Dukung" subtitle="Periksa ajuan level indikator dari operator, lalu setujui atau kirim revisi." />
+      <PageHeader as="h2" title="Ajuan Terbaru">
         <SearchBox
           value={query}
           onChange={(value) => {
@@ -44,7 +46,11 @@ function  VerifikasiBukti() {
       </PageHeader>
 
       <ul className="flex flex-col gap-4">
-        {rows.length === 0 && <li className="rounded-lg bg-white py-10 text-center text-grey-200">Tidak ada ajuan yang menunggu verifikasi.</li>}
+        {rows.length === 0 && (
+          <li>
+            <KeadaanKosong Ikon={Inbox} judul={query ? 'Tidak ada ajuan yang cocok' : 'Semua ajuan sudah diperiksa'} pesan={query ? 'Coba kata kunci indikator yang lain.' : 'Tidak ada ajuan yang menunggu verifikasi. Ajuan baru dari operator akan muncul di sini.'} />
+          </li>
+        )}
         {rows.map((b) => {
           const indikator = indikatorById[b.indikatorId]
           if (!indikator) return null

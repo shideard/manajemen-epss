@@ -1,12 +1,14 @@
 // Class bersama untuk elemen yang bukan komponen sendiri. Aturan pemakaiannya ada di frontend/DESIGN.md
 
 // Tombol: satu sumber class untuk <button>, <Link>, dan <a> (komponen Button & Button kecil di Figma).
-// primary = aksi utama, secondary = aksi pendamping/Batal, outline = aksi ringan, danger = aksi merusak (hapus, kunci)
+// primary = aksi utama, secondary = aksi pendamping/Batal, outline = aksi ringan, danger = aksi merusak (hapus, kunci) di modal konfirmasi,
+// dangerOutline = pemicu aksi merusak di halaman (konfirmasinya di modal)
 const BUTTON_VARIANT = {
   primary: 'bg-grey-300 text-lime-300 hover:bg-grey-500',
   secondary: 'bg-lime-300 text-grey-500 hover:bg-lime-200',
   outline: 'border border-grey-500 text-grey-500 hover:bg-grey-500/5',
   danger: 'bg-red-400 text-white hover:bg-red-500',
+  dangerOutline: 'border border-red-400 text-red-400 hover:bg-red-50',
 }
 const BUTTON_SIZE = {
   md: 'text-body gap-2.5 rounded-md px-5 py-2.5',

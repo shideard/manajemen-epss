@@ -18,7 +18,7 @@ function PilihPeriode() {
   const { user, home } = useOutletContext()
   const navigate = useNavigate()
 
-  const { periode, setAktifId, muatPilihan } = usePeriode()
+  const { periode, aktif, setAktifId, muatPilihan } = usePeriode()
 
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
@@ -95,9 +95,11 @@ function PilihPeriode() {
                   <div className="grid size-12 shrink-0 place-items-center rounded-md bg-lime-300">
                     <img src={calendarIcon} alt="" width={24} height={24} />
                   </div>
-                  <Badge tone={p.terkunci ? 'red' : 'green'}>
-                    {p.terkunci ? 'Periode Terkunci' : 'Periode Aktif'}
-                  </Badge>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {/* Beberapa periode bisa sama-sama aktif: tandai yang sedang dipakai sesi ini */}
+                    {p.id === aktif?.id && <Badge tone="blue">Sedang dipakai</Badge>}
+                    <Badge tone={p.terkunci ? 'red' : 'green'}>{p.terkunci ? 'Periode Terkunci' : 'Periode Aktif'}</Badge>
+                  </div>
                 </div>
 
                 <h3 className="text-h3 text-white">{p.nama}</h3>
@@ -127,7 +129,7 @@ function PilihPeriode() {
             ))}
           </div>
 
-          {pageCount > 1 && <Pagination page={currentPage} pageCount={pageCount} onChange={setPage} />}
+          <Pagination page={currentPage} pageCount={pageCount} onChange={setPage} />
         </section>
       )}
 

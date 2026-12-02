@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import { TidakDitemukan } from './components/HalamanGalat'
+import { BannerLuring } from './components/ui'
 import Dashboard from './pages/Dashboard'
 import Users from './pages/Users'
 import LogAktivitas from './pages/LogAktivitas'
@@ -26,36 +27,39 @@ import VerifikasiDetail from './pages/bukti/VerifikasiDetail'
 
 function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/lupa-password" element={<LupaPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/ganti-password" element={<GantiPassword />} />
-      <Route path="/verifikasi-email" element={<VerifikasiEmail />} />
-      <Route element={<AppLayout bare />}>
-        <Route path="/pilih-periode" element={<PilihPeriode />} />
-      </Route>
-      <Route element={<AppLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/notifikasi" element={<Notifikasi />} />
-        <Route path="/pedoman-indikator" element={<PedomanIndikator />} />
-        <Route path="/rencana-kegiatan" element={<RencanaKegiatan />} />
-        <Route path="/rencana-kegiatan/peta-relasi" element={<PetaRelasiKegiatan />} />
-        <Route path="/rencana-kegiatan/:kegiatanId" element={<RencanaKegiatanDetail />} />
-        <Route path="/repositori-bukti-dukung" element={<RepositoriBukti />} />
-        <Route path="/repositori-bukti-dukung/arsip" element={<ArsipBukti />} />
-        <Route path="/repositori-bukti-dukung/:kegiatanId" element={<RepositoriDetail />} />
-        <Route path="/verifikasi-bukti-dukung" element={<VerifikasiBukti />} />
-        <Route path="/verifikasi-bukti-dukung/:kegiatanId/:indikatorId" element={<VerifikasiDetail />} />
-        <Route path="/export-lke" element={<ExportLke />} />
-        <Route path="/pengaturan-periode" element={<PengaturanPeriode />} />
-        <Route path="/pengaturan-periode/:id" element={<KonfigurasiPeriode />} />
-        <Route path="/users" element={<Users />} />
-        <Route path="/log-aktivitas" element={<LogAktivitas />} />
-      </Route>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<TidakDitemukan />} />
-    </Routes>
+    <>
+      <BannerLuring />
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/lupa-password" element={<LupaPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/ganti-password" element={<GantiPassword />} />
+        <Route path="/verifikasi-email" element={<VerifikasiEmail />} />
+        <Route element={<AppLayout bare />}>
+          <Route path="/pilih-periode" element={<PilihPeriode />} />
+        </Route>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/notifikasi" element={<Notifikasi />} />
+          <Route path="/pedoman-indikator" element={<PedomanIndikator />} />
+          <Route path="/rencana-kegiatan" element={<RencanaKegiatan />} />
+          <Route path="/rencana-kegiatan/peta-relasi" element={<PetaRelasiKegiatan />} />
+          <Route path="/rencana-kegiatan/:kegiatanId" element={<RencanaKegiatanDetail />} />
+          <Route path="/repositori-bukti-dukung" element={<RepositoriBukti />} />
+          <Route path="/repositori-bukti-dukung/arsip" element={<ArsipBukti />} />
+          <Route path="/repositori-bukti-dukung/:kegiatanId" element={<RepositoriDetail />} />
+          <Route path="/verifikasi-bukti-dukung" element={<VerifikasiBukti />} />
+          <Route path="/verifikasi-bukti-dukung/:kegiatanId/:indikatorId" element={<VerifikasiDetail />} />
+          <Route path="/export-lke" element={<ExportLke />} />
+          <Route path="/pengaturan-periode" element={<PengaturanPeriode />} />
+          <Route path="/pengaturan-periode/:id" element={<KonfigurasiPeriode />} />
+          <Route path="/users" element={<Users />} />
+          <Route path="/log-aktivitas" element={<LogAktivitas />} />
+        </Route>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<TidakDitemukan />} />
+      </Routes>
+    </>
   )
 }
 

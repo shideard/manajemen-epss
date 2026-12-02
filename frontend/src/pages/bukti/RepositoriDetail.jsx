@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Building2, CalendarDays, Clock3, File, FileImage, FileSpreadsheet, FileText, FileType, UserRound } from 'lucide-react'
-import { Link, Navigate, useLocation, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom'
+import { TidakTersedia } from '../../components/HalamanGalat'
 import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../../lib/store'
 import { ajuanBerkas, buktiKey, formatTanggal, kelompokOutput, LEVELS, metaBerkas } from '../../lib/epss'
 import { bukaBerkas } from '../../lib/api'
@@ -188,7 +189,7 @@ function RepositoriDetail() {
   const [modalIndikator, setModalIndikator] = useState(null)
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
 
-  if (detail.error?.status === 404) return <Navigate to={daftarKegiatanPath} replace />
+  if (detail.error?.status === 404) return <TidakTersedia apa="Kegiatan" kembaliKe={daftarKegiatanPath} kembaliLabel="Kembali ke daftar kegiatan" />
   if (!detail.kegiatan || instrumenData.loading) return <Memuat dari={[detail, instrumenData]} bentuk="detail" />
   const k = detail.kegiatan
 
