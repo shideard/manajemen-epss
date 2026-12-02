@@ -5,6 +5,7 @@ import { BannerLuring } from './components/ui'
 import Dashboard from './pages/Dashboard'
 import Users from './pages/Users'
 import LogAktivitas from './pages/LogAktivitas'
+import LogError from './pages/LogError'
 import Login from './pages/Login'
 import LupaPassword from './pages/LupaPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -55,6 +56,7 @@ function App() {
           <Route path="/pengaturan-periode/:id" element={<KonfigurasiPeriode />} />
           <Route path="/users" element={<Users />} />
           <Route path="/log-aktivitas" element={<LogAktivitas />} />
+          <Route path="/log-error" element={<LogError />} />
         </Route>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<TidakDitemukan />} />

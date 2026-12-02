@@ -51,6 +51,7 @@ export const menuSections = [
       },
       { label: 'Kelola Pengguna', path: '/users', icon: userSettingsIcon, roles: [SUPER_ADMIN_BIDANG] },
       { label: 'Log Aktivitas', path: '/log-aktivitas', icon: fileListIcon, roles: [SUPER_ADMIN_BIDANG] },
+      { label: 'Log Error', path: '/log-error', icon: fileListIcon, roles: [SUPER_ADMIN_BIDANG] },
       { label: 'Verifikasi Bukti Dukung', path: '/verifikasi-bukti-dukung', icon: scalesIcon, roles: [VERIFIKATOR] },
     ],
   },

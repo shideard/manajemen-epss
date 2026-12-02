@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserStatusController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserPasswordResetController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\ErrorLogController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RecoveryEmailController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -65,6 +66,9 @@ Route::middleware(['auth:sanctum', EnforceSessionAge::class, 'active', RecordUse
     Route::middleware(['verified', 'password.current'])->group(function () {
         Route::get('/audit-logs', [AuditLogController::class, 'index'])
             ->name('audit-logs.index');
+
+        Route::get('/error-logs', [ErrorLogController::class, 'index'])
+            ->name('error-logs.index');
 
         Route::get('/user/notifikasi', [PreferensiNotifikasiController::class, 'show'])
             ->name('user.notifikasi.show');
