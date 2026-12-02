@@ -1,7 +1,7 @@
 // Komponen kecil yang dipakai ulang di banyak halaman. Aturan pemakaiannya ada di frontend/DESIGN.md
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Check, CircleCheck, CircleHelp, CloudOff, Eye, EyeOff, TriangleAlert, ShieldX, WifiOff, X } from 'lucide-react'
+import { AlarmClock, ArrowLeft, Check, CircleCheck, CircleHelp, CloudOff, Eye, EyeOff, TriangleAlert, ShieldX, WifiOff, X } from 'lucide-react'
 import { animate, AnimatePresence, motion } from 'motion/react'
 import { unduhBerkas } from '../lib/api'
 import { dengarToast, toast } from '../lib/toast'
@@ -22,7 +22,7 @@ import closeCircleIcon from '../assets/icons/close-circle-line.svg'
 import checkOn from '../assets/icons/check-fill.svg'
 import checkOff from '../assets/icons/check-fill-off.svg'
 import { buttonClass, fieldClass } from './classes'
-import { halamanTerlihat } from '../lib/epss'
+import { akanMulaiDalam, halamanTerlihat } from '../lib/epss'
 
 export function BackButton({ fallback }) {
   const navigate = useNavigate()
@@ -655,6 +655,18 @@ export function StatusKegiatan({ status, className = '' }) {
     <Badge {...STATUS_KEGIATAN[status]} className={`text-small ${className}`}>
       {status}
     </Badge>
+  )
+}
+
+// Peringatan merah untuk kegiatan yang mulai dalam 1–7 hari ke depan; di luar rentang itu tidak tampil
+export function PeringatanMulai({ kegiatan, today, className = '' }) {
+  const hari = akanMulaiDalam(kegiatan, today)
+  if (hari == null) return null
+  return (
+    <p className={`flex items-center gap-1 text-small font-medium text-red-400 ${className}`}>
+      <AlarmClock aria-hidden size={14} className="shrink-0" />
+      {hari === 1 ? 'Kegiatan akan mulai besok' : `Kegiatan akan mulai dalam ${hari} hari`}
+    </p>
   )
 }
 

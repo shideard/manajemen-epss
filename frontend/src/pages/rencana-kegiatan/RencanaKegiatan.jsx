@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDownUp, CalendarX, Check, SearchX, Trash2 } from 'lucide-react'
-import { Link, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import KegiatanForm from './KegiatanForm'
 import KalenderKegiatan from './KalenderKegiatan'
 import KanbanKegiatan from './KanbanKegiatan'
@@ -9,7 +9,7 @@ import { formatTanggal, statusOf } from '../../lib/epss'
 import { toast } from '../../lib/toast'
 import { matches, PILIHAN_URUTAN, urutkanKegiatan } from './kegiatan'
 import { bolehUbah } from '../../config/menu'
-import { Dropdown, KeadaanKosong, StatusKegiatan, Memuat, PageHeader, Pagination, SearchBox } from '../../components/ui'
+import { Dropdown, KeadaanKosong, PeringatanMulai, StatusKegiatan, Memuat, PageHeader, Pagination, SearchBox } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
 import addIcon from '../../assets/rencana/add-circle-fill.svg'
@@ -129,7 +129,12 @@ function RencanaKegiatan() {
   const [tahun, setTahun] = useState('')
   const [opd, setOpd] = useState('')
   const [pic, setPic] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
+  // ?status=Berjalan (dari ringkasan di Dasbor) langsung memasang filter status
+  const [searchParams] = useSearchParams()
+  const [statusFilter, setStatusFilter] = useState(() => {
+    const awal = searchParams.get('status')
+    return ['Belum Mulai', 'Berjalan', 'Selesai'].includes(awal) ? awal : ''
+  })
   const [page, setPage] = useState(1)
   const [urutan, setUrutan] = useState('status')
   const [arahUrutan, setArahUrutan] = useState('asc')
@@ -383,6 +388,7 @@ function RencanaKegiatan() {
                   {k.pic}
                 </span>
               </p>
+              <PeringatanMulai kegiatan={k} />
               <span className="w-fit max-w-full truncate rounded-sm bg-grey-200 px-2.5 py-1 font-medium text-white">{k.opd}</span>
               <div className="flex justify-end border-t border-grey-75/50 pt-3">
                 {aksiBaris(k)}
@@ -394,14 +400,14 @@ function RencanaKegiatan() {
           <table className="w-full min-w-[1200px] table-fixed text-left text-grey-500">
             <thead>
               <tr className="border-b border-grey-75 text-body font-semibold">
-                <th className="w-[5%] py-5 text-center">No.</th>
-                <th className="w-[20%] py-5">Informasi Kegiatan</th>
-                <th className="w-[17%] py-5">Indikator terkait</th>
-                <th className="w-[12%] py-5">OPD</th>
-                <th className="w-[11%] py-5">PIC</th>
-                <th className="w-[15%] py-5">Jadwal Kegiatan</th>
-                <th className="w-[10%] py-5">Status</th>
-                <th className="w-[10%] py-5 text-center">Aksi</th>
+                <th className="w-[4%] py-5 text-center">No.</th>
+                <th className="w-[18%] py-5">Informasi Kegiatan</th>
+                <th className="w-[14%] py-5">Indikator terkait</th>
+                <th className="w-[15%] py-5">OPD</th>
+                <th className="w-[10%] py-5">PIC</th>
+                <th className="w-[14%] py-5">Jadwal Kegiatan</th>
+                <th className="w-[140px] py-5">Status</th>
+                <th className="w-[140px] py-5 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -440,8 +446,9 @@ function RencanaKegiatan() {
                       <p className="mt-2">
                         <span className="font-light">Selesai:</span> {formatTanggal(k.selesai)}
                       </p>
+                      <PeringatanMulai kegiatan={k} className="mt-2" />
                     </td>
-                    <td className="py-5">
+                    <td className="py-5 pr-4">
                       <StatusKegiatan status={status} />
                     </td>
                     <td className="py-5 text-center">
