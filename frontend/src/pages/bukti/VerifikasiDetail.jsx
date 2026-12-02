@@ -181,12 +181,13 @@ function VerifikasiDetail() {
                     type="button"
                     disabled={!aktif}
                     aria-pressed={aktif}
-                    className={`flex h-[65px] flex-col items-center justify-center gap-1 rounded-md disabled:opacity-40 ${
+                    className={`flex h-[65px] min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 text-center disabled:opacity-40 ${
                       aktif ? 'border-2 border-grey-500 bg-lime-300 text-grey-500 max-sm:px-3' : 'bg-grey-500 text-lime-300 max-sm:flex-1'
                     }`}
                   >
                     <span className="font-semibold">{n}</span>
-                    <span className={`text-caption ${aktif ? '' : 'max-sm:sr-only'}`}>{nama}</span>
+                    {/* min-w-0 + break-words: nama panjang (Terstandarisasi) turun baris di dalam kotak, tidak meluap */}
+                    <span className={`w-full break-words text-caption ${aktif ? '' : 'max-sm:sr-only'}`}>{nama}</span>
                     {aktif && <span className="text-caption font-semibold">Diajukan</span>}
                   </button>
                 )
@@ -238,7 +239,8 @@ function VerifikasiDetail() {
           <FormError>{error}</FormError>
 
           {bolehPutuskan && (
-            <div className="flex flex-col gap-2 pt-4">
+            // Menempel di bawah layar selama kolom ini digulir, jadi keputusan selalu terjangkau tanpa menggulir ke akhir
+            <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-col gap-2 rounded-b-lg border-t border-grey-75 bg-white px-4 py-4 sm:-mx-6 sm:-mb-6 sm:px-6">
               <button type="button" onClick={kirimRevisi} className={buttonClass('outline')}>
                 Kirim Revisi ke Operator
               </button>

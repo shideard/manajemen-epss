@@ -31,7 +31,8 @@ function  VerifikasiBukti() {
   return (
     <div className="flex w-full flex-col gap-8">
       <Memuat dari={muat} bentuk="daftar" />
-      <PageHeader title="Ajuan Terbaru">
+      <PageHeader title="Verifikasi Bukti Dukung" subtitle="Periksa ajuan level indikator dari operator, lalu setujui atau kirim revisi." />
+      <PageHeader as="h2" title="Ajuan Terbaru">
         <SearchBox
           value={query}
           onChange={(value) => {
