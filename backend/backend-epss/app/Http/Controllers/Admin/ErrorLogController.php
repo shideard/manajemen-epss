@@ -33,8 +33,6 @@ class ErrorLogController extends Controller
                 'path' => $log->path,
                 'method' => $log->method,
                 'status_code' => $log->status_code,
-                'location' => $log->location,
-                'stack_trace' => $log->stack_trace,
                 'created_at' => $log->created_at,
             ]),
             'meta' => [
