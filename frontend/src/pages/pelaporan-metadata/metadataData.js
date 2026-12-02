@@ -95,7 +95,7 @@ export const INITIAL_METADATA_FORM = {
   blok4: {
     frekuensiKegiatan: '', // 'Hanya Sekali' | 'Berulang'
     // Hanya relevan jika frekuensiKegiatan === 'Berulang'
-    frekuensiPenyelenggaraan: '', // 'Harian' | 'Minggu' | 'Bulanan' | 'Triwulanan' | 'Empat Bulanan' | 'Semesteran' | 'Tahunan' | 'Lebih Dari Dua Tahunan'
+    frekuensiPenyelenggaraan: '', // 'Harian' | 'Mingguan' | 'Bulanan' | 'Triwulanan' | 'Empat Bulanan' | 'Semesteran' | 'Tahunan' | 'Lebih Dari Dua Tahunan'
     tipePengumpulan: '', // 'Longitudinal Panel' | 'Longitudinal Cross Sectional' | 'Cross Sectional'
     cakupanWilayah: '', // 'Seluruh Wilayah Indonesia' | 'Sebagian Wilayah Indonesia'
     metodePengumpulan: [], // Array of checkboxes
@@ -196,6 +196,14 @@ export function normalisasiJadwal(jadwal) {
       ...(j.indukId ? { indukId: j.indukId } : {}),
     }
   })
+}
+
+// Draft lama menulis frekuensi penyelenggaraan mingguan sebagai 'Minggu'.
+// Label di formulir resmi adalah 'Mingguan', jadi nilai lama diselaraskan agar
+// radio yang sesuai tetap tercentang.
+export function normalisasiBlok4(blok4) {
+  if (!blok4 || blok4.frekuensiPenyelenggaraan !== 'Minggu') return blok4
+  return { ...blok4, frekuensiPenyelenggaraan: 'Mingguan' }
 }
 
 const NAMA_BULAN = [

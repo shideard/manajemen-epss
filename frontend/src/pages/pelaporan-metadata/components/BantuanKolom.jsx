@@ -5,6 +5,8 @@ import { kataKunciCocok, peringkatContoh } from '../lib/narasiHelper'
 
 // Batas jumlah contoh yang ditampilkan sekaligus; sisanya bisa dibuka sendiri.
 const BATAS_AWAL_CONTOH = 4
+// Panel dibuka tanpa tab terpilih. Sengaja dibedakan dari null (tab contoh).
+const BELUM_DIPILIH = Symbol('belum dipilih')
 
 /**
  * Bantuan penulisan satu kolom naratif pada editor tabel MS-Ind dan MS-Var.
@@ -39,7 +41,7 @@ function BantuanKolom({
   helper,
 }) {
   const [terbuka, setTerbuka] = useState(false)
-  const [polaAktif, setPolaAktif] = useState(null)
+  const [polaAktif, setPolaAktif] = useState(BELUM_DIPILIH)
   const [nilaiSlot, setNilaiSlot] = useState({})
   // Dialog konfirmasi muncul bila textarea sudah berisi teks lain.
   const [teksMenunggu, setTeksMenunggu] = useState(null)
@@ -56,7 +58,8 @@ function BantuanKolom({
   const sudahLengkap = template ? helper.teksLengkap(template, nilaiSlot) : false
 
   // Tab contoh: urutkan contoh formulir lama sesuai nama indikator/variabel
-  // yang sedang disunting. `polaAktif === null` = tab contoh yang dipilih.
+  // yang sedang disunting. `polaAktif === null` = tab contoh yang dipilih;
+  // BELUM_DIPILIH = belum ada tab yang dipilih.
   const contohUrut = useMemo(
     () => peringkatContoh(daftarContoh, konteks?.nama),
     [daftarContoh, konteks?.nama],
@@ -72,7 +75,7 @@ function BantuanKolom({
 
   function bukaPola(id) {
     if (polaAktif === id) {
-      setPolaAktif(null)
+      setPolaAktif(BELUM_DIPILIH)
       setPratinjau(true)
       return
     }
@@ -160,7 +163,7 @@ function BantuanKolom({
                     type="button"
                     role="tab"
                     aria-selected={tampilContoh}
-                    onClick={() => setPolaAktif(null)}
+                    onClick={() => setPolaAktif(tampilContoh ? BELUM_DIPILIH : null)}
                     className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
                       tampilContoh
                         ? 'border-lime-400 bg-lime-300 text-grey-300'
@@ -171,6 +174,12 @@ function BantuanKolom({
                   </button>
                 )}
               </div>
+
+              {polaAktif === BELUM_DIPILIH && (
+                <p className="mt-2 rounded-lg border border-dashed border-grey-75 bg-white/60 px-2.5 py-2 text-[11px] leading-snug text-grey-100">
+                  Pilih pola atau tab contoh di atas untuk melihat isinya.
+                </p>
+              )}
 
               {tampilContoh && (
                 <div className="mt-2 flex flex-col gap-1.5">

@@ -5,7 +5,7 @@ import FormMetadataWizard from './FormMetadataWizard'
 import EditorTabelVariabel from './components/EditorTabelVariabel'
 import EditorTabelIndikator from './components/EditorTabelIndikator'
 import CetakMetadataLengkap from './components/CetakMetadataLengkap'
-import { INITIAL_METADATA_FORM, normalisasiJadwal } from './metadataData'
+import { INITIAL_METADATA_FORM, normalisasiBlok4, normalisasiJadwal } from './metadataData'
 import { buatKolomVariabel, barisDipakai } from './data/variabelData'
 import {
   buatIndikator,
@@ -50,6 +50,10 @@ function rakitFormLengkap(submission) {
       ...sisa.blok3,
       jadwal: normalisasiJadwal(sisa.blok3?.jadwal),
     },
+    blok4: normalisasiBlok4({
+      ...INITIAL_METADATA_FORM.blok4,
+      ...sisa.blok4,
+    }),
     blok1: {
       ...INITIAL_METADATA_FORM.blok1,
       ...blok1,

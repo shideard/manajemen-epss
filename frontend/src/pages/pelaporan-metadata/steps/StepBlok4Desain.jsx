@@ -118,7 +118,7 @@ function StepBlok4Desain({ formData, updateBlok4, caraPengumpulan, onTerapkanRek
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[
                 'Harian',
-                'Minggu',
+                'Mingguan',
                 'Bulanan',
                 'Triwulanan',
                 'Empat Bulanan',

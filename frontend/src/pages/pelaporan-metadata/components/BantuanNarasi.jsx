@@ -27,10 +27,14 @@ import { kataKunciCocok, peringkatContoh } from '../lib/narasiHelper'
  * - nilai    : isi textarea saat ini
  * - onGanti  : (teksBaru) => void — ganti seluruh isi textarea
  */
+const BELUM_DIPILIH = Symbol('belum dipilih')
+
 function BantuanNarasi({ bidang, formData, nilai, onGanti }) {
   const [terbuka, setTerbuka] = useState(false)
-  // Pola aktif: null berarti tab "Contoh dari OPD lain" yang dipilih.
-  const [polaAktif, setPolaAktif] = useState(null)
+  // Pola aktif: BELUM_DIPILIH = panel baru dibuka (isi kosong), null = tab
+  // "Contoh dari OPD lain" yang dipilih. Keduanya sengaja dibedakan agar panel
+  // tidak langsung menampilkan contoh sebelum pengguna memilih.
+  const [polaAktif, setPolaAktif] = useState(BELUM_DIPILIH)
   const [nilaiSlot, setNilaiSlot] = useState({})
   // Dialog konfirmasi muncul bila textarea sudah berisi teks lain.
   const [teksMenunggu, setTeksMenunggu] = useState(null)
@@ -54,7 +58,7 @@ function BantuanNarasi({ bidang, formData, nilai, onGanti }) {
 
   function bukaPola(id) {
     if (polaAktif === id) {
-      setPolaAktif(null)
+      setPolaAktif(BELUM_DIPILIH)
       return
     }
     const t = daftarPola.find((p) => p.id === id)
@@ -148,7 +152,7 @@ function BantuanNarasi({ bidang, formData, nilai, onGanti }) {
                   type="button"
                   role="tab"
                   aria-selected={polaAktif === null}
-                  onClick={() => setPolaAktif(null)}
+                  onClick={() => setPolaAktif(polaAktif === null ? BELUM_DIPILIH : null)}
                   className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
                     polaAktif === null
                       ? 'border-lime-400 bg-lime-300 text-grey-300'
@@ -160,7 +164,12 @@ function BantuanNarasi({ bidang, formData, nilai, onGanti }) {
               </div>
 
               {/* Isi tab aktif. */}
-              {template ? (
+              {polaAktif === BELUM_DIPILIH ? (
+                <p className="mt-3 rounded-xl border border-dashed border-grey-75 bg-white/60 px-3.5 py-3 text-[12px] text-grey-100">
+                  Belum ada pilihan. Pilih salah satu pola kalimat atau tab contoh di atas
+                  untuk melihat isinya.
+                </p>
+              ) : template ? (
                 <div className="mt-3 rounded-xl border border-grey-50 bg-white p-4">
                   <p className="text-[13px] font-bold text-grey-300">{template.id}</p>
                   <p className="mt-1 text-[12px] text-grey-100">Isi bagian yang kosong:</p>
@@ -216,6 +225,10 @@ function BantuanNarasi({ bidang, formData, nilai, onGanti }) {
                     </button>
                   </div>
                 </div>
+              ) : daftarContoh.length === 0 ? (
+                <p className="mt-3 rounded-xl border border-dashed border-grey-75 bg-white/60 px-3.5 py-3 text-[12px] text-grey-100">
+                  Belum ada contoh dari OPD lain untuk bidang ini.
+                </p>
               ) : (
                 <div className="mt-3 flex flex-col gap-2">
                   {daftarContoh.map((contoh) => (
