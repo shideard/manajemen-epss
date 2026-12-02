@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../lib/store'
 import { ROLES } from '../config/menu'
 import { agendaTerdekat, buktiPerluUnggah, formatTanggal, hitungIps, levelLabel, LEVELS, predikat, PREDIKAT_BATAS, PREDIKAT_TONE, selisihHari, statusOf, toISODate } from '../lib/epss'
-import { ArrowLink, Badge, Collapse, CountUp, Dropdown, Memuat, PageHeader, StatusKegiatan } from '../components/ui'
+import { ArrowLink, Badge, Collapse, CountUp, Dropdown, Memuat, PageHeader, PeringatanMulai, StatusKegiatan } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import arrowDark from '../assets/icons/arrow-long-dark.svg'
 import arrowBlack from '../assets/icons/arrow-long-black.svg'
 import addIcon from '../assets/rencana/add-circle-fill.svg'
 import closeCircle from '../assets/icons/close-circle-line.svg'
+import timeIcon from '../assets/icons/time-line.svg'
+import checkCircleIcon from '../assets/icons/checkbox-circle-line.svg'
 
 const GRADIENT = 'bg-linear-to-b from-green-600 to-grey-500 bg-clip-text font-bold text-transparent'
 
@@ -59,6 +61,13 @@ function Selisih({ label, value, keterangan }) {
   )
 }
 
+// Kartu ringkasan memakai warna & ikon yang sama dengan badge StatusKegiatan di tabel (TONES di ui.jsx)
+const KARTU_STATUS = {
+  'Belum Mulai': { warna: 'border-red-500 bg-red-50 text-red-500', ikon: closeCircle },
+  Berjalan: { warna: 'border-yellow-500 bg-yellow-50 text-yellow-500', ikon: timeIcon },
+  Selesai: { warna: 'border-green-500 bg-green-50 text-green-600', ikon: checkCircleIcon },
+}
+
 function Dashboard() {
   const { user } = useOutletContext()
   const verifikator = user.role === ROLES.VERIFIKATOR
@@ -75,6 +84,7 @@ function Dashboard() {
   const [simulasi, setSimulasi] = useState([{ indikatorId: '', level: 1 }])
   const [infoSimulasi, setInfoSimulasi] = useState(false)
   const today = toISODate(new Date())
+  const navigate = useNavigate()
 
   if (!aktif) {
   return (
@@ -89,6 +99,8 @@ function Dashboard() {
 
   const ips = hitungIps(indikatorList, levels)
   const terdekat = agendaTerdekat(kegiatan, today)
+  const jumlahStatus = { 'Belum Mulai': 0, Berjalan: 0, Selesai: 0 }
+  for (const k of kegiatan) jumlahStatus[statusOf(k, today)]++
   const pesanKosong = kegiatan.length === 0 ? 'Belum ada rencana kegiatan.' : 'Tidak ada kegiatan terdekat.'
   const sebelumnya = periode.filter((p) => p.actual != null && p.tahun2 < aktif.tahun1).sort((a, b) => b.tahun2.localeCompare(a.tahun2))[0]
   const terverifikasi = indikatorList.filter((i) => levels[i.id]).length
@@ -259,19 +271,54 @@ function Dashboard() {
         <PageHeader as="h2" title="Kegiatan Terdekat">
           <ArrowLink to="/rencana-kegiatan" className="w-full sm:w-[211px]">Lihat Kegiatan</ArrowLink>
         </PageHeader>
+        {/* Ringkasan status seluruh kegiatan periode ini, bukan hanya yang tampil di tabel */}
+        <ul aria-label="Ringkasan kegiatan" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+          {[
+            { label: 'Total Kegiatan', jumlah: kegiatan.length, to: '/rencana-kegiatan', warna: 'border-transparent bg-white text-grey-500' },
+            ...['Belum Mulai', 'Berjalan', 'Selesai'].map((s) => ({
+              label: s,
+              jumlah: jumlahStatus[s],
+              to: `/rencana-kegiatan?status=${encodeURIComponent(s)}`,
+              ...KARTU_STATUS[s],
+            })),
+          ].map(({ label, jumlah, to, warna, ikon }) => (
+            <li key={label}>
+              <Link
+                to={to}
+                aria-label={`Lihat ${jumlah} kegiatan${label === 'Total Kegiatan' ? '' : ` berstatus ${label}`}`}
+                className={`group flex h-full items-center justify-between gap-3 rounded-lg border px-5 py-4 transition duration-300 ease-out-quint hover:-translate-y-1 hover:shadow-md sm:px-6 ${warna}`}
+              >
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className="flex items-center gap-2 text-body font-medium">
+                    {ikon && <img src={ikon} alt="" width={16} height={16} className="shrink-0" />}
+                    {label}
+                  </span>
+                  <span className="text-h2">
+                    {jumlah} <span className="text-small font-normal opacity-80">kegiatan</span>
+                  </span>
+                </span>
+                <img src={arrowDark} alt="" width={29} height={15} className="shrink-0 transition-transform duration-300 ease-out-quint group-hover:translate-x-1 max-sm:hidden" />
+              </Link>
+            </li>
+          ))}
+        </ul>
         {/* Di bawah md tabel diganti daftar, jadi nama dan status terbaca tanpa digeser ke samping */}
         <div className="rounded-lg bg-grey-500 p-2 md:hidden">
           <ul className="rounded-md bg-white text-grey-500">
             {terdekat.map((k) => {
               const status = statusOf(k, today)
               return (
-                <li key={k.id} className="flex flex-col items-start gap-2.5 border-b border-grey-75 p-4 last:border-0">
-                  <p className="font-medium">{k.nama}</p>
-                  <p className="flex flex-col gap-1 text-small text-grey-200">
-                    <span>Jadwal: {formatTanggal(k.mulai)}</span>
-                    <span>{k.jumlahBerkas} berkas diunggah</span>
-                  </p>
-                  <StatusKegiatan status={status} />
+                <li key={k.id} className="border-b border-grey-75 last:border-0">
+                  <Link to={`/rencana-kegiatan/${k.id}`} className="flex flex-col items-start gap-2.5 p-4 transition-colors hover:bg-grey2-200">
+                    <p className="font-semibold">{k.nama}</p>
+                    <p className="flex flex-col gap-1 text-small text-grey-200">
+                      <span>Jadwal: {formatTanggal(k.mulai)}</span>
+                      <span>{k.indikatorIds.length} indikator tertaut</span>
+                      <span>{k.jumlahBerkas} berkas diunggah</span>
+                    </p>
+                    <PeringatanMulai kegiatan={k} today={today} />
+                    <StatusKegiatan status={status} />
+                  </Link>
                 </li>
               )
             })}
@@ -279,25 +326,35 @@ function Dashboard() {
           </ul>
         </div>
         <div className="hidden overflow-x-auto rounded-lg bg-grey-500 p-2 md:block">
-          <table className="w-full min-w-[760px] text-left text-body">
+          <table className="w-full min-w-[900px] text-left text-body">
             <thead className="text-lime-300">
               <tr>
                 <th className="px-5 py-4 font-medium">Nama Kegiatan</th>
                 <th className="w-[220px] px-5 py-4 font-medium">Jadwal Kegiatan</th>
-                <th className="w-[220px] px-5 py-4 font-medium whitespace-nowrap">Kelengkapan Bukti</th>
-                <th className="w-[269px] px-5 py-4 text-center font-medium">Status</th>
+                <th className="w-[190px] px-5 py-4 font-medium whitespace-nowrap">Indikator Terkait</th>
+                <th className="w-[200px] px-5 py-4 font-medium whitespace-nowrap">Kelengkapan Bukti</th>
+                <th className="w-[220px] px-5 py-4 text-center font-medium">Status</th>
               </tr>
             </thead>
             {/* Baris putih membulat seperti kartu di desain */}
             <tbody className="bg-white text-grey-500 [&>tr:first-child>td:first-child]:rounded-tl-md [&>tr:first-child>td:last-child]:rounded-tr-md [&>tr:last-child>td:first-child]:rounded-bl-md [&>tr:last-child>td:last-child]:rounded-br-md">
               {terdekat.map((k) => {
                 const status = statusOf(k, today)
+                const href = `/rencana-kegiatan/${k.id}`
                 return (
-                  <tr key={k.id} className="border-b border-grey-75 last:border-0">
-                    <td className="px-5 py-4">{k.nama}</td>
-                    <td className="px-5 py-4">{formatTanggal(k.mulai)}</td>
+                  <tr key={k.id} onClick={() => navigate(href)} className="cursor-pointer border-b border-grey-75 transition-colors last:border-0 hover:bg-grey2-200">
+                    <td className="px-5 py-4">
+                      <Link to={href} onClick={(e) => e.stopPropagation()} className="font-semibold focus-visible:underline">
+                        {k.nama}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-4">
+                      {formatTanggal(k.mulai)}
+                      <PeringatanMulai kegiatan={k} today={today} className="mt-1" />
+                    </td>
+                    <td className="px-5 py-4">{k.indikatorIds.length} indikator tertaut</td>
                     <td className="px-5 py-4">{k.jumlahBerkas} berkas diunggah</td>
-                    <td className="px-5 py-3">
+                    <td className="px-5 py-3 text-center">
                       <StatusKegiatan status={status} />
                     </td>
                   </tr>
@@ -305,7 +362,7 @@ function Dashboard() {
               })}
               {terdekat.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="rounded-md px-5 py-10 text-center text-grey-200">
+                  <td colSpan={5} className="rounded-md px-5 py-10 text-center text-grey-200">
                     {pesanKosong}
                   </td>
                 </tr>
