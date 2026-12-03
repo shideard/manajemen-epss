@@ -57,6 +57,8 @@ assert.deepEqual(halamanTerlihat(10, 20), [1, '…', 10, '…', 20])
 
 const form = { nama: ' Siklus 2027 ', tahun1: '2027', tahun2: '2028', versi_instrumen_id: 'v1', target: '3.5' }
 assert.deepEqual(validasiPeriode(form).data, { nama_periode: 'Siklus 2027', tahun_mulai: 2027, tahun_selesai: 2028, versi_instrumen_id: 'v1', target_ips: 3.5 })
+assert.equal(validasiPeriode({ ...form, salin_kegiatan_dari: '' }).data.salin_kegiatan_dari, undefined)
+assert.equal(validasiPeriode({ ...form, salin_kegiatan_dari: 'p1' }).data.salin_kegiatan_dari, 'p1')
 assert.ok(validasiPeriode({ ...form, versi_instrumen_id: '' }).error)
 assert.ok(validasiPeriode({ ...form, tahun2: '2029' }).error)
 assert.ok(validasiPeriode({ ...form, target: '5.5' }).error)

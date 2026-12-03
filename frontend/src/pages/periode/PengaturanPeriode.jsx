@@ -101,6 +101,19 @@ function TambahPeriode({ periode, versiInstrumen, onSave, onClose }) {
         className="flex flex-col gap-6 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8"
       >
         <PeriodeFields versiInstrumen={versiInstrumen} />
+        {periode.length > 0 && (
+          <Field label="Salin Rencana Kegiatan Dari">
+            <Select name="salin_kegiatan_dari" defaultValue="">
+              <option value="">Tidak, mulai kosong</option>
+              {periode.map((p) => (
+                <option key={p.id} value={p.id}>{p.nama} ({p.tahun1}–{p.tahun2})</option>
+              ))}
+            </Select>
+            <span className="text-small font-normal text-grey-200">
+              Tanggal digeser ke tahun periode baru. Indikator dicocokkan lewat kode; bukti dan berkas tidak ikut disalin.
+            </span>
+          </Field>
+        )}
         <FormError>{error}</FormError>
         <ModalActions onCancel={onClose} />
       </form>

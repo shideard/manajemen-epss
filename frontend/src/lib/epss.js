@@ -470,6 +470,8 @@ export function validasiPeriode(form, periodeLain = []) {
       tahun_selesai: Number(form.tahun2),
       versi_instrumen_id: form.versi_instrumen_id,
       target_ips: Number(form.target),
+      // Opsional (modal Tambah): kegiatan periode ini disalin dari periode lain
+      ...(form.salin_kegiatan_dari && { salin_kegiatan_dari: form.salin_kegiatan_dari }),
     },
   }
 }
