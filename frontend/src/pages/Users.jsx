@@ -6,6 +6,7 @@ import { buttonClass } from '../components/classes'
 import { useConfirm } from '../components/useConfirm'
 import { CircleCheck, CircleX, KeyRound, MailCheck, MailX, UserCheck, UserX } from 'lucide-react'
 import addIcon from '../assets/rencana/add-circle-fill.svg'
+import { toast } from '../lib/toast'
 
 // Tombol aksi berupa ikon; keterangannya muncul saat hover lewat title
 const ikonClass = 'inline-flex size-8 items-center justify-center rounded-sm border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grey-500'
@@ -97,17 +98,19 @@ function Users() {
   async function save(data) {
     await tambah(data)
     setMembuat(false)
+    toast(`Pengguna ${data.username} ditambahkan.`)
   }
 
   // Menonaktifkan perlu konfirmasi; mengaktifkan kembali langsung
   function ubahStatus(user) {
     setError('')
-    if (!user.status_aktif) return setStatus(user.id, true).catch((err) => setError(pesanError(err)))
+    if (!user.status_aktif) return setStatus(user.id, true).then(() => toast(`Akun ${user.username} diaktifkan kembali.`)).catch((err) => setError(pesanError(err)))
     konfirmasi({
       title: 'Nonaktifkan Akun',
       message: `Nonaktifkan akun ${user.username}? Pengguna ini tidak bisa masuk sampai akunnya diaktifkan kembali.`,
       confirmLabel: 'Nonaktifkan',
       danger: true,
+      berhasil: `Akun ${user.username} dinonaktifkan.`,
       onConfirm: () => setStatus(user.id, false),
     })
   }

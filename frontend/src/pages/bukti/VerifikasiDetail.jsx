@@ -12,6 +12,7 @@ import fileIcon from '../../assets/icons/file-3-fill.svg'
 import bookIcon from '../../assets/icons/book-mark-fill.svg'
 import fileWhite from '../../assets/icons/file-3-fill-white.svg'
 import externalIcon from '../../assets/icons/external-link-line.svg'
+import { toast } from '../../lib/toast'
 
 function VerifikasiDetail() {
   const { kegiatanId, indikatorId } = useParams()
@@ -88,6 +89,7 @@ function VerifikasiDetail() {
   const simpan = async (perubahan) => {
     try {
       await verifikasi(bukti, { ...perubahan, checked: { [levelAktif]: checked } })
+      toast(perubahan.keputusan === 'terverifikasi' ? 'Bukti dukung terverifikasi.' : 'Bukti dukung dikembalikan ke operator untuk diperbaiki.')
       navigate('/verifikasi-bukti-dukung')
     } catch (err) {
       setError(err.message)
@@ -134,6 +136,7 @@ function VerifikasiDetail() {
       danger: true,
       onConfirm: async () => {
         await cabut(bukti, catatan.trim(), berkasDitandai)
+        toast('Verifikasi dicabut. Ajuan kembali ke operator dengan status Perlu Perbaikan.')
         navigate('/verifikasi-bukti-dukung')
       },
     })

@@ -20,6 +20,9 @@
 /storage/*.key
 /storage/pail
 /vendor
+# Hasil salinan `npm run build:laravel` dari frontend/dist
+/public/spa.html
+/public/assets
 Homestead.json
 Homestead.yaml
 Thumbs.db

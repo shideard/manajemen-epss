@@ -17,6 +17,7 @@ import eyeIcon from '../../assets/icons/eye-line.svg'
 import deleteIcon from '../../assets/icons/delete-bin-2-fill.svg'
 import addIcon from '../../assets/rencana/add-circle-fill.svg'
 import mindMap from '../../assets/icons/mind-map.svg'
+import { toast } from '../../lib/toast'
 
 // Logo jenis file satu output: dari jenis yang dipilih verifikator, atau dari nama berkas contohnya
 const IKON_JENIS = [
@@ -84,7 +85,10 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
       title: 'Ajukan Verifikasi',
       message: `Ajukan bukti dukung Indikator ${indikator.nomor} untuk Level ${level} (${LEVELS[level - 1]}) ke verifikator? Daftar periksa tidak bisa diubah selama menunggu verifikasi.`,
       confirmLabel: 'Ajukan',
-      onConfirm: () => onSave({ checked: { [level]: baris }, ajukan: true }).catch((err) => setError(err.message)),
+      onConfirm: () =>
+        onSave({ checked: { [level]: baris }, ajukan: true })
+          .then(() => toast(`Bukti dukung Indikator ${indikator.nomor} Level ${level} diajukan ke verifikator.`))
+          .catch((err) => setError(err.message)),
     })
   }
 
@@ -265,6 +269,7 @@ function RepositoriDetail() {
     try {
       await dokumen.unggah(pilihan, { outputId: outputTujuan.current })
       buktiData.muatUlang()
+      toast(`${pilihan.length} berkas diunggah.`)
     } catch (error) {
       setErrorOutput(Object.values(error.errors ?? {}).flat()[0] ?? error.message)
     } finally {
@@ -295,6 +300,7 @@ function RepositoriDetail() {
       }`,
       confirmLabel: 'Hapus',
       danger: true,
+      berhasil: `"${f.nama}" dihapus dari kegiatan ini.`,
       onConfirm: async () => {
         await dokumen.hapus(f)
         buktiData.muatUlang()
@@ -316,6 +322,7 @@ function RepositoriDetail() {
         try {
           await dokumen.aturIndikator(f, f.indikatorIds.filter((id) => id !== indikatorId))
           buktiData.muatUlang()
+          toast(`"${f.nama}" dihapus dari ${kode}.`)
         } catch (error) {
           setErrorOutput(Object.values(error.errors ?? {}).flat()[0] ?? error.message)
         }
@@ -649,6 +656,7 @@ function RepositoriDetail() {
             if (modalIndikator.mode === 'unggah') await dokumen.unggah(pilihan, { indikatorIds })
             else await dokumen.aturIndikator(modalIndikator.berkas, indikatorIds)
             buktiData.muatUlang()
+            toast(modalIndikator.mode === 'unggah' ? `${pilihan.length} berkas diunggah.` : 'Indikator berkas diperbarui.')
           }}
           onClose={() => setModalIndikator(null)}
         />

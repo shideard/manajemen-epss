@@ -135,7 +135,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
     {open && <div onClick={onClose} aria-hidden className="fixed inset-0 z-30 bg-grey-500/40 lg:hidden" />}
     {/* Saat tertutup di layar kecil: geser keluar + invisible, jadi tidak bisa difokus keyboard */}
     {/* Penahan tempat di layar besar, karena sidebar-nya fixed agar bisa melebar di atas konten */}
-    <div aria-hidden className={`hidden shrink-0 transition-[width] duration-300 ease-out-quint lg:block ${tetapRingkas ? 'w-[88px]' : 'w-[242px]'}`} />
+    <div data-cetak-sembunyi aria-hidden className={`hidden shrink-0 transition-[width] duration-300 ease-out-quint lg:block ${tetapRingkas ? 'w-[88px]' : 'w-[242px]'}`} />
     <aside
       id="sidebar"
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
@@ -220,6 +220,16 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute bottom-full mb-2 flex w-full origin-bottom flex-col gap-1 rounded-sm bg-grey-300 p-1 shadow-lg"
               >
+                {/* Kembali ke Pilih Periode: ganti periode atau buka Layanan Lain (superadmin tidak punya halaman ini) */}
+                {[ROLES.OPERATOR, ROLES.VERIFIKATOR].includes(user.role) && (
+                  <NavLink
+                    to="/pilih-periode"
+                    onClick={() => { setMenuOpen(false); onClose() }}
+                    className="rounded-sm px-3.5 py-3 text-left text-small font-semibold text-grey-50 hover:bg-grey-75/50 hover:text-white"
+                  >
+                    Pilih Periode
+                  </NavLink>
+                )}
                 {[ROLES.OPERATOR, ROLES.VERIFIKATOR].includes(user.role) && (
                   <NavLink
                     to="/ganti-password"

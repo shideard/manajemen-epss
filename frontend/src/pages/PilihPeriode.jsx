@@ -6,9 +6,11 @@ import { Badge, Memuat, Notice, PageHeader, Pagination } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import { ROLES } from '../config/menu'
 import arrowBlack from '../assets/icons/arrow-long-black.svg'
+import arrowLime from '../assets/icons/arrow-long-lime.svg'
 import addIcon from '../assets/rencana/add-circle-fill.svg'
 import emptyIcon from '../assets/icons/file-3-fill.svg'
 import calendarIcon from '../assets/rencana/calendar-2-fill-header.svg'
+import metadataIcon from '../assets/sidebar/file-spreadsheet-line.svg'
 import SiluetBogor from '../components/SiluetBogor'
 
 const PAGE_SIZE = 6
@@ -56,6 +58,7 @@ function PilihPeriode() {
     <div className="relative isolate flex w-full flex-col gap-8">
       <div className="rounded-lg bg-white p-6">
         <PageHeader
+          penuh
           title="Pilih Periode Penilaian"
           subtitle="Pilih periode penilaian yang akan digunakan untuk mengelola dan melakukan evaluasi penyelenggaraan statistik sektoral."
         />
@@ -132,6 +135,32 @@ function PilihPeriode() {
           <Pagination page={currentPage} pageCount={pageCount} onChange={setPage} />
         </section>
       )}
+
+      {/* Layanan di luar EPSS dan tidak bergantung periode; kartunya mengikuti kartu periode di atas */}
+      {/* Blok judul sama dengan "Pilih Periode Penilaian" di atas; h2 karena h1 halaman sudah dipakai */}
+      <div className="rounded-lg bg-white p-6">
+        <div className="flex flex-col gap-2">
+          <h2 id="layanan-lain" className="text-h1">Layanan Lain</h2>
+          <p className="text-lead text-grey-200">Layanan pendukung statistik sektoral di luar penilaian EPSS. Tidak perlu memilih periode untuk membukanya.</p>
+        </div>
+      </div>
+      <section aria-labelledby="layanan-lain" className="flex flex-col gap-6 rounded-lg bg-white p-6">
+        {/* Dibalik dari kartu periode (terang, bukan gelap) supaya jelas ini layanan lain, bukan periode.
+            Satu kartu selebar kotak: di layar lebar ikon, teks, dan tombol berjajar dalam satu baris */}
+        <article className="flex flex-col gap-5 rounded-lg border border-grey-75 bg-lime-100 p-6 transition hover:-translate-y-0.5 hover:shadow-md md:flex-row md:items-center">
+          <div className="grid size-12 shrink-0 place-items-center rounded-md bg-grey-300">
+            <img src={metadataIcon} alt="" width={24} height={24} />
+          </div>
+          <div className="flex flex-1 flex-col gap-2">
+            <h3 className="text-h3 text-grey-500">Pelaporan Metadata Statistik Sektoral</h3>
+            <p className="text-small text-grey-200">Isi dan verifikasi formulir metadata kegiatan, variabel, dan indikator. Tidak terikat periode penilaian.</p>
+          </div>
+          <Link to="/pelaporan-metadata" className={`justify-between! ${buttonClass('primary')}`}>
+            Buka Layanan
+            <img src={arrowLime} alt="" width={29} height={15} />
+          </Link>
+        </article>
+      </section>
 
       {/* Siluet khas Bogor, samar di kiri & kanan bawah; elemen terakhir supaya urutan animasi kartu tidak bergeser */}
       <SiluetBogor />

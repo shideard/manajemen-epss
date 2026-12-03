@@ -602,9 +602,8 @@ export function usePeriode() {
 
   // Mengambil daftar periode dari Laravel
   const muat = useCallback(async () => {
-    const response = await api('/api/pengelolaan/periode-evaluasi')
-
-    const daftarPeriode = (response.data ?? []).map((p) => ({
+    // Semua halaman: backend memaginasi daftar ini (6–7 per halaman)
+    const daftarPeriode = (await apiAll('/api/pengelolaan/periode-evaluasi')).map((p) => ({
       id: p.id,
       nama: p.nama_periode,
       tahun1: p.tahun_mulai,
@@ -620,9 +619,8 @@ export function usePeriode() {
   }, [setPeriode])
 
     const muatPilihan = useCallback(async () => {
-      const response = await api('/api/periode-evaluasi')
-
-      const daftarPeriode = (response.data ?? []).map((p) => ({
+      // Semua halaman: backend memaginasi daftar ini (6–7 per halaman)
+      const daftarPeriode = (await apiAll('/api/periode-evaluasi')).map((p) => ({
         id: p.id,
         nama: p.nama_periode,
         tahun1: p.tahun_mulai,

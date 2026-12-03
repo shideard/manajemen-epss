@@ -46,7 +46,8 @@ const HEADING = { h1: ['text-h1', 'text-lead'], h2: ['text-h2', 'text-body'] }
 
 export const NAMA_APLIKASI = 'Sistem Manajemen EPSS'
 
-export function PageHeader({ as: Judul = 'h1', title, subtitle, back, children }) {
+// penuh = teks boleh selebar kotaknya (dipakai Pilih Periode); bawaannya dibatasi max-w-4xl supaya baris tetap enak dibaca
+export function PageHeader({ as: Judul = 'h1', title, subtitle, back, penuh = false, children }) {
   const [judul, sub] = HEADING[Judul]
   // Judul tab browser mengikuti h1, jadi pembaca layar tahu halamannya berganti (WCAG 2.4.2)
   useEffect(() => {
@@ -60,7 +61,7 @@ export function PageHeader({ as: Judul = 'h1', title, subtitle, back, children }
     <div className="flex flex-col items-start gap-4">
       {back && <BackButton fallback={back} />}
       <div className="flex w-full flex-wrap items-center justify-between gap-4">
-        <div className="flex max-w-4xl flex-col gap-2">
+        <div className={`flex flex-col gap-2 ${penuh ? '' : 'max-w-4xl'}`}>
           <Judul className={judul}>{title}</Judul>
           {subtitle && <p className={`${sub} text-grey-200`}>{subtitle}</p>}
         </div>
