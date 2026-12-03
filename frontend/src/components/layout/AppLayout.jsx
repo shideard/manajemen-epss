@@ -128,7 +128,8 @@ function AppLayout({ bare = false }) {
           </BatasGalat>
         </div>
         <HakCipta className="relative mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
-        <button type="button" onClick={logout} className="fixed bottom-[34px] left-[19px] flex items-center gap-2 font-semibold text-grey-500">
+        {/* Latar putih + bayangan: tetap terbaca saat halaman digulir dan tombol berada di atas kartu gelap */}
+        <button type="button" onClick={logout} className="fixed bottom-[34px] left-[19px] z-40 flex items-center gap-2 rounded-full bg-white py-1 pr-5 pl-1 font-semibold text-grey-500 shadow-md hover:bg-grey2-50">
           <img src={accountIcon} alt="" width={53} height={53} className="brightness-0" />
           Keluar
         </button>
