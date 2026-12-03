@@ -116,9 +116,10 @@ function RepositoriBukti() {
               // (`id:undefined`) membuat React meninggalkan baris lama yang tidak ikut terfilter
               key={`${k.id}:${indikatorId ?? 'tanpa-indikator'}`}
               to={`/repositori-bukti-dukung/${k.id}`}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white px-7 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md"
+              // Tidak wrap: teks panjang turun baris di kolom kiri, status selalu di kanan
+              className="flex items-center justify-between gap-4 rounded-lg bg-white px-7 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md"
             >
-              <span className="flex flex-col gap-2">
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="font-semibold">{k.nama}</span>
                 <span className="flex flex-wrap items-baseline gap-x-4 font-light text-grey-200">
                   <span>
@@ -133,7 +134,7 @@ function RepositoriBukti() {
                   </span>
                 </span>
               </span>
-              <span className="flex flex-col items-end gap-1.5 max-sm:items-start">
+              <span className="flex max-w-40 shrink-0 flex-col items-end gap-1.5 text-right sm:max-w-none">
                 <StatusBukti status={b.status} className="text-small" />
                 <span className="text-small font-light text-grey-200">
                   {b.diajukan ? `Diajukan pada ${formatTanggalWaktu(b.diajukan)}` : 'Belum diajukan'}
