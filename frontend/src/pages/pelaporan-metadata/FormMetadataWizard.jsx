@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Save,
   Send,
-  Sparkles,
   Check,
   AlertTriangle,
   Lock,
@@ -24,6 +23,7 @@ import StepRingkasan from './steps/StepRingkasan'
 import { BantuanModeProvider } from './components/BantuanModeProvider'
 import { INITIAL_METADATA_FORM, STATUS_TERKUNCI } from './metadataData'
 import { ROLES } from '../../config/menu'
+import { toast } from '../../lib/toast'
 
 // Step kondisional: `isVisible(formData)` menentukan apakah step muncul di wizard.
 // Blok V hanya berlaku untuk kegiatan Survei, mengikuti alur BPS INDAH.
@@ -52,7 +52,6 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
 
   const [currentStepId, setCurrentStepId] = useState('awal')
   const [formData, setFormData] = useState(initialData || INITIAL_METADATA_FORM)
-  const [toastMessage, setToastMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [galatSimpan, setGalatSimpan] = useState('')
   const [idForm, setIdForm] = useState(initialData?.id)
@@ -68,7 +67,6 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
     setIdForm(initialData.id)
     setFormData(initialData)
     setCurrentStepId('awal')
-    setToastMessage(null)
     setIsSubmitting(false)
     setGalatSimpan('')
   }
@@ -88,11 +86,6 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
   })()
   const currentStep = visibleSteps[activeIndex]
   const isLastStep = activeIndex === visibleSteps.length - 1
-
-  const showToast = (msg, type = 'success') => {
-    setToastMessage({ msg, type })
-    setTimeout(() => setToastMessage(null), 3500)
-  }
 
   // State Updaters
   const updateHalamanAwal = (field, val) => {
@@ -179,7 +172,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
       }
     })
 
-    showToast(`Rekomendasi "${label}" diterapkan. Silakan periksa kembali kesesuaiannya.`, 'success')
+    toast(`Rekomendasi "${label}" diterapkan. Silakan periksa kembali kesesuaiannya.`)
   }
 
   const updateHalamanAwalDariRekomendasi = (fieldKey, nilai, label) =>
@@ -207,7 +200,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
         status: hasil?.status || prev.status,
         catatan_verifikator: hasil?.catatan_verifikator ?? prev.catatan_verifikator,
       }))
-      showToast('Formulir berhasil disimpan!', 'success')
+      toast('Formulir metadata berhasil disimpan.')
     } catch (e) {
       setGalatSimpan(e.message || 'Gagal menyimpan formulir ke server.')
     } finally {
@@ -235,7 +228,7 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
         status: hasil?.status || 'Sedang diperiksa',
         catatan_verifikator: hasil?.catatan_verifikator ?? '',
       }))
-      showToast('Laporan Metadata Berhasil Disubmit ke Verifikator!', 'success')
+      toast('Laporan metadata berhasil dikirim ke verifikator.')
     } catch (e) {
       setGalatSimpan(e.message || 'Gagal mengirim laporan ke server.')
     } finally {
@@ -260,19 +253,6 @@ function FormMetadataWizard({ initialData, onBack, onSaveSuccess }) {
 
   return (
     <div id="cetak-metadata" className="flex flex-col gap-6">
-      {/* Toast Notification with Progress Bar */}
-      {toastMessage && (
-        <div data-cetak-sembunyi className="fixed top-6 right-6 z-50 overflow-hidden rounded-2xl bg-grey-300 text-white shadow-2xl border border-lime-300/80 max-w-md">
-          <div className="flex items-start gap-3 px-5 py-3.5">
-            <Sparkles size={19} className="text-lime-300 shrink-0 mt-0.5" />
-            <span className="text-small font-medium leading-snug">{toastMessage.msg}</span>
-          </div>
-          <div className="h-1 w-full bg-grey-200/80">
-            <div className="h-full bg-lime-300 animate-[toast-progress_3500ms_linear_forwards]" />
-          </div>
-        </div>
-      )}
-
       {/* Top Header Card */}
       <div data-cetak-sembunyi className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 border border-grey-50 shadow-xs">
         <div className="flex items-center gap-4">

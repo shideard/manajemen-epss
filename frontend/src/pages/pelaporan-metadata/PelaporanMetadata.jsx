@@ -25,6 +25,7 @@ import {
 } from './data/metadataApi'
 import { ROLES } from '../../config/menu'
 import { PageHeader } from '../../components/ui'
+import { toast } from '../../lib/toast'
 
 // Entri daftar menyimpan isian lengkap di `form`. Entri lama tanpa `form`
 // (mis. data fitur lain) hanya dipakai ringkasannya.
@@ -228,6 +229,7 @@ function PelaporanMetadata() {
       await simpanMetadata({ ...entri, variabel: kolomVariabel })
       await muatDaftar()
       setViewMode('list')
+      toast('Data variabel (MS-Var) berhasil disimpan.')
     } catch (e) {
       setGalat(e.message || 'Gagal menyimpan data variabel.')
     }
@@ -268,6 +270,7 @@ function PelaporanMetadata() {
       })
       await muatDaftar()
       setViewMode('list')
+      toast('Data indikator (MS-Ind) berhasil disimpan.')
     } catch (e) {
       setGalat(e.message || 'Gagal menyimpan data indikator.')
     }
@@ -358,6 +361,7 @@ function PelaporanMetadata() {
   const handlePutuskan = async (item, { keputusan, catatan }) => {
     const hasil = await putuskanMetadata(item.uuid, { keputusan, catatan })
     gantiEntri(hasil)
+    toast(`Keputusan verifikasi disimpan: ${keputusan}.`)
     return hasil
   }
 

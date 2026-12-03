@@ -52,9 +52,6 @@
   --color-blue-50: #c8ebfa;
   --color-blue-500: #2b51bb;
 
-  /* Toast & page-in animations */
-  --animate-toast-progress: toast-progress 3500ms linear forwards;
-
   /* Tipografi: skala Figma (dasar 16px, rasio 1.25), semua line-height 1.2 */
   --text-caption: 0.625rem;
   --text-caption--line-height: 1.2;
@@ -158,14 +155,6 @@
   @keyframes fade {
     from {
       opacity: 0;
-    }
-  }
-  @keyframes toast-progress {
-    from {
-      width: 100%;
-    }
-    to {
-      width: 0%;
     }
   }
 }
