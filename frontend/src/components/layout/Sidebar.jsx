@@ -110,6 +110,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
   const rk = (cls) => (ringkas ? cls : '')
   const [menuOpen, setMenuOpen] = useState(false)
   const [tema, setTema] = useState(temaTersimpan)
+  const [pilihTema, setPilihTema] = useState(false)
   const akunRef = useRef(null)
 
   // Kursor/fokus keluar sidebar: kalau sidebar-nya ikut mengecil, tombol Keluar ditutup juga
@@ -241,10 +242,26 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
                     Ganti Kata Sandi
                   </NavLink>
                 )}
-                {/* Warna aksen; tiap contoh memakai data-tema miliknya sendiri, jadi warnanya benar walau tema lain aktif */}
-                <div role="group" aria-label="Warna tema" className="flex flex-col gap-2 px-3.5 py-3">
-                  <span className="text-small font-semibold text-grey-50">Warna Tema</span>
-                  <div className="flex flex-wrap gap-2">
+                {/* Warna aksen: baris "Warna Tema" diklik dulu baru pilihan warnanya muncul.
+                    Tiap contoh memakai data-tema miliknya sendiri, jadi warnanya benar walau tema lain aktif */}
+                <button
+                  type="button"
+                  onClick={() => setPilihTema((buka) => !buka)}
+                  aria-expanded={pilihTema}
+                  className="flex items-center gap-2 rounded-sm px-3.5 py-3 text-left text-small font-semibold text-grey-50 hover:bg-grey-75/50 hover:text-white"
+                >
+                  Warna Tema
+                  <span aria-hidden className="ml-auto size-4 rounded-full bg-lime-300" />
+                  <img
+                    src={arrowDownIcon}
+                    alt=""
+                    width={18}
+                    height={18}
+                    className={`shrink-0 transition-transform duration-300 ease-out-quint ${pilihTema ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {pilihTema && (
+                  <div role="group" aria-label="Pilihan warna tema" className="flex flex-wrap gap-2 px-3.5 pb-3">
                     {DAFTAR_TEMA.map((t) => (
                       <button
                         key={t.id}
@@ -258,7 +275,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
                       />
                     ))}
                   </div>
-                </div>
+                )}
                 <button
                   type="button"
                   onClick={onLogout}
@@ -271,7 +288,7 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
           </AnimatePresence>
           <button
             type="button"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => { setMenuOpen((open) => !open); setPilihTema(false) }}
             aria-expanded={menuOpen}
             aria-label="Menu akun"
             title={ringkas ? user.name : undefined}
