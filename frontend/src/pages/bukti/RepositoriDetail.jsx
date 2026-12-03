@@ -28,9 +28,10 @@ const IKON_JENIS = [
 const ikonJenis = (output) => IKON_JENIS.find(([pola]) => pola.test(`${output.jenis ?? ''} ${output.contoh?.nama ?? ''}`.toLowerCase()))?.[1] ?? File
 
 // Satu berkas bukti (baris ringkas): nama, info, tombol lihat/hapus; children = keterangan tambahan (mis. indikator tertaut)
-function BerkasBaris({ f, onLihat, onHapus, children }) {
+// hapusLabel = keterangan tombol tong sampah (mis. lepas dari satu indikator untuk berkas output bersama)
+function BerkasBaris({ f, onLihat, onHapus, hapusLabel = 'Hapus berkas', children, className = '' }) {
   return (
-    <li className="flex items-center justify-between gap-4 rounded-sm bg-grey2-75 px-4 py-3">
+    <li className={`flex items-center justify-between gap-4 rounded-sm bg-grey2-75 px-4 py-3 ${className}`}>
       <div className="flex min-w-0 items-start gap-3">
         <FileText size={24} aria-hidden="true" className="shrink-0 text-grey-300" />
         <span className="flex min-w-0 flex-col gap-1">
@@ -47,7 +48,7 @@ function BerkasBaris({ f, onLihat, onHapus, children }) {
           <img src={eyeIcon} alt="" width={18} height={18} />
         </button>
         {onHapus && f.isCurrent && (
-          <button type="button" onClick={() => onHapus(f)} aria-label={`Hapus ${f.nama}`} title="Hapus berkas" className="grid size-6 place-items-center rounded-xs bg-red-200">
+          <button type="button" onClick={() => onHapus(f)} aria-label={`${hapusLabel}: ${f.nama}`} title={hapusLabel} className="grid size-6 place-items-center rounded-xs bg-red-200">
             <img src={deleteIcon} alt="" width={18} height={18} />
           </button>
         )}
@@ -218,6 +219,20 @@ function RepositoriDetail() {
   const perluPerbaikan = new Map(
     tertaut.filter((b) => b.status === 'perbaikan').map((b) => [idApi(b.indikatorId), b.catatan]),
   )
+  // Status ajuan per id API indikator. Indikator yang menunggu/terverifikasi terkunci: berkasnya tidak boleh berubah,
+  // jadi unggahan lewat output hanya ditautkan ke indikator output yang masih terbuka (aturan backend)
+  const statusIndikator = new Map(tertaut.map((b) => [idApi(b.indikatorId), b.status]))
+  const terbuka = (id) => !['menunggu', 'terverifikasi'].includes(statusIndikator.get(id))
+  const kodeIndikator = (id) => `Indikator ${namaIndikator(id)?.kode ?? '?'}`
+  // Berkas yang ditandai verifikator perlu diunggah ulang, per id API indikator yang ajuannya sedang perlu perbaikan
+  const berkasUlang = new Map(
+    tertaut.filter((b) => b.status === 'perbaikan').map((b) => [idApi(b.indikatorId), b.berkasPerbaikan ?? []]),
+  )
+  // Indikator (dari daftar) tempat berkas ini ditandai perlu diunggah ulang
+  const indikatorUlang = (f, ids = f.indikatorIds) => ids.filter((id) => berkasUlang.get(id)?.includes(f.id))
+  const badgeUlang = (label) => (
+    <span className="w-fit rounded-full bg-red-400 px-3 py-0.5 text-small font-semibold text-white">{label}</span>
+  )
   const grupOutput = k.output?.length ? kelompokOutput(k.output, k.indikator).filter((g) => g.output.length) : []
   // Indikator yang punya output diperbaiki di kartu outputnya; selain itu lewat Dokumen Bukti Umum
   const tujuanPerbaikan = (kode) => {
@@ -287,6 +302,46 @@ function RepositoriDetail() {
     })
   }
 
+  // Berkas output bersama bisa diterima di satu indikator tapi ditolak di indikator lain:
+  // lepas berkas hanya dari indikator kartu ini (berkas hilang dari kartu ini), indikator lain tidak tersentuh
+  function lepasDariIndikator(f, indikatorId) {
+    setErrorOutput('')
+    const kode = kodeIndikator(indikatorId)
+    konfirmasi({
+      title: `Hapus dari ${kode}`,
+      message: `Hapus "${f.nama}" dari ${kode}? Berkas tetap tersimpan dan tetap dipakai ${f.indikatorIds.filter((id) => id !== indikatorId).map(kodeIndikator).join(', ')}. Verifikator tidak akan melihat berkas ini lagi pada ajuan ${kode}.`,
+      confirmLabel: 'Hapus',
+      danger: true,
+      onConfirm: async () => {
+        try {
+          await dokumen.aturIndikator(f, f.indikatorIds.filter((id) => id !== indikatorId))
+          buktiData.muatUlang()
+        } catch (error) {
+          setErrorOutput(Object.values(error.errors ?? {}).flat()[0] ?? error.message)
+        }
+      },
+    })
+  }
+
+  // Label status satu indikator pada berkas output bersama
+  function chipIndikator(id) {
+    const status = statusIndikator.get(id)
+    const [kelas, keterangan] =
+      status === 'perbaikan'
+        ? ['border-red-400 bg-red-50 text-red-500', ' · perlu perbaikan']
+        : status === 'terverifikasi'
+          ? ['border-lime-500 bg-lime-100', ' · terverifikasi']
+          : status === 'menunggu'
+            ? ['border-grey-500 bg-grey2-50', ' · menunggu verifikasi']
+            : ['border-grey-500 bg-lime-75', '']
+    return (
+      <span key={id} className={`rounded-full border px-3 py-0.5 text-small ${kelas}`}>
+        {kodeIndikator(id)}
+        {keterangan}
+      </span>
+    )
+  }
+
   const simpanBukti = (indikatorId, perubahan) => simpanAjuan(k, indikatorId, perubahan)
 
   return (
@@ -343,7 +398,11 @@ function RepositoriDetail() {
             <section className="flex w-full flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h3 className="text-h3">Output Bukti Dukung yang Ditargetkan</h3>
-                {bolehEdit && <p className="text-grey-200">Unggah berkas pada output yang sesuai. Berkas otomatis tertaut ke indikator output tersebut.</p>}
+                {bolehEdit && (
+                  <p className="text-grey-200">
+                    Unggah berkas pada output yang sesuai. Berkas otomatis tertaut ke indikator output tersebut, kecuali indikator yang sedang menunggu atau sudah terverifikasi.
+                  </p>
+                )}
               </div>
               {/* Satu kartu per indikator; indikator tanpa output tidak ditampilkan */}
               {grupOutput.map(({ indikator: ind, output: milik }) => {
@@ -385,6 +444,10 @@ function RepositoriDetail() {
                     {milik.map((o) => {
                       const Ikon = ikonJenis(o)
                       const berkasOutput = files.filter((f) => f.outputId === o.id)
+                      // Berkas yang benar-benar dipakai indikator kartu ini (bisa dilepas dari sebagian indikator output)
+                      const berkasIndikator = ind ? berkasOutput.filter((f) => f.indikatorIds.includes(ind.id)) : berkasOutput
+                      const bersama = o.indikatorIds.length > 1
+                      const unggahTertutup = o.indikatorIds.length > 0 && !o.indikatorIds.some(terbuka)
                       return (
                         <li key={o.id} className="flex flex-col gap-3 border-b border-grey-75/50 px-6 py-5 last:border-0">
                           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -395,7 +458,7 @@ function RepositoriDetail() {
                               <span className="flex min-w-0 flex-col gap-1">
                                 <span className="font-semibold">{o.judul}</span>
                                 <span className="text-grey-200">
-                                  {o.jenis || 'Jenis berkas bebas'} · {berkasOutput.length ? `${berkasOutput.length} berkas terunggah` : 'belum ada berkas'}
+                                  {o.jenis || 'Jenis berkas bebas'} · {berkasIndikator.length ? `${berkasIndikator.length} berkas terunggah` : 'belum ada berkas'}
                                 </span>
                                 {/* Output bersama: berkas yang diunggah di sini juga berlaku untuk indikator lain */}
                                 {ind && o.indikatorIds.length > 1 && (
@@ -419,17 +482,44 @@ function RepositoriDetail() {
                                 </button>
                               )}
                               {bolehEdit && (
-                                <button type="button" onClick={() => pilihBerkasOutput(o)} disabled={mengunggah} className={buttonClass()}>
+                                <button
+                                  type="button"
+                                  onClick={() => pilihBerkasOutput(o)}
+                                  disabled={mengunggah || unggahTertutup}
+                                  title={unggahTertutup ? 'Semua indikator output ini sedang menunggu atau sudah terverifikasi' : undefined}
+                                  className={buttonClass()}
+                                >
                                   {mengunggah ? 'Mengunggah…' : 'Unggah Berkas'}
                                 </button>
                               )}
                             </div>
                           </div>
-                          {berkasOutput.length > 0 && (
+                          {berkasIndikator.length > 0 && (
                             <ul className="flex flex-col gap-2 sm:pl-15.5">
-                              {berkasOutput.map((f) => (
-                                <BerkasBaris key={f.id} f={f} onLihat={lihat} onHapus={bolehHapus(f) ? hapus : null} />
-                              ))}
+                              {berkasIndikator.map((f) => {
+                                // Lepas hanya untuk berkas yang juga dipakai indikator lain (selain itu cukup dihapus)
+                                const bisaLepas = bolehEdit && f.isCurrent && ind && bersama && terbuka(ind.id) && f.indikatorIds.length > 1
+                                // Ditandai verifikator untuk indikator kartu ini (tanpa indikator: indikator output mana pun)
+                                const ulang = indikatorUlang(f, ind ? [ind.id] : o.indikatorIds).length > 0
+                                return (
+                                  <BerkasBaris
+                                    key={f.id}
+                                    f={f}
+                                    onLihat={lihat}
+                                    // Berkas yang juga dipakai indikator lain: tong sampah hanya melepasnya dari indikator kartu ini
+                                    onHapus={bisaLepas ? (berkas) => lepasDariIndikator(berkas, ind.id) : bolehHapus(f) ? hapus : null}
+                                    hapusLabel={bisaLepas ? `Hapus dari ${kodeIndikator(ind.id)}` : undefined}
+                                    className={ulang ? 'border-2 border-red-400' : ''}
+                                  >
+                                    {(bersama || ulang) && (
+                                      <span className="flex flex-wrap items-center gap-1.5">
+                                        {ulang && badgeUlang('Perlu diunggah ulang')}
+                                        {bersama && o.indikatorIds.filter((id) => f.indikatorIds.includes(id)).map((id) => chipIndikator(id))}
+                                      </span>
+                                    )}
+                                  </BerkasBaris>
+                                )
+                              })}
                             </ul>
                           )}
                         </li>
@@ -477,8 +567,15 @@ function RepositoriDetail() {
               ) : (
                 <ul className="flex flex-col gap-2">
                   {berkasUmum.map((f) => (
-                    <BerkasBaris key={f.id} f={f} onLihat={lihat} onHapus={bolehHapus(f) ? hapus : null}>
+                    <BerkasBaris
+                      key={f.id}
+                      f={f}
+                      onLihat={lihat}
+                      onHapus={bolehHapus(f) ? hapus : null}
+                      className={indikatorUlang(f).length ? 'border-2 border-red-400' : ''}
+                    >
                       <span className="flex flex-wrap items-center gap-1.5">
+                        {indikatorUlang(f).length > 0 && badgeUlang(`Perlu diunggah ulang untuk ${indikatorUlang(f).map(kodeIndikator).join(', ')}`)}
                         {f.indikatorIds.length === 0 ? (
                           <Badge tone="red" className="px-3! py-0.5! text-small">Belum ditautkan, belum terlihat oleh verifikator</Badge>
                         ) : (
@@ -528,7 +625,12 @@ function RepositoriDetail() {
           levelTerverifikasi={levels[b.indikatorId]}
           jumlahBerkas={files.filter((f) => f.indikatorIds.includes(idApi(b.indikatorId))).length}
           outputBelum={(k.output ?? [])
-            .filter((o) => o.indikatorIds.includes(idApi(b.indikatorId)) && !files.some((f) => f.outputId === o.id && f.isCurrent))
+            .filter(
+              (o) =>
+                o.indikatorIds.includes(idApi(b.indikatorId)) &&
+                // Berkas output harus tertaut ke indikator ini (bisa saja sudah dilepas karena ditolak di indikator ini)
+                !files.some((f) => f.outputId === o.id && f.isCurrent && f.indikatorIds.includes(idApi(b.indikatorId))),
+            )
             .map((o) => o.judul)}
           readOnly={!bolehEdit}
           onSave={(perubahan) => simpanBukti(b.indikatorId, perubahan)}

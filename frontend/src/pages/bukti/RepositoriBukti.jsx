@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import DomainBukti from './DomainBukti'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/store'
-import { buktiKey, includesText, paginate } from '../../lib/epss'
+import { buktiKey, formatTanggalWaktu, includesText, paginate } from '../../lib/epss'
 import { Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
 import checkOn from '../../assets/icons/check-fill.svg'
 import checkOff from '../../assets/icons/check-fill-off.svg'
@@ -40,9 +40,10 @@ function RepositoriBukti() {
       const daftar = k.indikatorIds.map((id) => ({ kegiatan: k, indikatorId: id, indikator: indikatorById[id], bukti: bukti[buktiKey(k.id, id)] ?? { status: 'draft' } }))
       return daftar.length ? daftar : [{ kegiatan: k, indikatorId: null, indikator: null, bukti: { status: 'draft' } }]
     })
-  const filtered = baris.filter(
-    ({ kegiatan: k, indikator, bukti: b }) => (!filter || b.status === filter) && includesText([k.nama, k.pic, indikator?.nama], query),
-  )
+  // Terbaru diajukan di atas; yang belum pernah diajukan di bawah dengan urutan semula (sort stabil)
+  const filtered = baris
+    .filter(({ kegiatan: k, indikator, bukti: b }) => (!filter || b.status === filter) && includesText([k.nama, k.pic, indikator?.nama], query))
+    .sort((a, b) => (b.bukti.diajukan ?? '').localeCompare(a.bukti.diajukan ?? ''))
   const { rows, page: currentPage, pageCount } = paginate(filtered, page, PAGE_SIZE)
 
   return (
@@ -115,9 +116,10 @@ function RepositoriBukti() {
               // (`id:undefined`) membuat React meninggalkan baris lama yang tidak ikut terfilter
               key={`${k.id}:${indikatorId ?? 'tanpa-indikator'}`}
               to={`/repositori-bukti-dukung/${k.id}`}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white px-7 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md"
+              // Tidak wrap: teks panjang turun baris di kolom kiri, status selalu di kanan
+              className="flex items-center justify-between gap-4 rounded-lg bg-white px-7 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md"
             >
-              <span className="flex flex-col gap-2">
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="font-semibold">{k.nama}</span>
                 <span className="flex flex-wrap items-baseline gap-x-4 font-light text-grey-200">
                   <span>
@@ -132,7 +134,12 @@ function RepositoriBukti() {
                   </span>
                 </span>
               </span>
-              <StatusBukti status={b.status} className="text-small"/>
+              <span className="flex max-w-40 shrink-0 flex-col items-end gap-1.5 text-right sm:max-w-none">
+                <StatusBukti status={b.status} className="text-small" />
+                <span className="text-small font-light text-grey-200">
+                  {b.diajukan ? `Diajukan pada ${formatTanggalWaktu(b.diajukan)}` : 'Belum diajukan'}
+                </span>
+              </span>
             </Link>
           )
         })}

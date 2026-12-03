@@ -32,15 +32,25 @@ function VerifikasiDetail() {
   const [error, setError] = useState('')
   // Centang verifikator hanya disimpan saat Setujui / Kirim Revisi; null = belum diubah
   const [draft, setDraft] = useState(null)
+  // Id berkas yang dicentang verifikator sebagai "perlu diunggah ulang"; ikut dikirim saat Kirim Revisi / Cabut
+  const [tandai, setTandai] = useState([])
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
 
   const key = buktiKey(kegiatanId, indikatorId)
   const bukti = semuaBukti[key]
   const indikator = instrumenData.byId[indikatorId]
-  // Hanya berkas yang tertaut ke indikator ajuan ini (id API indikator dicari dari kode di URL).
-  // Pengunggah berkas = PIC kegiatan (hanya PIC yang bisa mengunggah)
+  // Hanya berkas versi terbaru yang masih tertaut ke indikator ajuan ini (id API indikator dicari dari kode di URL);
+  // berkas yang dilepas operator dari indikator ini tidak ikut diajukan. Pengunggah berkas = PIC kegiatan
   const indikatorApiId = k?.indikator.find((i) => String(i.kode) === String(indikatorId))?.id
-  const files = dokumen.dokumen.filter((f) => f.indikatorIds.includes(indikatorApiId)).map((f) => ({ ...f, oleh: k?.pic }))
+  // Ajuan ulang setelah keputusan sebelumnya: berkas yang diunggah sesudah keputusan itu ditandai "Baru ditambahkan"
+  const keputusanTerakhir = bukti?.status === 'menunggu' ? bukti.diverifikasi : null
+  const files = dokumen.dokumen
+    .filter((f) => f.isCurrent && f.indikatorIds.includes(indikatorApiId))
+    .map((f) => ({
+      ...f,
+      oleh: k?.pic,
+      baru: Boolean(keputusanTerakhir && f.uploadedAt && new Date(f.uploadedAt) > new Date(keputusanTerakhir)),
+    }))
   const file = files[dipilih]
 
   // Isi berkas terpilih diunduh dari API → object URL untuk iframe; dicabut saat ganti berkas / keluar halaman
@@ -85,14 +95,23 @@ function VerifikasiDetail() {
   }
 
   const centang = (index, value) => setDraft(checked.map((v, i) => (i === index ? value : v)))
+  // Hanya berkas yang masih tampil yang dikirim (berkas bisa berubah selama halaman terbuka)
+  const berkasDitandai = tandai.filter((id) => files.some((f) => f.id === id))
+  const ubahTanda = (id, value) => {
+    setTandai((t) => (value ? [...t, id] : t.filter((x) => x !== id)))
+    setError('')
+  }
+  const ringkasanTanda = berkasDitandai.length
+    ? ` ${berkasDitandai.length} berkas ditandai perlu diunggah ulang.`
+    : ' Tidak ada berkas yang ditandai perlu diunggah ulang.'
 
   function kirimRevisi() {
     if (!catatan.trim()) return setError('Isi catatan perbaikan untuk operator terlebih dahulu.')
     konfirmasi({
       title: 'Kirim Revisi',
-      message: `Kembalikan ajuan "${k.nama}" ke operator dengan status Perlu Perbaikan?`,
+      message: `Kembalikan ajuan "${k.nama}" ke operator dengan status Perlu Perbaikan?${ringkasanTanda}`,
       confirmLabel: 'Kirim Revisi',
-      onConfirm: () => simpan({ keputusan: 'perbaikan', catatan: catatan.trim() }),
+      onConfirm: () => simpan({ keputusan: 'perbaikan', catatan: catatan.trim(), berkasPerbaikan: berkasDitandai }),
     })
   }
 
@@ -110,11 +129,11 @@ function VerifikasiDetail() {
     if (!catatan.trim()) return setError('Isi alasan pencabutan untuk operator terlebih dahulu.')
     konfirmasi({
       title: 'Cabut Verifikasi',
-      message: `Cabut status terverifikasi "${k.nama}" pada Indikator ${indikator.nomor} Level ${levelAktif}? Ajuan kembali ke operator dengan status Perlu Perbaikan.`,
+      message: `Cabut status terverifikasi "${k.nama}" pada Indikator ${indikator.nomor} Level ${levelAktif}? Ajuan kembali ke operator dengan status Perlu Perbaikan.${ringkasanTanda}`,
       confirmLabel: 'Cabut',
       danger: true,
       onConfirm: async () => {
-        await cabut(bukti, catatan.trim())
+        await cabut(bukti, catatan.trim(), berkasDitandai)
         navigate('/verifikasi-bukti-dukung')
       },
     })
@@ -144,25 +163,52 @@ function VerifikasiDetail() {
           <hr className="border-grey-75" />
 
           <section className="flex flex-col gap-3">
-            <h3 className="font-semibold">Bukti dukung untuk indikator ini</h3>
+            <div className="flex flex-col gap-1">
+              <h3 className="font-semibold">Bukti dukung untuk indikator ini</h3>
+              {(bolehPutuskan || bolehCabut) && files.length > 0 && (
+                <p className="text-small text-grey-200">Centang berkas yang perlu diunggah ulang operator. Berkas yang tidak dicentang dianggap sudah sesuai.</p>
+              )}
+            </div>
             {files.length === 0 && <p className="text-small text-grey-200">Belum ada berkas yang tertaut ke indikator ini.</p>}
-            {files.map((f, i) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setDipilih(i)}
-                aria-pressed={i === dipilih}
-                className={`rounded-md p-4 text-left sm:p-5 ${i === dipilih ? 'border-2 border-grey-500 bg-lime-300' : 'border border-grey-75 bg-white'}`}
-              >
-                <span className="flex items-center gap-2">
-                  <img src={fileIcon} alt="" width={24} height={24} className="shrink-0" />
-                  <span className="flex min-w-0 flex-col gap-2">
-                    <span className="truncate text-small font-semibold">{f.nama}</span>
-                    <span className="text-caption whitespace-pre-wrap text-grey-200">{metaBerkas(f)}</span>
-                  </span>
-                </span>
-              </button>
-            ))}
+            {files.map((f, i) => {
+              // Ajuan yang sedang dikembalikan: tampilkan berkas yang ditandai verifikator sebelumnya
+              const ditandaiSebelumnya = bukti.status === 'perbaikan' && bukti.berkasPerbaikan.includes(f.id)
+              return (
+                <div
+                  key={f.id}
+                  className={`flex flex-col gap-3 rounded-md p-4 sm:p-5 ${i === dipilih ? 'border-2 border-grey-500 bg-lime-300' : 'border border-grey-75 bg-white'}`}
+                >
+                  <button type="button" onClick={() => setDipilih(i)} aria-pressed={i === dipilih} className="text-left">
+                    <span className="flex items-center gap-2">
+                      <img src={fileIcon} alt="" width={24} height={24} className="shrink-0" />
+                      <span className="flex min-w-0 flex-col gap-2">
+                        {(f.baru || ditandaiSebelumnya) && (
+                          <span className="flex flex-wrap gap-1.5">
+                            {f.baru && (
+                              <span className="w-fit rounded-full bg-grey-500 px-3 py-0.5 text-caption font-semibold text-lime-300">
+                                Baru ditambahkan
+                              </span>
+                            )}
+                            {ditandaiSebelumnya && (
+                              <span className="w-fit rounded-full bg-grey-500 px-3 py-0.5 text-caption font-semibold text-lime-300">
+                                Perlu diunggah ulang
+                              </span>
+                            )}
+                          </span>
+                        )}
+                        <span className="truncate text-small font-semibold">{f.nama}</span>
+                        <span className="text-caption whitespace-pre-wrap text-grey-200">{metaBerkas(f)}</span>
+                      </span>
+                    </span>
+                  </button>
+                  {(bolehPutuskan || bolehCabut) && (
+                    <ChecklistItem checked={tandai.includes(f.id)} onChange={(value) => ubahTanda(f.id, value)}>
+                      Perlu diunggah ulang
+                    </ChecklistItem>
+                  )}
+                </div>
+              )
+            })}
           </section>
           <hr className="border-grey-75" />
 

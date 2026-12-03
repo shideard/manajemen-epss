@@ -21,6 +21,8 @@ class AjuanBuktiResource extends JsonResource
             'checklist' => (object) ($this->checklist ?? []),
             'level' => $this->level,
             'catatan' => $this->catatan,
+            // Id dokumen bukti yang ditandai verifikator perlu diunggah ulang (hanya berarti saat perbaikan)
+            'berkas_perbaikan' => $this->berkas_perbaikan ?? [],
             'pengaju' => $this->pengaju?->name,
             'diajukan_pada' => $this->diajukan_pada?->toISOString(),
             'verifikator' => $this->verifikator?->name,

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import DomainBukti from './DomainBukti'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/store'
-import { includesText, paginate } from '../../lib/epss'
+import { formatTanggalWaktu, includesText, paginate } from '../../lib/epss'
 import { Inbox } from 'lucide-react'
 import { Dropdown, KeadaanKosong, Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
 
@@ -26,7 +26,8 @@ function  VerifikasiBukti() {
   const ajuan = Object.values(bukti)
     .filter((b) => b.status === 'menunggu' && namaKegiatan[b.kegiatanId])
     .filter((b) => includesText([indikatorById[b.indikatorId]?.nama, namaKegiatan[b.kegiatanId], b.pengaju], query))
-    .sort((a, b) => b.diajukan.localeCompare(a.diajukan))
+    // Terbaru diajukan di atas
+    .sort((a, b) => (b.diajukan ?? '').localeCompare(a.diajukan ?? ''))
   const { rows, page: currentPage, pageCount } = paginate(ajuan, page, PAGE_SIZE)
 
   return (
@@ -58,9 +59,10 @@ function  VerifikasiBukti() {
             <li key={`${b.kegiatanId}:${b.indikatorId}`}>
               <Link
                 to={`/verifikasi-bukti-dukung/${b.kegiatanId}/${b.indikatorId}`}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white px-4 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md sm:px-7"
+                // Tidak wrap: teks panjang turun baris di kolom kiri, status selalu di kanan
+                className="flex items-center justify-between gap-4 rounded-lg bg-white px-4 py-4 transition duration-300 ease-out-quint hover:-translate-y-0.5 hover:shadow-md sm:px-7"
               >
-                <span className="flex flex-col gap-2">
+                <span className="flex min-w-0 flex-1 flex-col gap-2">
                   <span className="font-semibold">
                     Indikator {indikator.nomor}: {indikator.nama} · Level {levelTarget[b.kegiatanId]?.[b.indikatorId] ?? 1}
                   </span>
@@ -76,7 +78,10 @@ function  VerifikasiBukti() {
                     </span>
                   </span>
                 </span>
-                <StatusBukti status="menunggu" className="text-small"/>
+                <span className="flex max-w-40 shrink-0 flex-col items-end gap-1.5 text-right sm:max-w-none">
+                  <StatusBukti status="menunggu" className="text-small" />
+                  <span className="text-small font-light text-grey-200">Diajukan pada {formatTanggalWaktu(b.diajukan)}</span>
+                </span>
               </Link>
             </li>
           )

@@ -6,6 +6,9 @@ import uploadIcon from '../../assets/icons/upload-cloud-2-fill.svg'
 import removeIcon from '../../assets/icons/close-circle-line.svg'
 
 const ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png'
+const EKSTENSI = ACCEPT.split(',')
+// Sama dengan batas backend (StoreDokumenBuktiRequest: max 10240 KB)
+const MAKS_BYTE = 10 * 1024 * 1024
 
 // Pilih indikator untuk berkas umum: saat unggah (denganBerkas) sekaligus memilih file, atau mengatur ulang indikator berkas.
 // indikator = indikator tertaut kegiatan dari API ({ id, kode, nama }); awal = id indikator yang sudah tercentang
@@ -26,8 +29,19 @@ function PilihIndikatorModal({ title, indikator, awal = [], denganBerkas = false
     })
   }
 
-  // File yang sama tidak ditambahkan dua kali
-  const tambahFile = (list) => setFiles((lama) => [...lama, ...[...list].filter((f) => !lama.some((x) => x.name === f.name && x.size === f.size))])
+  // File yang sama tidak ditambahkan dua kali. FileList disalin dulu: FileList dari <input> ikut kosong begitu
+  // value input direset, sedangkan updater setFiles baru dijalankan setelahnya
+  function tambahFile(list) {
+    const pilihan = [...list]
+    const ditolak = pilihan.filter((f) => !EKSTENSI.some((ext) => f.name.toLowerCase().endsWith(ext)) || f.size > MAKS_BYTE)
+    const diterima = pilihan.filter((f) => !ditolak.includes(f))
+    setError(
+      ditolak.length
+        ? `${ditolak.map((f) => `"${f.name}"`).join(', ')} tidak dapat diunggah. Gunakan PDF, Word, Excel, JPG, atau PNG berukuran maksimal 10 MB.`
+        : '',
+    )
+    setFiles((lama) => [...lama, ...diterima.filter((f) => !lama.some((x) => x.name === f.name && x.size === f.size))])
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
