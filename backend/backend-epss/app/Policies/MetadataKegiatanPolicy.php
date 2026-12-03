@@ -11,7 +11,7 @@ use App\Models\User;
  * Hak akses Metadata Statistik Sektoral:
  * - OPERATOR: buat baru, ubah saat Draft/Perlu perbaikan, hapus saat Draft (miliknya sendiri).
  * - VERIFIKATOR: melihat semua data dan memutus pengajuan yang Sedang diperiksa.
- * - SUPER_ADMIN_BIDANG: hanya melihat semua data.
+ * - SUPER_ADMIN_BIDANG: tidak punya akses (layanan ini milik operator & verifikator).
  */
 class MetadataKegiatanPolicy
 {
@@ -19,7 +19,6 @@ class MetadataKegiatanPolicy
     {
         return $user->status_aktif
             && in_array($user->role, [
-                UserRole::SUPER_ADMIN_BIDANG,
                 UserRole::VERIFIKATOR,
                 UserRole::OPERATOR,
             ], true);
@@ -28,10 +27,7 @@ class MetadataKegiatanPolicy
     public function view(User $user, MetadataKegiatan $metadataKegiatan): bool
     {
         return $user->status_aktif && (
-            in_array($user->role, [
-                UserRole::SUPER_ADMIN_BIDANG,
-                UserRole::VERIFIKATOR,
-            ], true)
+            $user->role === UserRole::VERIFIKATOR
             || $this->milikOperator($user, $metadataKegiatan)
         );
     }

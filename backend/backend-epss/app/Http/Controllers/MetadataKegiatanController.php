@@ -31,7 +31,7 @@ class MetadataKegiatanController extends Controller
             ->with(['variabel', 'indikator', 'pembuat:id,name', 'verifikator:id,name'])
             ->orderBy('created_at', 'desc');
 
-        // Operator hanya melihat miliknya; admin & verifikator melihat semua.
+        // Operator hanya melihat miliknya; verifikator melihat semua.
         if ($request->user()->role === UserRole::OPERATOR) {
             $query->where('created_by', $request->user()->id);
         }

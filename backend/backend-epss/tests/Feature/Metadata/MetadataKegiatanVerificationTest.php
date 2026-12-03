@@ -207,6 +207,10 @@ class MetadataKegiatanVerificationTest extends TestCase
             ])
             ->assertForbidden();
 
+        // SUPER_ADMIN_BIDANG tidak punya akses ke layanan metadata sama sekali.
+        $this->sebagai($admin)->getJson('/api/metadata-kegiatan')->assertForbidden();
+        $this->sebagai($admin)->getJson("/api/metadata-kegiatan/{$id}")->assertForbidden();
+
         // Ditolak wajib catatan.
         $this->sebagai($verifikator)
             ->patchJson("/api/metadata-kegiatan/{$id}/putusan", [
