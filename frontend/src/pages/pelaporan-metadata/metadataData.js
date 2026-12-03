@@ -42,7 +42,7 @@ export const INITIAL_METADATA_FORM = {
     judulKegiatan: '',
     tahun: '',
     caraPengumpulan: '', // 'Survei' | 'Sensus' | 'Kompilasi Produk Administrasi' | 'Cara Lain Sesuai Perkembangan TI'
-    sektorKegiatan: '', // 'Sosial Budaya' | 'Ekonomi' | 'Politik Hukum dan Keamanan' | 'Pertanian' | 'Komunikasi dan Informatika'
+    sektorKegiatan: '', // salah satu nilai dari SEKTOR_KEGIATAN
   },
 
   // Blok I: Penyelenggara
@@ -226,6 +226,34 @@ export function formatBulanTahun(bulan, tahun, tanggal) {
 // Minimal panjang judul kegiatan sebelum rekomendasi boleh ditampilkan.
 export const MIN_JUDUL_REKOMENDASI = 3
 
+// 22 Sektor Kegiatan sesuai panduan Metadata Statistik (urutan nomor panduan).
+// Nilai disimpan apa adanya sebagai teks, jadi isi form dan cetak PDF tidak
+// berubah; hanya daftar pilihannya yang diseragamkan dengan panduan.
+export const SEKTOR_KEGIATAN = [
+  'Pertanian dan Perikanan',
+  'Demografi dan Kependudukan',
+  'Pembangunan',
+  'Proyeksi Ekonomi',
+  'Pendidikan dan Pelatihan',
+  'Lingkungan',
+  'Keuangan',
+  'Globalisasi',
+  'Kesehatan',
+  'Industri dan Jasa',
+  'Teknologi Informasi dan Komunikasi',
+  'Perdagangan Internasional dan Neraca Perdagangan',
+  'Ketenagakerjaan',
+  'Neraca Nasional',
+  'Indikator Ekonomi Bulanan',
+  'Produktivitas',
+  'Harga dan Paritas Daya Beli',
+  'Sektor Publik, Perpajakan, dan Regulasi Pasar',
+  'Perwilayahan dan Perkotaan',
+  'Ilmu Pengetahuan dan Hak Paten',
+  'Perlindungan Sosial dan Kesejahteraan',
+  'Transportasi',
+]
+
 // Preset rekomendasi berdasarkan kata kunci pada judul kegiatan.
 // Bersifat SARAN saja: nilai tidak pernah ditulis ke form tanpa aksi pengguna.
 export const AI_PREDICTION_PRESETS = [
@@ -233,7 +261,7 @@ export const AI_PREDICTION_PRESETS = [
     keywordMatch: ['kepuasan', 'masyarakat', 'layanan', 'survei'],
     predictions: {
       caraPengumpulan: 'Survei',
-      sektorKegiatan: 'Sosial Budaya',
+      sektorKegiatan: 'Perlindungan Sosial dan Kesejahteraan',
       frekuensiKegiatan: 'Berulang',
       tipePengumpulan: 'Cross Sectional',
       cakupanWilayah: 'Sebagian Wilayah Indonesia',
@@ -254,7 +282,7 @@ export const AI_PREDICTION_PRESETS = [
     keywordMatch: ['kompilasi', 'produk', 'administrasi', 'data statistik'],
     predictions: {
       caraPengumpulan: 'Kompilasi Produk Administrasi',
-      sektorKegiatan: 'Komunikasi dan Informatika',
+      sektorKegiatan: 'Teknologi Informasi dan Komunikasi',
       frekuensiKegiatan: 'Berulang',
       tipePengumpulan: 'Cross Sectional',
       cakupanWilayah: 'Sebagian Wilayah Indonesia',
@@ -275,7 +303,7 @@ export const AI_PREDICTION_PRESETS = [
     keywordMatch: ['umkm', 'usaha', 'ekonomi', 'pedagang', 'industri'],
     predictions: {
       caraPengumpulan: 'Survei',
-      sektorKegiatan: 'Ekonomi',
+      sektorKegiatan: 'Industri dan Jasa',
       frekuensiKegiatan: 'Hanya Sekali',
       tipePengumpulan: 'Cross Sectional',
       cakupanWilayah: 'Sebagian Wilayah Indonesia',

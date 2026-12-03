@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import PanelRekomendasi from '../components/PanelRekomendasi'
 import IstilahTooltip from '../components/IstilahTooltip'
 import { cariRekomendasi, judulSiap } from '../lib/rekomendasiHelper'
-import { opsiTahun } from '../metadataData'
+import { opsiTahun, SEKTOR_KEGIATAN } from '../metadataData'
 
 const LABEL_REKOMENDASI = {
   caraPengumpulan: 'Cara Pengumpulan Data',
@@ -167,14 +167,11 @@ function StepHalamanAwal({ formData, updateHalamanAwal, terapkanRekomendasi }) {
             className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body text-grey-300 bg-white focus:border-grey-300 focus:ring-1 focus:ring-grey-300 outline-none transition"
           >
             <option value="">Pilih Sektor Kegiatan</option>
-            <option value="Sosial Budaya">Sosial Budaya</option>
-            <option value="Ekonomi">Ekonomi</option>
-            <option value="Politik Hukum dan Keamanan">Politik Hukum dan Keamanan</option>
-            <option value="Pertanian">Pertanian</option>
-            <option value="Komunikasi dan Informatika">Komunikasi dan Informatika</option>
-            <option value="Kesehatan">Kesehatan</option>
-            <option value="Pendidikan">Pendidikan</option>
-            <option value="Ketenagakerjaan">Ketenagakerjaan</option>
+            {SEKTOR_KEGIATAN.map((sektor) => (
+              <option key={sektor} value={sektor}>
+                {sektor}
+              </option>
+            ))}
           </select>
         </div>
       </div>
