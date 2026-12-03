@@ -10,6 +10,7 @@ import { useConfirm } from '../../components/useConfirm'
 import folderIcon from '../../assets/sidebar/folder-5-fill.svg'
 import fileText from '../../assets/icons/file-text-fill.svg'
 import eyeIcon from '../../assets/icons/eye-line.svg'
+import { toast } from '../../lib/toast'
 
 const TAG_TABEL = 3 // sisanya diringkas jadi "+n"; daftar lengkap ada di panel detail
 const TAMPILAN = [
@@ -512,16 +513,16 @@ function ArsipBukti() {
                   await (semua ? hapus : lepas)(dipilih.kegiatan[0].id, dipilih.id)
                   muatUlangBukti()
                   setDipilihId(null)
-                  setPesanTone('green')
-                  setPesan(`"${dipilih.nama}" ${semua ? 'dihapus' : 'dilepas dari kegiatan'}.`)
+                  setPesan('')
+                  toast(`"${dipilih.nama}" ${semua ? 'dihapus' : 'dilepas dari kegiatan'}.`)
                 },
               })
             }
             onKaitkan={async (kegiatanId) => {
               try {
                 await kaitkan(kegiatanId, dipilih.id)
-                setPesanTone('green')
-                setPesan(`"${dipilih.nama}" ditautkan ke ${kegiatan.find((k) => k.id === kegiatanId).nama}.`)
+                setPesan('')
+                toast(`"${dipilih.nama}" ditautkan ke ${kegiatan.find((k) => k.id === kegiatanId).nama}.`)
               } catch (error) {
                 setPesanTone('red')
                 setPesan(error.message || 'Gagal mengaitkan berkas.')
