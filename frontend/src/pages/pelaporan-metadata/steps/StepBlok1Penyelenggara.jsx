@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import IsianSaran from '../components/IsianSaran'
+import { hanyaDigit } from '../lib/isianAngka'
 import { cariAlamatInstansi, muatNamaOpd } from '../lib/opdHelper'
 
 function StepBlok1Penyelenggara({ formData, updateBlok1 }) {
@@ -103,9 +104,10 @@ function StepBlok1Penyelenggara({ formData, updateBlok1 }) {
             <label className="block text-body font-bold text-grey-300 mb-1.5">Telepon</label>
             <input
               type="text"
+              inputMode="numeric"
               placeholder="Telepon instansi"
               value={data.telepon}
-              onChange={(e) => updateBlok1('telepon', e.target.value)}
+              onChange={(e) => updateBlok1('telepon', hanyaDigit(e.target.value))}
               className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body text-grey-300 focus:border-grey-300 outline-none transition"
             />
           </div>
@@ -113,9 +115,10 @@ function StepBlok1Penyelenggara({ formData, updateBlok1 }) {
             <label className="block text-body font-bold text-grey-300 mb-1.5">Faksimile</label>
             <input
               type="text"
+              inputMode="numeric"
               placeholder="Faksimile instansi"
               value={data.faksimile}
-              onChange={(e) => updateBlok1('faksimile', e.target.value)}
+              onChange={(e) => updateBlok1('faksimile', hanyaDigit(e.target.value))}
               className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body text-grey-300 focus:border-grey-300 outline-none transition"
             />
           </div>

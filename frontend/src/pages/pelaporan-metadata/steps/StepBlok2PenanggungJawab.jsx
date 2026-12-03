@@ -1,3 +1,5 @@
+import { hanyaDigit } from '../lib/isianAngka'
+
 function StepBlok2PenanggungJawab({ formData, updateBlok2 }) {
   const data = formData.blok2
 
@@ -90,9 +92,10 @@ function StepBlok2PenanggungJawab({ formData, updateBlok2 }) {
               <label className="block text-small font-semibold text-grey-200 mb-1">Telepon</label>
               <input
                 type="text"
+                inputMode="numeric"
                 placeholder="Telepon"
                 value={data.teknisTelepon}
-                onChange={(e) => updateBlok2('teknisTelepon', e.target.value)}
+                onChange={(e) => updateBlok2('teknisTelepon', hanyaDigit(e.target.value))}
                 className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body text-grey-300 focus:border-grey-300 outline-none transition"
               />
             </div>
@@ -100,9 +103,10 @@ function StepBlok2PenanggungJawab({ formData, updateBlok2 }) {
               <label className="block text-small font-semibold text-grey-200 mb-1">Faksimile</label>
               <input
                 type="text"
+                inputMode="numeric"
                 placeholder="Faksimile"
                 value={data.teknisFaksimile}
-                onChange={(e) => updateBlok2('teknisFaksimile', e.target.value)}
+                onChange={(e) => updateBlok2('teknisFaksimile', hanyaDigit(e.target.value))}
                 className="w-full rounded-xl border border-grey-75/60 px-4 py-2.5 text-body text-grey-300 focus:border-grey-300 outline-none transition"
               />
             </div>

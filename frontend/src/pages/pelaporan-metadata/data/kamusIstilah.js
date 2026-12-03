@@ -367,7 +367,7 @@ export const KAMUS_ISTILAH = [
     id: 'mv-tipe-data',
     istilah: 'Tipe Data',
     definisi:
-      'Jenis nilai yang ditampung variabel: numerik (angka, termasuk angka desimal), kategorik (kode atau kategori bernilai terbatas), atau teks. Dalam istilah pemrograman, numerik setara Integer/Float dan teks setara String/Character.',
+      'Jenis nilai yang ditampung variabel. Numerik: angka murni tanpa kode, misalnya suhu 27,5 atau jumlah penduduk 1.200. Numerik/kategori: nilainya berupa angka, tetapi tiap angka mewakili kategori tertentu, misalnya parameter kimia dikode 001 = pH, 002 = BOD, 003 = COD. Kategorik: isian berupa label/kategori, misalnya Laki-laki/Perempuan atau Ya/Tidak. Teks: isian bebas berupa huruf. Dalam istilah pemrograman, numerik setara Integer/Float dan teks setara String/Character.',
   },
   {
     id: 'mv-klasifikasi-isian',
