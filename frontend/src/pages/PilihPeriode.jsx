@@ -145,22 +145,21 @@ function PilihPeriode() {
         </div>
       </div>
       <section aria-labelledby="layanan-lain" className="flex flex-col gap-6 rounded-lg bg-white p-6">
-        <div className="grid w-full gap-6 md:grid-cols-2 2xl:grid-cols-3">
-          {/* Dibalik dari kartu periode (terang, bukan gelap) supaya jelas ini layanan lain, bukan periode */}
-          <article className="flex flex-col gap-5 rounded-lg border border-grey-75 bg-lime-100 p-6 transition hover:-translate-y-0.5 hover:shadow-md">
-            <div className="grid size-12 shrink-0 place-items-center rounded-md bg-grey-300">
-              <img src={metadataIcon} alt="" width={24} height={24} />
-            </div>
-            <div className="flex flex-col gap-2">
-              <h3 className="text-h3 text-grey-500">Pelaporan Metadata Statistik Sektoral</h3>
-              <p className="text-small text-grey-200">Isi dan verifikasi formulir metadata kegiatan, variabel, dan indikator. Tidak terikat periode penilaian.</p>
-            </div>
-            <Link to="/pelaporan-metadata" className={`mt-auto justify-between! ${buttonClass('primary')}`}>
-              Buka Layanan
-              <img src={arrowLime} alt="" width={29} height={15} />
-            </Link>
-          </article>
-        </div>
+        {/* Dibalik dari kartu periode (terang, bukan gelap) supaya jelas ini layanan lain, bukan periode.
+            Satu kartu selebar kotak: di layar lebar ikon, teks, dan tombol berjajar dalam satu baris */}
+        <article className="flex flex-col gap-5 rounded-lg border border-grey-75 bg-lime-100 p-6 transition hover:-translate-y-0.5 hover:shadow-md md:flex-row md:items-center">
+          <div className="grid size-12 shrink-0 place-items-center rounded-md bg-grey-300">
+            <img src={metadataIcon} alt="" width={24} height={24} />
+          </div>
+          <div className="flex flex-1 flex-col gap-2">
+            <h3 className="text-h3 text-grey-500">Pelaporan Metadata Statistik Sektoral</h3>
+            <p className="text-small text-grey-200">Isi dan verifikasi formulir metadata kegiatan, variabel, dan indikator. Tidak terikat periode penilaian.</p>
+          </div>
+          <Link to="/pelaporan-metadata" className={`justify-between! ${buttonClass('primary')}`}>
+            Buka Layanan
+            <img src={arrowLime} alt="" width={29} height={15} />
+          </Link>
+        </article>
       </section>
 
       {/* Siluet khas Bogor, samar di kiri & kanan bawah; elemen terakhir supaya urutan animasi kartu tidak bergeser */}
