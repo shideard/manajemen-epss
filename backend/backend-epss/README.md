@@ -133,6 +133,18 @@ diverifikasi melalui pengujian HTTP manual.
 Frontend mengirim cookie sesi dan header Accept: application/json.
 Request POST juga memerlukan token CSRF yang sesuai.
 
+## Penjadwal dan retensi log
+
+Laravel menjadwalkan `model:prune` setiap hari. Audit log disimpan selama 24 bulan dan error log selama 90 hari;
+data yang melewati batas tersebut akan dihapus otomatis oleh perintah ini. Agar jadwal aktif di server Linux,
+pasang cron berikut dengan path aplikasi dan PHP yang sesuai:
+
+```cron
+* * * * * cd /path/ke/backend-epss && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Untuk pengembangan lokal, jalankan `php artisan schedule:work` di terminal terpisah.
+
 Konfigurasi lintas origin untuk frontend React belum disiapkan.
 Akun awal pengembangan belum dibuat melalui seeder.
 

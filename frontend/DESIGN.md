@@ -45,7 +45,7 @@ Kegiatan di Figma memakai biru walau tidak ada di color style). Warna kategori k
 | Garis | `grey-100` (input dan checkbox mati, harus 3:1), `grey-75` (`hr`, kepala tabel), `grey-75/50` (pemisah baris), `grey-500` (tegas/terpilih) |
 | Status | `red` / `yellow` / `blue` / `green`: latar `-50`, teks & garis `-500`, kecuali teks hijau `green-600` (lewat `Badge` / `Notice`) |
 | Error teks | `red-400` (lewat `FormError`) |
-| Aksi merusak | `red-400` (tombol `danger`), ikon hapus di `red-200` |
+| Aksi merusak | `red-400` (tombol `danger` di modal, `dangerOutline` di halaman), ikon hapus garis `red-75` + ikon `red-400` |
 
 Jangan pakai `grey-100` untuk teks: kontrasnya di latar putih 4.36:1, di bawah batas WCAG AA (4.5:1).
 
@@ -133,7 +133,8 @@ Satu sumber class untuk `<button>`, `<Link>`, dan `<a>` (komponen *Button* dan *
 | `primary` (default) | `grey-300` + teks `lime-300` | Aksi utama: Simpan, Tambah, Ajukan |
 | `secondary` | `lime-300` + teks `grey-500` | Batal, aksi pendamping, aksi di permukaan gelap |
 | `outline` | garis `grey-500` | Aksi ringan di permukaan terang |
-| `danger` | `red-400` + teks putih | Hapus, Kunci Periode |
+| `danger` | `red-400` + teks putih | Tombol konfirmasi Hapus/Kunci di modal |
+| `dangerOutline` | garis dan teks `red-400` | Pemicu aksi merusak di halaman, dipisah dari aksi utama |
 
 Ukuran `md` (default, `px-5 py-2.5`, 16px) atau `sm` (tinggi 24px, `font-medium`). Ikon 19–24px di kiri label; panah di
 kanan pakai `justify-between!`. Lebar tetap ditambah lewat class (`min-w-30`, `w-full`). Hover sudah diatur varian;
@@ -155,9 +156,10 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 
 ### Status & pesan
 
-- `Badge tone="red|yellow|blue|green"` untuk status; `StatusBukti status="..."` untuk status bukti dukung.
-  Makna: merah = belum/perlu perbaikan, kuning = menunggu/berjalan, biru = info/diunggah, hijau = selesai/terverifikasi.
-  `grey` khusus keadaan netral/draf yang belum diproses.
+- `Badge tone="red|yellow|blue|green|grey"` (grey = netral: draf belum diproses atau belum ada data) untuk status; `StatusBukti status="..."` untuk status bukti dukung; `StatusKegiatan status="..."` untuk status jadwal kegiatan (sama di tabel, dasbor, detail).
+- Fokus keyboard diatur global di `index.css` (`:focus-visible`, lime di permukaan gelap); jangan menambah `outline-none` tanpa pengganti.
+- Tabel lebar: di bawah `md` tampilkan daftar kartu (`md:hidden`) dan sembunyikan tabelnya (`max-md:hidden`). Aksi baris: area klik `size-8`.
+  Makna: merah = belum/perlu perbaikan, kuning = menunggu/berjalan, biru = info/diunggah, hijau = selesai/terverifikasi, abu = netral/draf.
 - `Notice tone="..."` untuk pesan berkotak (periode terkunci, catatan verifikator, error muat).
 - `Memuat dari={[...]}` untuk status muat/error dari hook data.
 - Keadaan kosong: kalimat `text-grey-200` di tengah (`py-10 text-center`), di dalam kartu putih jika daftar berupa kartu.
@@ -165,7 +167,12 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 ### Dialog
 
 - `Modal` (judul `text-h3` putih di `DialogHeader` gelap, `shadow-lg`, backdrop `grey-500/40`).
-- `ConfirmDialog` lewat `useConfirm()` untuk konfirmasi; `danger` untuk tindakan merusak.
+- Pop-up: latar hanya digelapkan, blur khusus `ConfirmDialog`; scroll halaman terkunci selama pop-up terbuka (`index.css`).
+- `ConfirmDialog` lewat `useConfirm()` untuk konfirmasi (ikon peringatan merah bila `danger`, tanda tanya lime bila tidak); `berhasil: 'pesan'` menampilkan toast setelah sukses.
+- `toast('pesan')` dari `lib/toast.js` untuk umpan balik setelah tindakan berhasil; galat tetap ditulis di dekat form/aksinya. `<Toaster />` sudah dipasang di `AppLayout`.
+- `KeadaanKosong` untuk daftar kosong (nada `netral`) dan data gagal dimuat (nada `merah`, dengan aksi Coba lagi). Jangan teks abu polos.
+- Galat global dari `lib/api.js`: tanpa koneksi = status 0 dengan pesan Indonesia, 401 di tengah sesi = pop-up `SesiBerakhir`, 503 = layar `Pemeliharaan`, 403 = pesan "akses ditolak". `BannerLuring` tampil selama browser offline.
+- Halaman galat: `TidakDitemukan` (404, layar penuh), `BatasGalat` (galat tampilan), `TidakTersedia` (data detail sudah dihapus/tidak bisa diakses, di dalam layout, bukan dialihkan diam-diam), `AksesDitolak` (halaman di luar menu role; hanya `/dashboard` dan `/pilih-periode` yang tetap dialihkan ke beranda role).
 - Pop-up yang tidak memakai `Modal` (form Rencana Kegiatan) tetap memakai `DialogHeader`.
 
 ### Tabel

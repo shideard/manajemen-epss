@@ -6,6 +6,11 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsurePasswordIsCurrent;
+use App\Models\ErrorLog;
+use App\Models\User;
+use App\Enums\UserRole;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,4 +34,27 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->report(function (Throwable $exception): void {
+            try {
+                $error = ErrorLog::capture($exception);
+                $admins = User::query()
+                    ->where('role', UserRole::SUPER_ADMIN_BIDANG->value)
+                    ->where('status_aktif', true)
+                    ->whereNotNull('email')
+                    ->pluck('email');
+
+                foreach ($admins as $email) {
+                    Mail::raw(
+                        "Severity: {$error->severity}\nException: {$error->exception_class}\nPesan: {$error->message}\nLokasi: {$error->location}\nWaktu: {$error->created_at}",
+                        fn ($message) => $message->to($email)->subject("[EPSS] Error aplikasi ({$error->severity})"),
+                    );
+                }
+            } catch (Throwable $reportingFailure) {
+                Log::error('Gagal menyimpan atau mengirim notifikasi error aplikasi.', [
+                    'exception' => $exception::class,
+                    'reporting_failure' => $reportingFailure::class,
+                ]);
+            }
+        });
     })->create();

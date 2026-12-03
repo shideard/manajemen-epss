@@ -131,7 +131,7 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
                           {/* Badge rata kanan tepat sebelum tombol buka, jadi sejajar di semua indikator.
                               Di mobile keduanya turun ke bawah teks: badge di kiri, tombol buka tetap di kanan */}
                           <div className="flex shrink-0 items-center justify-between gap-4">
-                            <Badge tone={semuaValid ? 'green' : 'blue'} className="text-small">
+                            <Badge tone={daftar.length === 0 ? 'grey' : semuaValid ? 'green' : 'blue'} className="text-small">
                               {valid.length} dari {daftar.length} Kegiatan Terverifikasi
                             </Badge>
                             <Toggle open={terbuka} onClick={() => setIndikatorTerbuka((s) => toggleSet(s, i.id))} label={`Indikator ${i.nomor}`} icon={arrowDark} />

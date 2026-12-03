@@ -5,6 +5,7 @@ dist/
 # Folder bahan referensi lokal & model
 referensi/
 /.env.minio
+/.env.minio.community
 /minio.license
 .playwright-cli/
 /laporan-magang/

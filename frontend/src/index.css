@@ -100,6 +100,9 @@
   --animate-drop: drop 280ms var(--ease-out-quint) backwards;
   --animate-settle: settle 2400ms var(--ease-out-quint) backwards;
   --animate-slide-in: slide-in 320ms var(--ease-out-quint) backwards;
+  /* Kilau kerangka muat dan bilah muat tanpa persentase */
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-muat: muat 1.4s var(--ease-out-quint) infinite;
 
   @keyframes rise {
     from {
@@ -136,6 +139,22 @@
       scale: 1.08;
     }
   }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  @keyframes muat {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
   @keyframes fade {
     from {
       opacity: 0;
@@ -153,6 +172,24 @@
 
 /* Di layer base supaya class utility (animate-*, scale-*, transition-*) tetap bisa menimpa */
 @layer base {
+  /* Ruang scrollbar selalu dipesan: halaman pendek dan panjang sama lebar, topbar tidak bergeser */
+  html {
+    scrollbar-gutter: stable;
+  }
+  /* Pop-up terbuka → halaman di belakangnya tidak ikut tergulir (isi pop-up tetap bisa digulir sendiri) */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* Cincin fokus keyboard; di atas permukaan gelap jadi lime supaya tetap terlihat (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 2px solid var(--color-grey-500);
+    outline-offset: 2px;
+  }
+  :where(.bg-grey-500, .bg-grey-300, #sidebar) :focus-visible {
+    outline-color: var(--color-lime-300);
+  }
+
   /* Default teks halaman = text-body, warna teks utama, line-height Figma */
   body {
     font-size: var(--text-body);

@@ -1,0 +1,19 @@
+[Unit]
+Description=Encrypted PostgreSQL backup for Manajemen EPSS
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=epss-backup
+Group=epss-backup
+Environment=BACKUP_ENV_FILE=/etc/epss/db-backup.env
+ExecStart=/opt/epss/scripts/backup-epss-postgres.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/tmp /run/lock

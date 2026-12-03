@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
-import { Building2, CalendarDays, Clock3, File, FileImage, FileSpreadsheet, FileText, FileType, UserRound } from 'lucide-react'
-import { Link, Navigate, useLocation, useOutletContext, useParams } from 'react-router-dom'
+import { Building2, CalendarDays, Clock3, File, FilePenLine, FileImage, FileSpreadsheet, FileText, FileType, UserRound } from 'lucide-react'
+import { Link, useLocation, useOutletContext, useParams } from 'react-router-dom'
+import { TidakTersedia } from '../../components/HalamanGalat'
 import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../../lib/store'
 import { ajuanBerkas, buktiKey, formatTanggal, kelompokOutput, LEVELS, metaBerkas } from '../../lib/epss'
 import { bukaBerkas } from '../../lib/api'
@@ -58,7 +59,8 @@ function BerkasBaris({ f, onLihat, onHapus, children }) {
 // Checklist satu indikator, hanya untuk level yang ditargetkan verifikator pada kegiatan ini.
 // Tiap centang langsung tersimpan sebagai draft, jadi tidak hilang saat pindah halaman
 // outputBelum = judul output yang ditargetkan untuk indikator ini tetapi belum ada berkasnya; semuanya wajib diunggah sebelum ajukan
-function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBerkas, outputBelum = [], readOnly, onSave }) {
+// onPerbaiki = gulir ke tempat unggah berkas indikator ini (tampil saat ajuan dikembalikan untuk perbaikan)
+function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBerkas, outputBelum = [], readOnly, onSave, onPerbaiki }) {
   const checked = bukti.checked ?? {}
   const [pedoman, setPedoman] = useState(false)
   const [error, setError] = useState('')
@@ -149,6 +151,12 @@ function IndikatorBukti({ bukti, indikator, level, levelTerverifikasi, jumlahBer
             <p role="status" className="text-small text-grey-200">
               Draf tersimpan otomatis.
             </p>
+            {bukti.status === 'perbaikan' && onPerbaiki && (
+              <button type="button" onClick={onPerbaiki} className={buttonClass('dangerOutline')}>
+                <FilePenLine size={18} aria-hidden="true" />
+                Perbaiki Bukti Dukung
+              </button>
+            )}
             <button type="button" onClick={ajukan} className={buttonClass()}>
               Ajukan Verifikasi
             </button>
@@ -187,8 +195,10 @@ function RepositoriDetail() {
   // null | { mode: 'unggah' } | { mode: 'atur', berkas }: modal pilih indikator untuk berkas umum
   const [modalIndikator, setModalIndikator] = useState(null)
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
+  // Id bagian unggah yang sedang disorot setelah tombol "Perbaiki Bukti Dukung" diklik
+  const [sorot, setSorot] = useState(null)
 
-  if (detail.error?.status === 404) return <Navigate to={daftarKegiatanPath} replace />
+  if (detail.error?.status === 404) return <TidakTersedia apa="Kegiatan" kembaliKe={daftarKegiatanPath} kembaliLabel="Kembali ke daftar kegiatan" />
   if (!detail.kegiatan || instrumenData.loading) return <Memuat dari={[detail, instrumenData]} bentuk="detail" />
   const k = detail.kegiatan
 
@@ -204,6 +214,26 @@ function RepositoriDetail() {
   const idApi = (kode) => k.indikator.find((i) => String(i.kode) === String(kode))?.id
   const namaIndikator = (id) => k.indikator.find((i) => i.id === id)
   const berkasUmum = files.filter((f) => !f.outputId)
+  // Ajuan yang dikembalikan verifikator, per id API indikator → catatannya
+  const perluPerbaikan = new Map(
+    tertaut.filter((b) => b.status === 'perbaikan').map((b) => [idApi(b.indikatorId), b.catatan]),
+  )
+  const grupOutput = k.output?.length ? kelompokOutput(k.output, k.indikator).filter((g) => g.output.length) : []
+  // Indikator yang punya output diperbaiki di kartu outputnya; selain itu lewat Dokumen Bukti Umum
+  const tujuanPerbaikan = (kode) => {
+    const id = idApi(kode)
+    return grupOutput.some((g) => g.indikator?.id === id) ? `unggah-indikator-${id}` : 'dokumen-bukti-umum'
+  }
+  function perbaiki(kode) {
+    const target = tujuanPerbaikan(kode)
+    const el = document.getElementById(target)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    el.focus({ preventScroll: true })
+    setSorot(target)
+    setTimeout(() => setSorot((s) => (s === target ? null : s)), 2500)
+  }
+  const kelasSorot = (id) => (sorot === id ? 'ring-4 ring-red-300 ring-offset-2' : '')
   const detailKegiatan = [
     [Building2, 'OPD', k.opd],
     [UserRound, 'PIC', k.pic],
@@ -316,11 +346,41 @@ function RepositoriDetail() {
                 {bolehEdit && <p className="text-grey-200">Unggah berkas pada output yang sesuai. Berkas otomatis tertaut ke indikator output tersebut.</p>}
               </div>
               {/* Satu kartu per indikator; indikator tanpa output tidak ditampilkan */}
-              {kelompokOutput(k.output, k.indikator).filter((g) => g.output.length).map(({ indikator: ind, output: milik }) => (
-                <div key={ind?.id ?? 'tanpa-indikator'} className="overflow-hidden rounded-md border border-grey-75 bg-white">
-                  <p className="bg-grey-500 px-6 py-4 font-semibold text-lime-300">
-                    {ind ? `Indikator ${ind.kode}: ${ind.nama}` : 'Output tanpa indikator'}
+              {grupOutput.map(({ indikator: ind, output: milik }) => {
+                const perbaikan = ind && perluPerbaikan.has(ind.id)
+                const catatan = ind && perluPerbaikan.get(ind.id)
+                return (
+                <div
+                  key={ind?.id ?? 'tanpa-indikator'}
+                  id={ind ? `unggah-indikator-${ind.id}` : undefined}
+                  tabIndex={-1}
+                  className={`scroll-mt-6 overflow-hidden rounded-md border bg-white transition-shadow duration-500 focus:outline-none ${perbaikan ? 'border-2 border-red-400' : 'border-grey-75'} ${ind ? kelasSorot(`unggah-indikator-${ind.id}`) : ''}`}
+                >
+                  <p className={`flex flex-wrap items-center justify-between gap-3 px-6 py-4 font-semibold ${perbaikan ? 'bg-red-400 text-white' : 'bg-grey-500 text-lime-300'}`}>
+                    <span>{ind ? `Indikator ${ind.kode}: ${ind.nama}` : 'Output tanpa indikator'}</span>
+                    {perbaikan && (
+                      <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-0.5 text-small text-red-400">
+                        <FilePenLine size={14} aria-hidden="true" />
+                        Perlu Perbaikan
+                      </span>
+                    )}
                   </p>
+                  {perbaikan && (
+                    <Notice tone="red" className="m-4 mb-0 text-small">
+                      {catatan ? (
+                        <>
+                          Catatan verifikator: {catatan}
+                          <br />
+                        </>
+                      ) : (
+                        <>
+                          Ajuan indikator ini dikembalikan verifikator.
+                          <br />
+                        </>
+                      )}
+                      Unggah ulang berkas yang sesuai, lalu ajukan kembali verifikasi.
+                    </Notice>
+                  )}
                   <ul>
                     {milik.map((o) => {
                       const Ikon = ikonJenis(o)
@@ -377,14 +437,19 @@ function RepositoriDetail() {
                     })}
                   </ul>
                 </div>
-              ))}
+                )
+              })}
               {bolehEdit && <input ref={fileInput} type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onChange={unggahUntukOutput} className="hidden" />}
               <FormError>{errorOutput}</FormError>
             </section>
           )}
 
           {/* Berkas di luar output: wajib dikaitkan ke satu, beberapa, atau semua indikator tertaut */}
-          <section className="flex w-full flex-col gap-4">
+          <section
+            id="dokumen-bukti-umum"
+            tabIndex={-1}
+            className={`flex w-full scroll-mt-6 flex-col gap-4 rounded-md transition-shadow duration-500 focus:outline-none ${kelasSorot('dokumen-bukti-umum')}`}
+          >
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <h3 className="text-h3">Dokumen Bukti Umum</h3>
@@ -397,6 +462,13 @@ function RepositoriDetail() {
                 </button>
               )}
             </div>
+            {/* Indikator perlu perbaikan yang tidak punya kartu output: diperbaiki lewat berkas umum */}
+            {[...perluPerbaikan].filter(([id]) => !grupOutput.some((g) => g.indikator?.id === id)).map(([id, catatan]) => (
+              <Notice key={id} tone="red" className="text-small">
+                <span className="font-semibold">Indikator {namaIndikator(id)?.kode ?? '?'} perlu perbaikan.</span>{' '}
+                {catatan ? `Catatan verifikator: ${catatan}` : ''} Unggah ulang berkas umum untuk indikator ini, lalu ajukan kembali verifikasi.
+              </Notice>
+            ))}
             <div className="rounded-md border border-grey-75 bg-white p-3">
               {berkasUmum.length === 0 ? (
                 <p className="py-6 text-center text-grey-200">
@@ -411,8 +483,13 @@ function RepositoriDetail() {
                           <Badge tone="red" className="px-3! py-0.5! text-small">Belum ditautkan, belum terlihat oleh verifikator</Badge>
                         ) : (
                           f.indikatorIds.map((id) => (
-                            <span key={id} className="rounded-full border border-grey-500 bg-lime-75 px-3 py-0.5 text-small">
+                            <span
+                              key={id}
+                              title={perluPerbaikan.has(id) ? 'Indikator ini perlu perbaikan' : undefined}
+                              className={`rounded-full border px-3 py-0.5 text-small ${perluPerbaikan.has(id) ? 'border-red-400 bg-red-50 text-red-500' : 'border-grey-500 bg-lime-75'}`}
+                            >
                               Indikator {namaIndikator(id)?.kode ?? '?'}
+                              {perluPerbaikan.has(id) && ' · perlu perbaikan'}
                             </span>
                           ))
                         )}
@@ -455,6 +532,7 @@ function RepositoriDetail() {
             .map((o) => o.judul)}
           readOnly={!bolehEdit}
           onSave={(perubahan) => simpanBukti(b.indikatorId, perubahan)}
+          onPerbaiki={() => perbaiki(b.indikatorId)}
         />
       ))}
 

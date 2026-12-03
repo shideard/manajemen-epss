@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Building2, CalendarDays, UserRound } from 'lucide-react'
-import { Navigate, useOutletContext, useParams } from 'react-router-dom'
+import { Building2, CalendarDays, CloudOff, UserRound } from 'lucide-react'
+import { useOutletContext, useParams } from 'react-router-dom'
+import { TidakTersedia } from '../../components/HalamanGalat'
 import KegiatanForm from './KegiatanForm'
 import RepositoriDetail from '../bukti/RepositoriDetail'
 import { bolehUbah, ROLES } from '../../config/menu'
@@ -8,7 +9,7 @@ import { buttonClass } from '../../components/classes'
 import editIcon from '../../assets/rencana/edit-2-fill.svg'
 import { usePeriode, useRencanaKegiatan } from '../../lib/store'
 import { formatTanggal, kelompokOutput, LEVELS, statusOf } from '../../lib/epss'
-import { Badge, ContohOutput, Memuat, PageHeader } from '../../components/ui'
+import { Badge, ContohOutput, KeadaanKosong, StatusKegiatan, Memuat, PageHeader } from '../../components/ui'
 
 function RencanaKegiatanDetailVerifikator() {
   const { kegiatanId } = useParams()
@@ -33,8 +34,19 @@ function RencanaKegiatanDetailVerifikator() {
   const k = detailLoading ? null : hasil.item
   const setK = (item) => setHasil({ id: kegiatanId, item })
   if ((!k && detailLoading) || muat.some((data) => data.loading)) return <Memuat dari={muat} bentuk="detail" />
-  if (k?.error) return <p role="alert" className="text-red-500">{k.error.message}</p>
-  if (!k) return <Navigate to="/rencana-kegiatan" replace />
+  // 4xx (id tidak dikenal/dihapus/bukan hak akses) = tidak tersedia; selain itu galat server/jaringan yang bisa dicoba lagi
+  if (k?.error && !(k.error.status >= 400 && k.error.status < 500))
+    return (
+      <KeadaanKosong
+        role="alert"
+        Ikon={CloudOff}
+        nada="merah"
+        judul="Detail kegiatan gagal dimuat"
+        pesan={k.error.message}
+        aksi={{ label: 'Coba lagi', onClick: () => window.location.reload() }}
+      />
+    )
+  if (!k || k.error) return <TidakTersedia apa="Rencana Kegiatan" kembaliKe="/rencana-kegiatan" kembaliLabel="Kembali ke Rencana Kegiatan" />
 
   const indikator = k.indikator ?? []
   const bolehEdit = bolehUbah(user, 'kelolaRencana', aktif)
@@ -63,8 +75,9 @@ function RencanaKegiatanDetailVerifikator() {
           <div className="flex w-full flex-col items-center gap-4">
             <span className="rounded-md border border-grey-500 px-5 py-1">Rencana Kegiatan</span>
             <h2 className="text-center text-h2">{k.nama}</h2>
-            <div className="rounded-full bg-lime-300 px-3 py-1 text-small font-medium">{statusOf(k)}</div>
-            {k.deskripsi && <p className="max-w-3xl text-center text-grey-200">{k.deskripsi}</p>}
+            <StatusKegiatan status={statusOf(k)} />
+            {/* Paragraf rata kiri (lebih mudah dibaca dari rata tengah), lebar baris dibatasi */}
+            {k.deskripsi && <p className="w-full max-w-prose leading-normal whitespace-pre-line text-grey-200">{k.deskripsi}</p>}
             <hr className="w-full border-grey-50" />
             {/* Jadwal memakai dua kolom supaya rentang tanggalnya muat satu baris */}
             <dl className="grid w-full max-w-4xl grid-cols-1 gap-4 text-center sm:grid-cols-4">
@@ -89,7 +102,7 @@ function RencanaKegiatanDetailVerifikator() {
           {!indikator.length && !k.output?.length && <p className="text-small text-grey-200">Belum ada indikator yang dipetakan ke kegiatan ini.</p>}
           {kelompokOutput(k.output ?? [], indikator).map(({ indikator: item, output: milik }) => (
             <div key={item?.id ?? 'tanpa-indikator'} className="overflow-hidden rounded-md border border-grey-75">
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-grey2-75 px-5 py-3 text-small">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-grey-400 px-5 py-3 text-small text-white">
                 {item ? (
                   <>
                     <span className="font-medium">Indikator {item.kode}: {item.nama}</span>
@@ -100,7 +113,7 @@ function RencanaKegiatanDetailVerifikator() {
               {milik.length ? (
                 <ul className="flex flex-col gap-2 px-5 py-4">
                   {milik.map((output) => (
-                    <li key={output.id} className="flex min-h-11 flex-col justify-center rounded-md bg-lime-300 px-5 py-2">
+                    <li key={output.id} className="flex min-h-11 flex-col justify-center rounded-md bg-lime-100 px-5 py-2">
                       <span>{output.judul}{output.jenis && <span className="text-small"> ({output.jenis})</span>}</span>
                       {item && output.indikatorIds.length > 1 && (
                         <span className="text-small text-grey-200">

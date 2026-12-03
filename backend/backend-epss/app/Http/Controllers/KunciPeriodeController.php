@@ -19,9 +19,11 @@ class KunciPeriodeController extends Controller
 
         $actorId = $request->user()->id;
 
+        $statusSebelum = null;
         $periodeTerkunci = DB::transaction(function () use (
             $periode,
-            $actorId
+            $actorId,
+            &$statusSebelum,
         ): PeriodeEvaluasi {
             $lockedPeriode = PeriodeEvaluasi::query()
                 ->lockForUpdate()
@@ -33,6 +35,7 @@ class KunciPeriodeController extends Controller
                 'Hanya periode AKTIF yang dapat dikunci.'
             );
 
+            $statusSebelum = $lockedPeriode->status->value;
             $lockedPeriode->status = StatusPeriode::TERKUNCI;
             $lockedPeriode->closed_by = $actorId;
             $lockedPeriode->closed_at = now();
@@ -40,6 +43,15 @@ class KunciPeriodeController extends Controller
 
             return $lockedPeriode;
         });
+
+        $request->attributes->set('audit_context', [
+            'before' => ['status' => $statusSebelum],
+            'after' => [
+                'status' => $periodeTerkunci->status->value,
+                'closed_by' => $periodeTerkunci->closed_by,
+                'closed_at' => $periodeTerkunci->closed_at?->toISOString(),
+            ],
+        ]);
 
         return new PeriodeEvaluasiResource(
             $periodeTerkunci->refresh()
