@@ -204,16 +204,29 @@ class DokumenBuktiController extends Controller
                     ),
                 ]);
 
-                // Dari output: tertaut ke semua indikator output itu (kosong bila output tanpa indikator); selain itu indikator pilihan
                 $outputId = $request->validated('output_id');
-                $indikatorIds = $outputId
-                    ? $rencanaKegiatan->outputDiharapkan()->findOrFail($outputId)->indikator()->pluck('indikator_epss.id')->all()
-                    : $request->validated('indikator_ids', []);
-                $this->pastikanIndikatorTerbuka(
-                    $rencanaKegiatan,
-                    $indikatorIds,
-                    'Indikator dengan ajuan yang menunggu verifikasi atau sudah terverifikasi tidak dapat ditambah berkas.'
-                );
+                if ($outputId) {
+                    // Dari output: tertaut ke indikator output yang masih terbuka. Indikator yang menunggu/terverifikasi dilewati
+                    // supaya bukti yang sudah dinilai tidak berubah, sementara indikator yang perlu perbaikan tetap bisa diberi berkas baru.
+                    $indikatorOutput = $rencanaKegiatan->outputDiharapkan()->findOrFail($outputId)
+                        ->indikator()->pluck('indikator_epss.id')->all();
+                    $indikatorIds = array_values(array_diff(
+                        $indikatorOutput,
+                        $this->indikatorTerkunci($rencanaKegiatan, $indikatorOutput)
+                    ));
+                    abort_if(
+                        $indikatorOutput !== [] && $indikatorIds === [],
+                        409,
+                        'Semua indikator output ini sedang menunggu verifikasi atau sudah terverifikasi, berkas tidak dapat ditambah.'
+                    );
+                } else {
+                    $indikatorIds = $request->validated('indikator_ids', []);
+                    $this->pastikanIndikatorTerbuka(
+                        $rencanaKegiatan,
+                        $indikatorIds,
+                        'Indikator dengan ajuan yang menunggu verifikasi atau sudah terverifikasi tidak dapat ditambah berkas.'
+                    );
+                }
                 $document->output_id = $outputId;
                 $rencanaKegiatan->dokumenBukti()->save($document);
                 $document->indikator()->sync($indikatorIds);
@@ -311,7 +324,16 @@ class DokumenBuktiController extends Controller
         $tersimpan = DB::transaction(function () use ($rencanaKegiatan, $dokumenBukti, $indikatorIds): array {
             $document = $rencanaKegiatan->dokumenBukti()->lockForUpdate()->findOrFail($dokumenBukti->id);
             abort_unless($document->is_current, 409, 'Hanya berkas versi terbaru yang dapat diatur indikatornya.');
-            abort_if($document->output_id !== null, 409, 'Indikator berkas dari output mengikuti indikator output tersebut.');
+            // Berkas output boleh dilepas dari sebagian indikator output-nya (mis. ditolak untuk satu indikator
+            // tapi diterima di indikator lain), namun tidak boleh ditautkan ke indikator di luar output itu
+            if ($document->output_id !== null) {
+                $indikatorOutput = $document->output()->firstOrFail()->indikator()->pluck('indikator_epss.id')->all();
+                abort_if(
+                    array_diff($indikatorIds, $indikatorOutput) !== [],
+                    422,
+                    'Berkas output hanya dapat ditautkan ke indikator output tersebut.'
+                );
+            }
 
             $saatIni = $document->indikator()->pluck('indikator_epss.id')->all();
             $berubah = array_merge(array_diff($saatIni, $indikatorIds), array_diff($indikatorIds, $saatIni));
@@ -359,14 +381,17 @@ class DokumenBuktiController extends Controller
     // Bukti untuk ajuan yang sedang/sudah diverifikasi tidak boleh berubah (sama dengan aturan pemetaan indikator)
     private function pastikanIndikatorTerbuka(RencanaKegiatan $kegiatan, array $indikatorIds, string $pesan): void
     {
-        abort_if(
-            $indikatorIds !== [] && $kegiatan->ajuanBukti()
-                ->whereIn('indikator_id', $indikatorIds)
-                ->whereIn('status', [StatusAjuanBukti::MENUNGGU->value, StatusAjuanBukti::TERVERIFIKASI->value])
-                ->exists(),
-            409,
-            $pesan
-        );
+        abort_if($this->indikatorTerkunci($kegiatan, $indikatorIds) !== [], 409, $pesan);
+    }
+
+    // Indikator (dari daftar yang diberikan) yang ajuannya sedang menunggu verifikasi atau sudah terverifikasi
+    private function indikatorTerkunci(RencanaKegiatan $kegiatan, array $indikatorIds): array
+    {
+        return $indikatorIds === [] ? [] : $kegiatan->ajuanBukti()
+            ->whereIn('indikator_id', $indikatorIds)
+            ->whereIn('status', [StatusAjuanBukti::MENUNGGU->value, StatusAjuanBukti::TERVERIFIKASI->value])
+            ->pluck('indikator_id')
+            ->all();
     }
 
     // Hanya ajuan indikator yang didukung berkas ini yang menghalangi; berkas umum tanpa indikator selalu boleh dihapus

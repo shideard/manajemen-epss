@@ -669,4 +669,153 @@ class AjuanBuktiTest extends TestCase
             ->putJson($this->updateUrl($s), ['checklist' => self::CHECKLIST, 'ajukan' => true])
             ->assertSuccessful();
     }
+
+    // Indikator tambahan yang dipetakan ke kegiatan skenario
+    private function indikatorTambahan(array $s, string $kode): IndikatorEPSS
+    {
+        $indikator = IndikatorEPSS::create([
+            'aspek_id' => $s['indikator']->aspek_id,
+            'kode' => $kode,
+            'nama' => "Indikator {$kode}",
+            'deskripsi' => 'Indikator tambahan pengujian.',
+            'bobot' => '10.0000',
+        ]);
+        KegiatanIndikator::create([
+            'kegiatan_id' => $s['kegiatan']->id,
+            'indikator_id' => $indikator->id,
+            'level' => 3,
+            'created_by' => $s['verifikator']->id,
+        ]);
+
+        return $indikator;
+    }
+
+    // Satu output untuk dua indikator; berkas output yang sama diterima di indikator A tapi perlu perbaikan di B
+    private function denganOutputDiterimaDanDitolak(array $s): array
+    {
+        $ditolak = $this->indikatorTambahan($s, '2');
+        $output = $s['kegiatan']->outputDiharapkan()->create(['judul' => 'Laporan Survei', 'urutan' => 0]);
+        $output->indikator()->sync([$s['indikator']->id, $ditolak->id]);
+
+        $lama = DokumenBukti::firstOrFail();
+        $lama->forceFill(['output_id' => $output->id])->save();
+        $lama->indikator()->sync([$s['indikator']->id, $ditolak->id]);
+
+        AjuanBukti::forceCreate([
+            'kegiatan_id' => $s['kegiatan']->id,
+            'indikator_id' => $s['indikator']->id,
+            'status' => StatusAjuanBukti::TERVERIFIKASI,
+            'checklist' => self::CHECKLIST,
+            'level' => 3,
+        ]);
+        $ajuanDitolak = AjuanBukti::forceCreate([
+            'kegiatan_id' => $s['kegiatan']->id,
+            'indikator_id' => $ditolak->id,
+            'status' => StatusAjuanBukti::PERBAIKAN,
+            'checklist' => [],
+            'catatan' => 'Berkas tidak sesuai untuk indikator ini.',
+        ]);
+
+        return [$ditolak, $output, $lama, $ajuanDitolak];
+    }
+
+    private function indikatorBerkas(DokumenBukti $dokumen): array
+    {
+        return $dokumen->indikator()->pluck('indikator_epss.id')->sort()->values()->all();
+    }
+
+    private function unggahKeOutput(array $s, string $outputId): \Illuminate\Testing\TestResponse
+    {
+        return $this->sebagai($s['pic'], 'web')->post('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti', [
+            'file' => UploadedFile::fake()->create('revisi.pdf', 100, 'application/pdf'),
+            'evidence_date' => today()->toDateString(),
+            'output_id' => $outputId,
+        ], ['Accept' => 'application/json']);
+    }
+
+    public function test_output_upload_only_links_indicators_that_are_still_open(): void
+    {
+        Storage::fake();
+        $s = $this->createScenario();
+        [$ditolak, $output, $lama] = $this->denganOutputDiterimaDanDitolak($s);
+
+        $baru = $this->unggahKeOutput($s, $output->id)
+            ->assertCreated()
+            ->assertJsonPath('data.output_id', $output->id)
+            ->assertJsonPath('data.indikator_ids', [$ditolak->id])
+            ->json('data.id');
+
+        // Bukti indikator yang sudah terverifikasi tidak berubah
+        $this->assertSame([$ditolak->id], $this->indikatorBerkas(DokumenBukti::findOrFail($baru)));
+        $this->assertEqualsCanonicalizing([$s['indikator']->id, $ditolak->id], $this->indikatorBerkas($lama));
+    }
+
+    public function test_output_upload_is_rejected_when_every_output_indicator_is_locked(): void
+    {
+        Storage::fake();
+        $s = $this->createScenario();
+        [, $output, , $ajuanDitolak] = $this->denganOutputDiterimaDanDitolak($s);
+        $ajuanDitolak->forceFill(['status' => StatusAjuanBukti::MENUNGGU])->save();
+
+        $this->unggahKeOutput($s, $output->id)->assertStatus(409);
+        $this->assertSame(1, DokumenBukti::count());
+    }
+
+    public function test_output_file_can_be_unlinked_from_the_rejected_indicator_only(): void
+    {
+        $s = $this->createScenario();
+        [$ditolak, , $lama] = $this->denganOutputDiterimaDanDitolak($s);
+        $luarOutput = $this->indikatorTambahan($s, '3');
+        $url = '/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti/' . $lama->id . '/indikator';
+
+        // Melepas indikator yang sudah terverifikasi tetap ditolak
+        $this->sebagai($s['pic'], 'web')
+            ->putJson($url, ['indikator_ids' => [$ditolak->id]])
+            ->assertStatus(409);
+        // Indikator di luar output tidak boleh ditautkan ke berkas output
+        $this->putJson($url, ['indikator_ids' => [$s['indikator']->id, $ditolak->id, $luarOutput->id]])
+            ->assertStatus(422);
+
+        $this->putJson($url, ['indikator_ids' => [$s['indikator']->id]])
+            ->assertOk()
+            ->assertJsonPath('data.indikator_ids', [$s['indikator']->id]);
+        $this->assertSame([$s['indikator']->id], $this->indikatorBerkas($lama));
+
+        // Bisa ditautkan kembali selama indikatornya masih terbuka
+        $this->putJson($url, ['indikator_ids' => [$s['indikator']->id, $ditolak->id]])->assertOk();
+        $this->assertEqualsCanonicalizing([$s['indikator']->id, $ditolak->id], $this->indikatorBerkas($lama));
+    }
+
+    public function test_resyncing_outputs_keeps_per_file_indicator_links(): void
+    {
+        Storage::fake();
+        $s = $this->createScenario();
+        [$ditolak, $output, $lama] = $this->denganOutputDiterimaDanDitolak($s);
+        $baru = DokumenBukti::findOrFail($this->unggahKeOutput($s, $output->id)->assertCreated()->json('data.id'));
+        $this->sebagai($s['pic'], 'web')
+            ->putJson('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti/' . $lama->id . '/indikator', [
+                'indikator_ids' => [$s['indikator']->id],
+            ])
+            ->assertOk();
+
+        $tambahan = $this->indikatorTambahan($s, '3');
+        $sync = fn (array $indikatorIds) => $this->sebagai($s['verifikator'], 'web')
+            ->putJson('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/output-diharapkan', [
+                'output' => [['id' => $output->id, 'judul' => 'Laporan Survei', 'indikator_ids' => $indikatorIds]],
+            ]);
+
+        // Indikator output tidak berubah: pengecualian per berkas tetap
+        $sync([$s['indikator']->id, $ditolak->id])->assertOk();
+        $this->assertSame([$s['indikator']->id], $this->indikatorBerkas($lama));
+        $this->assertSame([$ditolak->id], $this->indikatorBerkas($baru));
+
+        // Indikator baru di output ikut ditautkan ke semua berkas output, dan dilepas lagi bila dikeluarkan
+        $sync([$s['indikator']->id, $ditolak->id, $tambahan->id])->assertOk();
+        $this->assertEqualsCanonicalizing([$s['indikator']->id, $tambahan->id], $this->indikatorBerkas($lama));
+        $this->assertEqualsCanonicalizing([$ditolak->id, $tambahan->id], $this->indikatorBerkas($baru));
+
+        $sync([$s['indikator']->id, $ditolak->id])->assertOk();
+        $this->assertSame([$s['indikator']->id], $this->indikatorBerkas($lama));
+        $this->assertSame([$ditolak->id], $this->indikatorBerkas($baru));
+    }
 }

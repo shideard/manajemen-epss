@@ -50,13 +50,16 @@ class SyncRencanaKegiatanOutputController extends Controller
                     'contoh_nama' => $contohNama,
                     'urutan' => $urutan,
                 ])->save();
-                $indikatorIds = $output['indikator_ids'] ?? [];
+                $indikatorIds = array_values(array_unique($output['indikator_ids'] ?? []));
+                $saatIni = $baris->indikator()->pluck('indikator_epss.id')->all();
+                $dilepas = array_values(array_diff($saatIni, $indikatorIds));
+                $ditambah = array_values(array_diff($indikatorIds, $saatIni));
+                $dokumenIds = DokumenBukti::query()->where('output_id', $baris->id)->pluck('id');
 
                 // Berkas output ikut indikatornya, jadi tautan berkas untuk ajuan yang sedang/sudah diverifikasi tidak boleh berubah
                 // (aturan yang sama dengan DokumenBuktiController::aturIndikator)
-                if ($baris->exists && $baris->dokumen()->exists()) {
-                    $saatIni = $baris->indikator()->pluck('indikator_epss.id')->all();
-                    $berubah = array_merge(array_diff($saatIni, $indikatorIds), array_diff($indikatorIds, $saatIni));
+                if ($dokumenIds->isNotEmpty()) {
+                    $berubah = array_merge($dilepas, $ditambah);
                     abort_if(
                         $berubah !== [] && $rencanaKegiatan->ajuanBukti()
                             ->whereIn('indikator_id', $berubah)
@@ -68,13 +71,18 @@ class SyncRencanaKegiatanOutputController extends Controller
                 }
 
                 $baris->indikator()->sync($indikatorIds);
-                // Berkas yang diunggah untuk output ini (semua versi) mengikuti indikator output-nya:
-                // satu delete + satu insert ke pivot, bukan sync() per berkas
-                $dokumenIds = DokumenBukti::query()->where('output_id', $baris->id)->pluck('id');
-                if ($dokumenIds->isNotEmpty()) {
-                    DB::table('dokumen_bukti_indikator')->whereIn('dokumen_id', $dokumenIds)->delete();
-                    DB::table('dokumen_bukti_indikator')->insert(
-                        $dokumenIds->crossJoin(array_values(array_unique($indikatorIds)))
+                // Berkas output (semua versi) hanya diubah untuk indikator yang ditambah/dilepas dari output.
+                // Tautan per berkas yang lain dibiarkan: berkas bisa saja sengaja tidak ditautkan ke sebagian
+                // indikator output (diunggah saat indikator itu terkunci, atau dilepas karena ditolak di indikator itu).
+                if ($dokumenIds->isNotEmpty() && $dilepas !== []) {
+                    DB::table('dokumen_bukti_indikator')
+                        ->whereIn('dokumen_id', $dokumenIds)
+                        ->whereIn('indikator_id', $dilepas)
+                        ->delete();
+                }
+                if ($dokumenIds->isNotEmpty() && $ditambah !== []) {
+                    DB::table('dokumen_bukti_indikator')->insertOrIgnore(
+                        $dokumenIds->crossJoin($ditambah)
                             ->map(fn (array $pasangan): array => ['dokumen_id' => $pasangan[0], 'indikator_id' => $pasangan[1]])
                             ->all()
                     );
