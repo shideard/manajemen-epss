@@ -220,6 +220,16 @@ function Sidebar({ user, onLogout, ringkas: tetapRingkas, open, onClose }) {
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute bottom-full mb-2 flex w-full origin-bottom flex-col gap-1 rounded-sm bg-grey-300 p-1 shadow-lg"
               >
+                {/* Kembali ke Pilih Periode: ganti periode atau buka Layanan Lain (superadmin tidak punya halaman ini) */}
+                {[ROLES.OPERATOR, ROLES.VERIFIKATOR].includes(user.role) && (
+                  <NavLink
+                    to="/pilih-periode"
+                    onClick={() => { setMenuOpen(false); onClose() }}
+                    className="rounded-sm px-3.5 py-3 text-left text-small font-semibold text-grey-50 hover:bg-grey-75/50 hover:text-white"
+                  >
+                    Pilih Periode
+                  </NavLink>
+                )}
                 {[ROLES.OPERATOR, ROLES.VERIFIKATOR].includes(user.role) && (
                   <NavLink
                     to="/ganti-password"
