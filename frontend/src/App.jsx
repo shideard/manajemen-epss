@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import { TidakDitemukan } from './components/HalamanGalat'
 import { BannerLuring } from './components/ui'
@@ -28,6 +28,7 @@ import RepositoriDetail from './pages/bukti/RepositoriDetail'
 import ArsipBukti from './pages/bukti/ArsipBukti'
 import VerifikasiBukti from './pages/bukti/VerifikasiBukti'
 import VerifikasiDetail from './pages/bukti/VerifikasiDetail'
+import PelaporanMetadata from './pages/pelaporan-metadata/PelaporanMetadata'
 
 function App() {
   return (
@@ -41,6 +42,8 @@ function App() {
         <Route path="/verifikasi-email" element={<VerifikasiEmail />} />
         <Route element={<AppLayout bare />}>
           <Route path="/pilih-periode" element={<PilihPeriode />} />
+          {/* Layanan terpisah dari EPSS: dibuka dari Pilih Periode, tanpa sidebar EPSS */}
+          <Route path="/pelaporan-metadata" element={<PelaporanMetadata />} />
         </Route>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />

@@ -2,6 +2,8 @@
 node_modules/
 dist/
 .claude/logs/
+# Folder bahan referensi lokal & model
+referensi/
 /.env.minio
 /.env.minio.community
 /minio.license
