@@ -48,6 +48,9 @@ const AKTIVITAS = {
   rencana_kegiatan_dokumen_bukti_unlink: 'Lepas kaitan berkas',
   ajuan_bukti_verify: 'Verifikasi bukti dukung',
   ajuan_bukti_revoke: 'Cabut verifikasi',
+  versi_instrumen_store: 'Tambah versi instrumen',
+  versi_instrumen_update: 'Ubah data versi instrumen',
+  versi_instrumen_indikator_update: 'Ubah isi indikator instrumen',
 }
 
 const DATA = {
@@ -58,6 +61,7 @@ const DATA = {
   PeriodeEvaluasi: 'Periode',
   User: 'Pengguna',
   IndikatorEPSS: 'Indikator',
+  VersiInstrumenEPSS: 'Versi instrumen',
   Opd: 'OPD',
 }
 

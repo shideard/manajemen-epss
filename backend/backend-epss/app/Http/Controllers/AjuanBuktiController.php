@@ -56,13 +56,15 @@ class AjuanBuktiController extends Controller
         $validated = $request->validated();
         $actorId = $request->user()->id;
         $this->pastikanHanyaLevelTarget($validated['checklist'], $level);
+        $stateSebelum = [];
 
         $ajuan = DB::transaction(function () use (
             $rencanaKegiatan,
             $indikator,
             $validated,
             $level,
-            $actorId
+            $actorId,
+            &$stateSebelum,
         ): AjuanBukti {
             $ajuan = AjuanBukti::query()
                 ->lockForUpdate()
@@ -80,6 +82,7 @@ class AjuanBuktiController extends Controller
                 'Ajuan yang menunggu verifikasi atau sudah terverifikasi tidak dapat diubah.'
             );
 
+            $stateSebelum = $this->stateAudit($ajuan);
             $ajuan->checklist = $validated['checklist'];
 
             if ($validated['ajukan']) {
@@ -115,6 +118,11 @@ class AjuanBuktiController extends Controller
             return $ajuan;
         });
 
+        $request->attributes->set('audit_context', [
+            'before' => $stateSebelum,
+            'after' => $this->stateAudit($ajuan),
+        ]);
+
         return (new AjuanBuktiResource(
             $ajuan->refresh()->load(['indikator:id,kode', 'pengaju:id,name', 'verifikator:id,name'])
         ))->response();
@@ -134,12 +142,14 @@ class AjuanBuktiController extends Controller
 
         abort_if($level === null, 409, 'Indikator ini sudah tidak dipetakan ke kegiatannya.');
         $this->pastikanHanyaLevelTarget($validated['checklist'], $level);
+        $stateSebelum = [];
 
         $ajuan = DB::transaction(function () use (
             $ajuanBukti,
             $validated,
             $level,
-            $actorId
+            $actorId,
+            &$stateSebelum,
         ): AjuanBukti {
             $ajuan = AjuanBukti::query()
                 ->lockForUpdate()
@@ -151,6 +161,7 @@ class AjuanBuktiController extends Controller
                 'Hanya ajuan yang menunggu verifikasi yang dapat diputuskan.'
             );
 
+            $stateSebelum = $this->stateAudit($ajuan);
             $disetujui = $validated['keputusan'] === StatusAjuanBukti::TERVERIFIKASI->value;
 
             $ajuan->status = StatusAjuanBukti::from($validated['keputusan']);
@@ -164,6 +175,11 @@ class AjuanBuktiController extends Controller
             return $ajuan;
         });
 
+        $request->attributes->set('audit_context', [
+            'before' => $stateSebelum,
+            'after' => $this->stateAudit($ajuan),
+        ]);
+
         return (new AjuanBuktiResource(
             $ajuan->refresh()->load(['indikator:id,kode', 'pengaju:id,name', 'verifikator:id,name'])
         ))->response();
@@ -175,7 +191,8 @@ class AjuanBuktiController extends Controller
         Gate::forUser($request->user())->authorize('verify', $ajuanBukti);
         $catatan = trim($request->validate(['catatan' => ['required', 'string', 'max:2000']])['catatan']);
 
-        $ajuan = DB::transaction(function () use ($ajuanBukti, $catatan, $request): AjuanBukti {
+        $stateSebelum = [];
+        $ajuan = DB::transaction(function () use ($ajuanBukti, $catatan, $request, &$stateSebelum): AjuanBukti {
             $ajuan = AjuanBukti::query()->lockForUpdate()->findOrFail($ajuanBukti->id);
 
             abort_if(
@@ -184,6 +201,7 @@ class AjuanBuktiController extends Controller
                 'Hanya ajuan terverifikasi yang dapat dicabut.'
             );
 
+            $stateSebelum = $this->stateAudit($ajuan);
             // Checklist dipertahankan supaya operator tinggal memperbaiki bagian yang dicatat
             $ajuan->status = StatusAjuanBukti::PERBAIKAN;
             $ajuan->level = null;
@@ -194,6 +212,11 @@ class AjuanBuktiController extends Controller
 
             return $ajuan;
         });
+
+        $request->attributes->set('audit_context', [
+            'before' => $stateSebelum,
+            'after' => $this->stateAudit($ajuan),
+        ]);
 
         return (new AjuanBuktiResource(
             $ajuan->refresh()->load(['indikator:id,kode', 'pengaju:id,name', 'verifikator:id,name'])
@@ -208,5 +231,14 @@ class AjuanBuktiController extends Controller
             422,
             "Checklist hanya boleh diisi untuk Level {$level}."
         );
+    }
+
+    private function stateAudit(AjuanBukti $ajuan): array
+    {
+        return [
+            'status' => $ajuan->status->value,
+            'level' => $ajuan->level,
+            'checklist' => $ajuan->checklist ?? [],
+        ];
     }
 }

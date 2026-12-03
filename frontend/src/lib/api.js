@@ -17,10 +17,13 @@ async function send(path, method, body) {
 
 // Unduh berkas dari endpoint terlindungi (cookie sesi ikut terkirim) → Blob
 export async function unduh(path) {
-  const res = await fetch(path)
+  const res = await fetch(path).catch(() => {
+    throw Object.assign(new Error(PESAN_STATUS[0]), { status: 0 })
+  })
   if (!res.ok) {
     const data = await res.json().catch(() => null)
-    throw Object.assign(new Error(data?.message ?? 'Gagal mengunduh berkas.'), { status: res.status })
+    const pesan = data?.message && !PESAN_BAWAAN.test(data.message) ? data.message : PESAN_STATUS[res.status]
+    throw Object.assign(new Error(pesan ?? 'Gagal mengunduh berkas.'), { status: res.status })
   }
   return res.blob()
 }
@@ -40,22 +43,53 @@ export async function unduhBerkas(path, nama) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-export async function api(path, { method = 'GET', body } = {}) {
-  if (method !== 'GET' && !xsrfToken()) await fetch('/sanctum/csrf-cookie')
+// Galat yang berlaku untuk seluruh aplikasi (sesi habis, pemeliharaan) diumumkan ke pendengar (AppLayout),
+// selain tetap dilempar ke pemanggilnya seperti biasa
+const pendengarGalat = new Set()
+export function dengarGalatApi(dengar) {
+  pendengarGalat.add(dengar)
+  return () => pendengarGalat.delete(dengar)
+}
 
-  let res = await send(path, method, body)
+// Pesan bawaan Laravel/browser (Inggris, tidak menjelaskan apa-apa) diganti pesan per status.
+// Pesan lain dari backend (validasi, aturan bisnis) tetap dipakai apa adanya.
+const PESAN_BAWAAN = /^(Unauthenticated.|This action is unauthorized.|Forbidden|Service Unavailable|Server Error|Not Found)$/
+export const PESAN_STATUS = {
+  0: 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda, lalu coba lagi.',
+  401: 'Sesi Anda sudah berakhir. Silakan masuk kembali.',
+  403: 'Anda tidak memiliki akses untuk membuka atau mengubah data ini.',
+  404: 'Data yang diminta tidak ditemukan.',
+  500: 'Terjadi kesalahan di server. Coba lagi beberapa saat lagi.',
+  503: 'Sistem sedang dalam pemeliharaan. Coba lagi beberapa saat lagi.',
+}
+
+// fetch hanya gagal (TypeError "Failed to fetch") saat jaringan putus / server tidak bisa dihubungi: status 0
+async function kirim(path, method, body) {
+  try {
+    return await send(path, method, body)
+  } catch {
+    throw Object.assign(new Error(PESAN_STATUS[0]), { status: 0 })
+  }
+}
+
+export async function api(path, { method = 'GET', body } = {}) {
+  if (method !== 'GET' && !xsrfToken()) await fetch('/sanctum/csrf-cookie').catch(() => {})
+
+  let res = await kirim(path, method, body)
   // 419 = token CSRF kedaluwarsa; ambil token baru lalu coba sekali lagi
   if (res.status === 419) {
-    await fetch('/sanctum/csrf-cookie')
-    res = await send(path, method, body)
+    await fetch('/sanctum/csrf-cookie').catch(() => {})
+    res = await kirim(path, method, body)
   }
 
   const data = res.status === 204 ? null : await res.json().catch(() => null)
   if (!res.ok) {
     const fieldMessage = data?.errors && Object.values(data.errors).flat()[0]
-    const error = new Error(fieldMessage ?? data?.message ?? 'Terjadi kesalahan, coba lagi.')
+    const pesanBackend = data?.message && !PESAN_BAWAAN.test(data.message) ? data.message : null
+    const error = new Error(fieldMessage ?? pesanBackend ?? PESAN_STATUS[res.status] ?? 'Terjadi kesalahan, coba lagi.')
     error.status = res.status
     error.errors = data?.errors
+    if ([401, 503].includes(res.status)) pendengarGalat.forEach((dengar) => dengar(error))
     throw error
   }
   return data

@@ -387,6 +387,12 @@ export function geserHari(iso, hari) {
 
 export const selisihHari = (dari, sampai) => Math.round((new Date(`${sampai}T00:00:00`) - new Date(`${dari}T00:00:00`)) / 86400000)
 
+// Hari menuju mulai kegiatan, hanya untuk yang mulai dalam 1–7 hari ke depan; selain itu null
+export function akanMulaiDalam(kegiatan, today = toISODate(new Date())) {
+  const hari = selisihHari(today, kegiatan.mulai)
+  return hari >= 1 && hari <= 7 ? hari : null
+}
+
 // Pengingat H-n sebelum kegiatan mulai; tampil sejak tanggal pengingat sampai kegiatan selesai.
 // Per kegiatan hanya pengingat terbaru yang tampil (H-1 menggantikan H-7, dan muncul lagi sebagai belum dibaca)
 export function notifikasi(kegiatan, hariPengingat, today) {
@@ -464,6 +470,8 @@ export function validasiPeriode(form, periodeLain = []) {
       tahun_selesai: Number(form.tahun2),
       versi_instrumen_id: form.versi_instrumen_id,
       target_ips: Number(form.target),
+      // Opsional (modal Tambah): kegiatan periode ini disalin dari periode lain
+      ...(form.salin_kegiatan_dari && { salin_kegiatan_dari: form.salin_kegiatan_dari }),
     },
   }
 }

@@ -44,6 +44,12 @@ class StorePeriodeEvaluasiRequest extends FormRequest
                 'between:0,5',
                 'decimal:0,2',
             ],
+            // Opsional: rencana kegiatan periode ini disalin dari periode lain
+            'salin_kegiatan_dari' => [
+                'nullable',
+                'uuid',
+                Rule::exists('periode_evaluasi', 'id'),
+            ],
             'status' => ['missing'],
             'closed_by' => ['missing'],
             'closed_at' => ['missing'],

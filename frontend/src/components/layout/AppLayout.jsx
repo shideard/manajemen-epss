@@ -6,8 +6,9 @@ import Topbar from './Topbar'
 import { menuPathsForRole, ROLES } from '../../config/menu'
 import { useAuth } from '../../lib/store'
 import { wajibGantiPassword } from '../../lib/epss'
-import { HakCipta, Memuat } from '../ui'
-import { BatasGalat } from '../HalamanGalat'
+import { HakCipta, Memuat, Toaster } from '../ui'
+import { AksesDitolak, BatasGalat, Pemeliharaan, SesiBerakhir } from '../HalamanGalat'
+import { dengarGalatApi } from '../../lib/api'
 import { useConfirm } from '../useConfirm'
 import { buttonClass } from '../classes'
 import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
@@ -15,6 +16,8 @@ import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
 // Halaman tanpa menu sidebar yang boleh dibuka semua role
 const COMMON_PATHS = ['/notifikasi', '/pilih-periode']
 const RINGKAS_KEY = 'epss.sidebar-ringkas'
+// Path yang dibuka aplikasi sendiri setelah login/ganti password/"/", bukan dipilih pengguna
+const TUJUAN_OTOMATIS = ['/dashboard', '/pilih-periode']
 
 // bare = tanpa sidebar & topbar (halaman Pilih Periode)
 function AppLayout({ bare = false }) {
@@ -31,6 +34,19 @@ function AppLayout({ bare = false }) {
     return () => window.removeEventListener('pageshow', cekSesiSaatKembali)
   }, [auth.refresh])
   const { user } = auth
+  // Galat yang berlaku untuk seluruh aplikasi dari API: sesi habis (401) → pop-up masuk kembali, pemeliharaan (503) → layar penuh.
+  // 401 saat belum ada user (cek sesi awal) bukan sesi yang habis, jadi diabaikan
+  const [sesiHabis, setSesiHabis] = useState(false)
+  const [pemeliharaan, setPemeliharaan] = useState(false)
+  const adaUser = Boolean(user)
+  useEffect(
+    () =>
+      dengarGalatApi((error) => {
+        if (error.status === 503) setPemeliharaan(true)
+        else if (error.status === 401 && adaUser) setSesiHabis(true)
+      }),
+    [adaUser],
+  )
   const [konfirmasi, dialogKonfirmasi] = useConfirm()
   const [menuMobile, setMenuMobile] = useState(false)
   // Laci hanya ada di bawah lg; layar melebar ke lg → tutup, supaya konten tidak tertinggal inert
@@ -83,6 +99,7 @@ function AppLayout({ bare = false }) {
       onConfirm: auth.logout,
     })
 
+  if (pemeliharaan) return <Pemeliharaan />
   // Sesi masih dicek → jangan lempar ke login dulu
   if (!user && (auth.loading || auth.error)) return <Memuat dari={[auth]} layar />
 
@@ -94,17 +111,20 @@ function AppLayout({ bare = false }) {
   if (wajibGantiPassword(user)) return <Navigate to="/ganti-password" replace />
   // Halaman di luar menu role ini → ke menu pertama (mis. superadmin → Kelola Pengguna)
   const menuPaths = menuPathsForRole(user.role)
-  // Superadmin hanya kelola pengguna: tidak bekerja per periode dan tidak menerima pengingat kegiatan
+  // Superadmin mengelola pengguna & versi instrumen: tidak bekerja per periode dan tidak menerima pengingat kegiatan
   const superadmin = user.role === ROLES.SUPER_ADMIN_BIDANG
   const allowed = [...menuPaths, ...(superadmin ? [] : COMMON_PATHS)].some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`))
-  if (!allowed) return <Navigate to={menuPaths[0]} replace />
+  // Halaman tujuan otomatis (setelah login / buka "/") yang bukan milik role ini → alihkan diam-diam ke berandanya
+  // (mis. superadmin tidak punya Dasbor & Pilih Periode). Halaman lain di luar menu → tampilkan Akses Ditolak.
+  if (!allowed && TUJUAN_OTOMATIS.includes(location.pathname)) return <Navigate to={menuPaths[0]} replace />
+  const isi = allowed ? null : <AksesDitolak home={menuPaths[0]} />
 
   if (bare) {
     return (
       <main className="group/main relative flex min-h-screen flex-col bg-grey2-100 px-4 py-25.5 font-sans sm:px-10 xl:px-15">
         <div className="stagger relative">
           <BatasGalat>
-            <Outlet context={{ user, home: menuPaths[0] }} />
+            {isi ?? <Outlet context={{ user, home: menuPaths[0] }} />}
           </BatasGalat>
         </div>
         <HakCipta className="relative mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
@@ -113,6 +133,8 @@ function AppLayout({ bare = false }) {
           Keluar
         </button>
         {dialogKonfirmasi}
+        {sesiHabis && <SesiBerakhir onClose={() => setSesiHabis(false)} />}
+        <Toaster />
       </main>
     )
   }
@@ -151,13 +173,15 @@ function AppLayout({ bare = false }) {
         <div key={location.pathname} id="konten" tabIndex={-1} className="stagger relative mt-7 outline-none">
           {/* Galat satu halaman tidak menghilangkan sidebar; pindah halaman (key berubah) memulihkannya */}
           <BatasGalat>
-            <Outlet context={{ user, setPanelKanan }} />
+            {isi ?? <Outlet context={{ user, setPanelKanan }} />}
           </BatasGalat>
         </div>
         {/* mt-auto: selalu di dasar layar. Selama kerangka muat (data-memuat) tampil, disembunyikan tapi tetap memakan tempat */}
         <HakCipta className="mt-auto pt-16 text-center group-has-[[data-memuat]]/main:invisible" />
       </main>
       {dialogKonfirmasi}
+      {sesiHabis && <SesiBerakhir onClose={() => setSesiHabis(false)} />}
+      <Toaster />
     </div>
   )
 }

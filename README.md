@@ -81,6 +81,7 @@ backend/backend-epss/  API Laravel
 
 - [`frontend/DESIGN.md`](frontend/DESIGN.md): design system; `node src/design.check.js` menolak warna, ukuran font,
   radius, shadow, atau spacing mentah di class
+- [`docs/backup-database.md`](docs/backup-database.md): jadwal, konfigurasi, penyimpanan, dan pemulihan backup PostgreSQL
 
 ## Kontribusi
 

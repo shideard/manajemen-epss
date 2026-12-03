@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { TidakTersedia } from '../../components/HalamanGalat'
 import { PeriodeFields } from './PengaturanPeriode'
 import { useBukti, useInstrumen, usePeriode, useVersiInstrumen } from '../../lib/store'
 import { predikat, PREDIKAT_TONE, riwayatIps, validasiPeriode } from '../../lib/epss'
+import { toast } from '../../lib/toast'
 import { Badge, Memuat, PageHeader } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
@@ -23,7 +25,7 @@ function KonfigurasiPeriode() {
 
   const p = periode.find((item) => item.id === id)
   if (!p && muat.some((d) => d.loading || d.error)) return <Memuat dari={muat} bentuk="detail" />
-  if (!p) return <Navigate to="/pengaturan-periode" replace />
+  if (!p) return <TidakTersedia apa="Periode" kembaliKe="/pengaturan-periode" kembaliLabel="Kembali ke Pengaturan Periode" />
 
   const lainnya = periode.filter((item) => item.id !== id && item.actual != null)
   const riwayat = riwayatIps(Object.values(bukti), instrumen.indikator)
@@ -44,7 +46,8 @@ function KonfigurasiPeriode() {
 
     try {
       await ubah(data)
-      setPesan('Konfigurasi berhasil disimpan.')
+      setPesan('')
+      toast('Konfigurasi berhasil disimpan.')
     } catch (error) {
       setPesan(error.message || 'Gagal menyimpan konfigurasi.')
     }
@@ -59,7 +62,8 @@ function KonfigurasiPeriode() {
       onConfirm: async () => {
         try {
           await kunciPeriode(p.id)
-          setPesan('Periode berhasil dikunci.')
+          setPesan('')
+          toast('Periode berhasil dikunci.')
         } catch (error) {
           setPesan(error.message || 'Gagal mengunci periode.')
         }
@@ -75,7 +79,8 @@ function KonfigurasiPeriode() {
       confirmLabel: terkunci ? 'Aktifkan Kembali' : 'Aktifkan',
       onConfirm: async () => {
         await aktifkanPeriode(p.id)
-        setPesan(terkunci ? 'Periode berhasil diaktifkan kembali.' : 'Periode berhasil diaktifkan.')
+        setPesan('')
+        toast(terkunci ? 'Periode berhasil diaktifkan kembali.' : 'Periode berhasil diaktifkan.')
       },
     })
   }
@@ -86,7 +91,7 @@ function KonfigurasiPeriode() {
       <PageHeader
         back="/pengaturan-periode"
         title="Konfigurasi Periode & Target IPS"
-        subtitle="Konfigurasi siklus 2 tahunan year-agnostic dan penetapan target IPS."
+        subtitle="Atur nama, tahun, versi instrumen, dan target IPS periode ini."
       />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
@@ -121,19 +126,22 @@ function KonfigurasiPeriode() {
             </p>
           )}
           {!p.terkunci && (
-            <div className="mt-auto flex flex-col gap-2">
+            <div className="mt-auto flex flex-col gap-8">
               <button type="submit" className={buttonClass()}>
                 Simpan konfigurasi
               </button>
 
+              {/* Zona berbahaya: dipisah dari Simpan supaya tidak terklik bersamaan; konfirmasinya tetap lewat modal */}
               {p.status === 'AKTIF' && (
-                <button
-                  type="button"
-                  onClick={kunci}
-                  className={buttonClass('danger')}
-                >
-                  Kunci Periode (Freeze Data)
-                </button>
+                <div className="flex flex-col gap-3 border-t border-grey-75 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-small text-grey-200">
+                    <span className="block font-semibold text-red-400">Kunci periode</span>
+                    Data periode ini dibekukan dan tidak bisa diubah lagi.
+                  </p>
+                  <button type="button" onClick={kunci} className={buttonClass('dangerOutline')}>
+                    Kunci Periode
+                  </button>
+                </div>
               )}
             </div>
           )}
