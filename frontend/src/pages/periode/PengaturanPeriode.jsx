@@ -9,6 +9,7 @@ import addIcon from '../../assets/rencana/add-circle-fill.svg'
 import listIcon from '../../assets/icons/list-unordered.svg'
 import editIcon from '../../assets/rencana/edit-2-fill.svg'
 import { Trash2 } from 'lucide-react'
+import { toast } from '../../lib/toast'
 
 const PAGE_SIZE = 7
 const tahunIni = new Date().getFullYear()
@@ -284,6 +285,7 @@ function PengaturanPeriode() {
           onSave={async (data) => {
             await tambahPeriode(data)
             setTambah(false)
+            toast(data.salin_kegiatan_dari ? 'Periode ditambahkan beserta salinan rencana kegiatan.' : 'Periode ditambahkan.')
           }}
           onClose={() => setTambah(false)}
         />
