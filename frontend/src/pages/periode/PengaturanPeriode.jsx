@@ -12,11 +12,16 @@ import { Trash2 } from 'lucide-react'
 
 const PAGE_SIZE = 7
 const tahunIni = new Date().getFullYear()
-const OPSI_TAHUN = Array.from({ length: 7 }, (_, i) => String(tahunIni - 3 + i))
+// Tahun pertama: 5 tahun ke belakang s.d. 10 tahun ke depan, plus tahun periode yang sedang diedit bila di luar rentang itu
+const opsiTahun = (tahunPeriode) => {
+  const awal = Math.min(tahunIni - 5, Number(tahunPeriode) || tahunIni)
+  return Array.from({ length: tahunIni + 10 - awal + 1 }, (_, i) => String(awal + i))
+}
 
 // Field form periode, dipakai modal Tambah Periode & halaman Konfigurasi
 export function PeriodeFields({ periode = {}, disabled, namaAside, versiInstrumen }) {
   const [versiId, setVersiId] = useState(periode.versi_instrumen_id ?? '')
+  const [tahun1, setTahun1] = useState(String(periode.tahun1 ?? tahunIni))
   // Opsi kosong di awal: belum memilih tetap terkirim sebagai '' (sama seperti sebelumnya)
   const opsiVersi = versiInstrumen.daftar.length
     ? [{ value: '', label: 'Pilih versi instrumen' }, ...versiInstrumen.daftar.map((versi) => ({ value: versi.id, label: `${versi.nama} (${versi.versi})` }))]
@@ -30,18 +35,15 @@ export function PeriodeFields({ periode = {}, disabled, namaAside, versiInstrume
       {/* grid-cols-1 = minmax(0,1fr): nama versi instrumen yang panjang dipotong, tidak melebarkan form */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Field label="Tahun Pertama">
-          <Select name="tahun1" disabled={disabled} defaultValue={periode.tahun1 ?? String(tahunIni)}>
-            {OPSI_TAHUN.map((tahun) => (
+          <Select name="tahun1" disabled={disabled} value={tahun1} onChange={(e) => setTahun1(e.target.value)}>
+            {opsiTahun(periode.tahun1).map((tahun) => (
               <option key={tahun}>{tahun}</option>
             ))}
           </Select>
         </Field>
+        {/* Siklus selalu 2 tahun: tahun kedua mengikuti tahun pertama, hanya ditampilkan */}
         <Field label="Tahun Kedua">
-          <Select name="tahun2" disabled={disabled} defaultValue={periode.tahun2 ?? String(tahunIni + 1)}>
-            {OPSI_TAHUN.map((tahun) => (
-              <option key={tahun}>{tahun}</option>
-            ))}
-          </Select>
+          <Input disabled value={Number(tahun1) + 1} />
         </Field>
         <Field label="Versi Instrumen">
           {/* Select native seperti Tahun di sebelahnya: satu gaya kontrol dalam satu form (Dropdown untuk filter) */}
@@ -101,6 +103,19 @@ function TambahPeriode({ periode, versiInstrumen, onSave, onClose }) {
         className="flex flex-col gap-6 px-4 pt-6 pb-6 sm:px-8.5 sm:pt-7 sm:pb-8"
       >
         <PeriodeFields versiInstrumen={versiInstrumen} />
+        {periode.length > 0 && (
+          <Field label="Salin Rencana Kegiatan Dari">
+            <Select name="salin_kegiatan_dari" defaultValue="">
+              <option value="">Tidak, mulai kosong</option>
+              {periode.map((p) => (
+                <option key={p.id} value={p.id}>{p.nama} ({p.tahun1}–{p.tahun2})</option>
+              ))}
+            </Select>
+            <span className="text-small font-normal text-grey-200">
+              Tanggal digeser ke tahun periode baru. Indikator dicocokkan lewat kode; bukti dan berkas tidak ikut disalin.
+            </span>
+          </Field>
+        )}
         <FormError>{error}</FormError>
         <ModalActions onCancel={onClose} />
       </form>
