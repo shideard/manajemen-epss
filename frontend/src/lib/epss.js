@@ -428,6 +428,10 @@ export function halamanTerlihat(page, pageCount) {
 export const formatTanggal = (iso, month = 'long') =>
   iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month, year: 'numeric' }) : '-'
 
+// Tanggal + jam dari timestamp ISO lengkap, mis. "3 Desember 2026 pukul 08.38"
+export const formatTanggalWaktu = (iso) =>
+  iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'
+
 export const includesText = (values, query) => {
   const q = query.trim().toLowerCase()
   return !q || values.some((v) => String(v ?? '').toLowerCase().includes(q))

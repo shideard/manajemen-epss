@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import DomainBukti from './DomainBukti'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/store'
-import { includesText, paginate } from '../../lib/epss'
+import { formatTanggalWaktu, includesText, paginate } from '../../lib/epss'
 import { Inbox } from 'lucide-react'
 import { Dropdown, KeadaanKosong, Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
 
@@ -26,7 +26,8 @@ function  VerifikasiBukti() {
   const ajuan = Object.values(bukti)
     .filter((b) => b.status === 'menunggu' && namaKegiatan[b.kegiatanId])
     .filter((b) => includesText([indikatorById[b.indikatorId]?.nama, namaKegiatan[b.kegiatanId], b.pengaju], query))
-    .sort((a, b) => b.diajukan.localeCompare(a.diajukan))
+    // Terbaru diajukan di atas
+    .sort((a, b) => (b.diajukan ?? '').localeCompare(a.diajukan ?? ''))
   const { rows, page: currentPage, pageCount } = paginate(ajuan, page, PAGE_SIZE)
 
   return (
@@ -76,7 +77,10 @@ function  VerifikasiBukti() {
                     </span>
                   </span>
                 </span>
-                <StatusBukti status="menunggu" className="text-small"/>
+                <span className="flex flex-col items-end gap-1.5 max-sm:items-start">
+                  <StatusBukti status="menunggu" className="text-small" />
+                  <span className="text-small font-light text-grey-200">Diajukan pada {formatTanggalWaktu(b.diajukan)}</span>
+                </span>
               </Link>
             </li>
           )
