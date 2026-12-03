@@ -324,18 +324,19 @@ class DokumenBuktiController extends Controller
         $tersimpan = DB::transaction(function () use ($rencanaKegiatan, $dokumenBukti, $indikatorIds): array {
             $document = $rencanaKegiatan->dokumenBukti()->lockForUpdate()->findOrFail($dokumenBukti->id);
             abort_unless($document->is_current, 409, 'Hanya berkas versi terbaru yang dapat diatur indikatornya.');
+            $saatIni = $document->indikator()->pluck('indikator_epss.id')->all();
+
             // Berkas output boleh dilepas dari sebagian indikator output-nya (mis. ditolak untuk satu indikator
-            // tapi diterima di indikator lain), namun tidak boleh ditautkan ke indikator di luar output itu
+            // tapi diterima di indikator lain), namun tidak boleh ditautkan ke indikator baru di luar output itu.
+            // Tautan lama di luar output (data sebelum ada output per indikator) dibiarkan, supaya pelepasan tetap bisa.
             if ($document->output_id !== null) {
                 $indikatorOutput = $document->output()->firstOrFail()->indikator()->pluck('indikator_epss.id')->all();
                 abort_if(
-                    array_diff($indikatorIds, $indikatorOutput) !== [],
+                    array_diff($indikatorIds, $indikatorOutput, $saatIni) !== [],
                     422,
                     'Berkas output hanya dapat ditautkan ke indikator output tersebut.'
                 );
             }
-
-            $saatIni = $document->indikator()->pluck('indikator_epss.id')->all();
             $berubah = array_merge(array_diff($saatIni, $indikatorIds), array_diff($indikatorIds, $saatIni));
             $this->pastikanIndikatorTerbuka(
                 $rencanaKegiatan,

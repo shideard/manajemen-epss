@@ -7,6 +7,7 @@ use App\Http\Requests\Evidence\UpdateAjuanBuktiRequest;
 use App\Http\Requests\Evidence\VerifyAjuanBuktiRequest;
 use App\Http\Resources\AjuanBuktiResource;
 use App\Models\AjuanBukti;
+use App\Models\DokumenBukti;
 use App\Models\IndikatorEPSS;
 use App\Models\KegiatanIndikator;
 use App\Models\PeriodeEvaluasi;
@@ -96,10 +97,13 @@ class AjuanBuktiController extends Controller
                     "Unggah minimal satu berkas bukti dukung untuk Indikator {$indikator->kode} sebelum mengajukan verifikasi."
                 );
 
-                // Setiap output yang ditargetkan untuk indikator ini harus sudah punya berkas versi terbaru
+                // Setiap output yang ditargetkan untuk indikator ini harus sudah punya berkas versi terbaru yang tertaut ke
+                // indikator ini (berkas output bisa saja dilepas dari indikator yang ditolak walau tetap dipakai indikator lain)
                 $belumDiunggah = $rencanaKegiatan->outputDiharapkan()
                     ->whereHas('indikator', fn ($query) => $query->whereKey($indikator->id))
-                    ->whereDoesntHave('dokumen', fn ($query) => $query->where('is_current', true))
+                    ->whereDoesntHave('dokumen', fn ($query) => $query
+                        ->where('is_current', true)
+                        ->whereHas('indikator', fn ($q) => $q->whereKey($indikator->id)))
                     ->orderBy('urutan')
                     ->pluck('judul');
                 abort_if(
@@ -168,6 +172,7 @@ class AjuanBuktiController extends Controller
             $ajuan->checklist = $validated['checklist'];
             $ajuan->level = $disetujui ? $level : null;
             $ajuan->catatan = $disetujui ? null : trim($validated['catatan']);
+            $ajuan->berkas_perbaikan = $disetujui ? null : $this->berkasPerbaikan($ajuan, $validated['berkas_perbaikan'] ?? []);
             $ajuan->diverifikasi_oleh = $actorId;
             $ajuan->diverifikasi_pada = now();
             $ajuan->save();
@@ -189,10 +194,16 @@ class AjuanBuktiController extends Controller
     public function revoke(Request $request, AjuanBukti $ajuanBukti): JsonResponse
     {
         Gate::forUser($request->user())->authorize('verify', $ajuanBukti);
-        $catatan = trim($request->validate(['catatan' => ['required', 'string', 'max:2000']])['catatan']);
+        $data = $request->validate([
+            'catatan' => ['required', 'string', 'max:2000'],
+            'berkas_perbaikan' => ['sometimes', 'array'],
+            'berkas_perbaikan.*' => ['uuid', 'distinct'],
+        ]);
+        $catatan = trim($data['catatan']);
+        $berkas = $data['berkas_perbaikan'] ?? [];
 
         $stateSebelum = [];
-        $ajuan = DB::transaction(function () use ($ajuanBukti, $catatan, $request, &$stateSebelum): AjuanBukti {
+        $ajuan = DB::transaction(function () use ($ajuanBukti, $catatan, $berkas, $request, &$stateSebelum): AjuanBukti {
             $ajuan = AjuanBukti::query()->lockForUpdate()->findOrFail($ajuanBukti->id);
 
             abort_if(
@@ -206,6 +217,7 @@ class AjuanBuktiController extends Controller
             $ajuan->status = StatusAjuanBukti::PERBAIKAN;
             $ajuan->level = null;
             $ajuan->catatan = $catatan;
+            $ajuan->berkas_perbaikan = $this->berkasPerbaikan($ajuan, $berkas);
             $ajuan->diverifikasi_oleh = $request->user()->id;
             $ajuan->diverifikasi_pada = now();
             $ajuan->save();
@@ -221,6 +233,30 @@ class AjuanBuktiController extends Controller
         return (new AjuanBuktiResource(
             $ajuan->refresh()->load(['indikator:id,kode', 'pengaju:id,name', 'verifikator:id,name'])
         ))->response();
+    }
+
+    // Berkas yang ditandai perlu diunggah ulang harus berkas versi terbaru di kegiatan ajuan ini yang tertaut ke indikatornya
+    private function berkasPerbaikan(AjuanBukti $ajuan, array $dokumenIds): ?array
+    {
+        if ($dokumenIds === []) {
+            return null;
+        }
+
+        $valid = DokumenBukti::query()
+            ->where('kegiatan_id', $ajuan->kegiatan_id)
+            ->where('is_current', true)
+            ->whereHas('indikator', fn ($query) => $query->whereKey($ajuan->indikator_id))
+            ->whereIn('id', $dokumenIds)
+            ->pluck('id')
+            ->all();
+
+        abort_if(
+            count($valid) !== count($dokumenIds),
+            422,
+            'Berkas yang ditandai perlu diunggah ulang harus berkas bukti dukung indikator ini.'
+        );
+
+        return array_values($dokumenIds);
     }
 
     // Checklist hanya boleh berisi level yang ditargetkan verifikator untuk kegiatan ini
@@ -239,6 +275,7 @@ class AjuanBuktiController extends Controller
             'status' => $ajuan->status->value,
             'level' => $ajuan->level,
             'checklist' => $ajuan->checklist ?? [],
+            'berkas_perbaikan' => $ajuan->berkas_perbaikan ?? [],
         ];
     }
 }

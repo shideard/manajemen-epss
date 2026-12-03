@@ -42,6 +42,9 @@ class VerifyAjuanBuktiRequest extends FormRequest
                 'string',
                 'max:2000',
             ],
+            // Berkas yang perlu diunggah ulang (opsional, hanya untuk perbaikan); dicek ke berkas ajuan di controller
+            'berkas_perbaikan' => ['sometimes', 'array'],
+            'berkas_perbaikan.*' => ['uuid', 'distinct'],
         ];
     }
 

@@ -376,6 +376,42 @@ class AjuanBuktiTest extends TestCase
             ->assertJsonPath('data.status', 'MENUNGGU');
     }
 
+    public function test_verifikator_can_mark_files_that_must_be_reuploaded(): void
+    {
+        $s = $this->createScenario();
+        $ajuan = $this->ajuanMenunggu($s);
+        $dokumen = DokumenBukti::firstOrFail();
+        $url = '/api/ajuan-bukti/' . $ajuan->id . '/verifikasi';
+        $revisi = ['keputusan' => 'PERBAIKAN', 'checklist' => self::CHECKLIST, 'catatan' => 'Berkas salah.'];
+
+        // Berkas yang tidak tertaut ke indikator ajuan ditolak
+        $lain = $dokumen->replicate();
+        $lain->storage_key = 'bukti/lain.pdf';
+        $lain->save();
+        $this->sebagai($s['verifikator'], 'web')
+            ->patchJson($url, [...$revisi, 'berkas_perbaikan' => [$lain->id]])
+            ->assertStatus(422);
+
+        $this->patchJson($url, [...$revisi, 'berkas_perbaikan' => [$dokumen->id]])
+            ->assertOk()
+            ->assertJsonPath('data.berkas_perbaikan', [$dokumen->id]);
+
+        // Diajukan ulang lalu disetujui: tanda berkas dihapus
+        $this->sebagai($s['pic'], 'web')
+            ->putJson($this->updateUrl($s), ['checklist' => self::CHECKLIST, 'ajukan' => true])
+            ->assertSuccessful()
+            ->assertJsonPath('data.berkas_perbaikan', [$dokumen->id]);
+        $this->sebagai($s['verifikator'], 'web')
+            ->patchJson($url, ['keputusan' => 'TERVERIFIKASI', 'checklist' => self::CHECKLIST])
+            ->assertOk()
+            ->assertJsonPath('data.berkas_perbaikan', []);
+
+        // Cabut verifikasi juga bisa menandai berkas
+        $this->patchJson('/api/ajuan-bukti/' . $ajuan->id . '/cabut', ['catatan' => 'Salah tahun.', 'berkas_perbaikan' => [$dokumen->id]])
+            ->assertOk()
+            ->assertJsonPath('data.berkas_perbaikan', [$dokumen->id]);
+    }
+
     public function test_only_waiting_submission_can_be_decided(): void
     {
         $s = $this->createScenario();
@@ -680,6 +716,15 @@ class AjuanBuktiTest extends TestCase
             'deskripsi' => 'Indikator tambahan pengujian.',
             'bobot' => '10.0000',
         ]);
+        $kriteria = KriteriaLevel::create([
+            'indikator_id' => $indikator->id,
+            'level' => 3,
+            'nama_level' => 'Level 3',
+            'deskripsi' => 'Kriteria level pengujian.',
+        ]);
+        foreach ([1, 2] as $urutan) {
+            PersyaratanBukti::create(['kriteria_level_id' => $kriteria->id, 'urutan' => $urutan, 'deskripsi' => "Persyaratan {$urutan}"]);
+        }
         KegiatanIndikator::create([
             'kegiatan_id' => $s['kegiatan']->id,
             'indikator_id' => $indikator->id,
@@ -781,9 +826,35 @@ class AjuanBuktiTest extends TestCase
             ->assertJsonPath('data.indikator_ids', [$s['indikator']->id]);
         $this->assertSame([$s['indikator']->id], $this->indikatorBerkas($lama));
 
+        // Ada berkas umum untuk indikator yang ditolak, tapi output-nya belum punya berkas untuk indikator itu:
+        // belum bisa diajukan ulang
+        $umum = $lama->replicate(['output_id']);
+        $umum->forceFill(['output_id' => null, 'storage_key' => 'bukti/umum.pdf'])->save();
+        $umum->indikator()->sync([$ditolak->id]);
+        $this->putJson('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/ajuan-bukti/' . $ditolak->id, ['checklist' => self::CHECKLIST, 'ajukan' => true])
+            ->assertStatus(422)
+            ->assertJsonPath('message', fn (string $pesan) => str_contains($pesan, 'Belum diunggah: Laporan Survei'));
+
         // Bisa ditautkan kembali selama indikatornya masih terbuka
         $this->putJson($url, ['indikator_ids' => [$s['indikator']->id, $ditolak->id]])->assertOk();
         $this->assertEqualsCanonicalizing([$s['indikator']->id, $ditolak->id], $this->indikatorBerkas($lama));
+    }
+
+    public function test_output_file_with_legacy_links_outside_its_output_can_still_be_unlinked(): void
+    {
+        $s = $this->createScenario();
+        [$ditolak, , $lama] = $this->denganOutputDiterimaDanDitolak($s);
+        // Data lama: berkas output juga tertaut ke indikator di luar output-nya
+        $luarOutput = $this->indikatorTambahan($s, '3');
+        $lama->indikator()->attach($luarOutput->id);
+
+        $this->sebagai($s['pic'], 'web')
+            ->putJson('/api/rencana-kegiatan/' . $s['kegiatan']->id . '/dokumen-bukti/' . $lama->id . '/indikator', [
+                'indikator_ids' => [$s['indikator']->id, $luarOutput->id],
+            ])
+            ->assertOk();
+        $this->assertEqualsCanonicalizing([$s['indikator']->id, $luarOutput->id], $this->indikatorBerkas($lama));
+        $this->assertNotContains($ditolak->id, $this->indikatorBerkas($lama));
     }
 
     public function test_resyncing_outputs_keeps_per_file_indicator_links(): void

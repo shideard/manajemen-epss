@@ -30,6 +30,7 @@ class AjuanBukti extends Model
         return [
             'status' => StatusAjuanBukti::class,
             'checklist' => 'array',
+            'berkas_perbaikan' => 'array',
             'level' => 'integer',
             'diajukan_pada' => 'datetime',
             'diverifikasi_pada' => 'datetime',
