@@ -264,6 +264,8 @@ const mapAjuan = (a) => ({
   checked: a.checklist ?? {},
   level: a.level,
   catatan: a.catatan ?? '',
+  // Id dokumen bukti yang ditandai verifikator perlu diunggah ulang
+  berkasPerbaikan: a.berkas_perbaikan ?? [],
   pengaju: a.pengaju,
   diajukan: a.diajukan_pada,
   verifikator: a.verifikator,
@@ -318,20 +320,24 @@ export function useBukti(idPeriode) {
       }
     },
     // Verifikator: keputusan 'terverifikasi' (level = level target pemetaan, ditetapkan server) atau 'perbaikan' (dengan catatan)
-    async verifikasi(ajuan, { keputusan, checked, catatan }) {
+    // berkasPerbaikan = id dokumen yang perlu diunggah ulang operator (hanya untuk perbaikan)
+    async verifikasi(ajuan, { keputusan, checked, catatan, berkasPerbaikan = [] }) {
       const { data: a } = await api(`/api/ajuan-bukti/${ajuan.id}/verifikasi`, {
         method: 'PATCH',
         body: {
           keputusan: keputusan === 'terverifikasi' ? 'TERVERIFIKASI' : 'PERBAIKAN',
           checklist: checked,
-          ...(keputusan === 'perbaikan' && { catatan }),
+          ...(keputusan === 'perbaikan' && { catatan, berkas_perbaikan: berkasPerbaikan }),
         },
       })
       return terima(a)
     },
     // Verifikator: cabut status terverifikasi → kembali ke 'perbaikan' dengan alasan untuk operator
-    async cabut(ajuan, catatan) {
-      const { data: a } = await api(`/api/ajuan-bukti/${ajuan.id}/cabut`, { method: 'PATCH', body: { catatan } })
+    async cabut(ajuan, catatan, berkasPerbaikan = []) {
+      const { data: a } = await api(`/api/ajuan-bukti/${ajuan.id}/cabut`, {
+        method: 'PATCH',
+        body: { catatan, berkas_perbaikan: berkasPerbaikan },
+      })
       return terima(a)
     },
   }
@@ -458,6 +464,8 @@ const mapDokumen = (d) => ({
   mime: d.mime_type,
   uploadedBy: d.uploaded_by,
   isCurrent: d.is_current,
+  // Waktu unggah (ISO); dipakai verifikator untuk menandai berkas yang baru ditambahkan setelah keputusan terakhir
+  uploadedAt: d.uploaded_at ?? null,
   // Output tempat berkas diunggah (null = berkas umum) dan id API indikator yang didukungnya
   outputId: d.output_id ?? null,
   indikatorIds: d.indikator_ids ?? [],
