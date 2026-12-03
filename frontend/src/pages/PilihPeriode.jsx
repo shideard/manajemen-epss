@@ -58,6 +58,7 @@ function PilihPeriode() {
     <div className="relative isolate flex w-full flex-col gap-8">
       <div className="rounded-lg bg-white p-6">
         <PageHeader
+          penuh
           title="Pilih Periode Penilaian"
           subtitle="Pilih periode penilaian yang akan digunakan untuk mengelola dan melakukan evaluasi penyelenggaraan statistik sektoral."
         />
@@ -138,7 +139,7 @@ function PilihPeriode() {
       {/* Layanan di luar EPSS dan tidak bergantung periode; kartunya mengikuti kartu periode di atas */}
       {/* Blok judul sama dengan "Pilih Periode Penilaian" di atas; h2 karena h1 halaman sudah dipakai */}
       <div className="rounded-lg bg-white p-6">
-        <div className="flex max-w-4xl flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <h2 id="layanan-lain" className="text-h1">Layanan Lain</h2>
           <p className="text-lead text-grey-200">Layanan pendukung statistik sektoral di luar penilaian EPSS. Tidak perlu memilih periode untuk membukanya.</p>
         </div>
