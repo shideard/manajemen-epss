@@ -135,8 +135,14 @@ function PilihPeriode() {
       )}
 
       {/* Layanan di luar EPSS dan tidak bergantung periode; kartunya mengikuti kartu periode di atas */}
+      {/* Blok judul sama dengan "Pilih Periode Penilaian" di atas; h2 karena h1 halaman sudah dipakai */}
+      <div className="rounded-lg bg-white p-6">
+        <div className="flex max-w-4xl flex-col gap-2">
+          <h2 id="layanan-lain" className="text-h1">Layanan Lain</h2>
+          <p className="text-lead text-grey-200">Layanan pendukung statistik sektoral di luar penilaian EPSS. Tidak perlu memilih periode untuk membukanya.</p>
+        </div>
+      </div>
       <section aria-labelledby="layanan-lain" className="flex flex-col gap-6 rounded-lg bg-white p-6">
-        <h2 id="layanan-lain" className="text-h3">Layanan Lain</h2>
         <div className="grid w-full gap-6 md:grid-cols-2 2xl:grid-cols-3">
           <article className="flex flex-col gap-5 rounded-lg bg-grey-300 p-6 transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="grid size-12 shrink-0 place-items-center rounded-md bg-lime-300">
