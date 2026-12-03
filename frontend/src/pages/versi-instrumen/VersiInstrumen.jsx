@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { FileStack } from 'lucide-react'
 import { useKelolaVersiInstrumen } from '../../lib/store'
 import { masaBerlaku, STATUS_VERSI } from './versiBantuan'
-import { Badge, KeadaanKosong, Memuat, PageHeader } from '../../components/ui'
+import { Badge, IkonTema, KeadaanKosong, Memuat, PageHeader } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import addIcon from '../../assets/rencana/add-circle-fill.svg'
 
@@ -17,7 +17,7 @@ function VersiInstrumen() {
       <Memuat dari={muat} bentuk="tabel" />
       <PageHeader title="Versi Instrumen" subtitle="Kelola versi instrumen EPSS: domain, aspek, indikator, kriteria level, dan persyaratan bukti dukung.">
         <Link to="/versi-instrumen/baru" className={buttonClass()}>
-          <img src={addIcon} alt="" width={19} height={19} />
+          <IkonTema src={addIcon} width={19} height={19} />
           Tambah Versi Instrumen
         </Link>
       </PageHeader>

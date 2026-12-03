@@ -8,6 +8,7 @@ import arrowDown from '../../assets/rencana/arrow-down-s-line.svg'
 import bellIcon from '../../assets/icons/notification-badge.svg'
 import bellLime from '../../assets/icons/notification-3-fill.svg'
 import closeLime from '../../assets/icons/close-line-lime.svg'
+import { IkonTema } from '../ui'
 
 function Topbar() {
   const { periode, aktif, setAktifId } = usePeriode()
@@ -126,14 +127,14 @@ function Topbar() {
       >
         <div className="sticky top-0 flex h-16 items-center justify-between bg-grey-500 px-6.5">
           <p className="flex items-center gap-2.5 text-body font-semibold text-lime-300">
-            <img src={bellLime} alt="" width={19} height={19} />
+            <IkonTema src={bellLime} width={19} height={19} />
             Notifikasi
             {belumDibaca > 0 && (
               <span className="rounded-full bg-lime-300 px-2 py-0.5 text-small font-medium text-grey-500">{belumDibaca} belum dibaca</span>
             )}
           </p>
           <button type="button" popoverTarget="notif-popover" popoverTargetAction="hide" aria-label="Tutup notifikasi">
-            <img src={closeLime} alt="" width={24} height={24} />
+            <IkonTema src={closeLime} width={24} height={24} />
           </button>
         </div>
         <ul className="px-6.5">

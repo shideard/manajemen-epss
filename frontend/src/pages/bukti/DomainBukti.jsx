@@ -2,15 +2,20 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../../lib/store'
 import { buktiKey, includesText, levelLabel } from '../../lib/epss'
-import { Badge, Collapse, DomainPanel, Memuat, StatusBukti } from '../../components/ui'
+import { Badge, Collapse, DomainPanel, IkonTema, Memuat, StatusBukti } from '../../components/ui'
 import arrowLime from '../../assets/icons/arrow-down-s-line-lime.svg'
 import arrowDark from '../../assets/icons/arrow-down-s-line-dark.svg'
 
 // Panah ke bawah = tertutup, ke atas = terbuka (seperti di desain)
-function Toggle({ open, onClick, label, icon, className = '' }) {
+function Toggle({ open, onClick, label, icon, tema = false, className = '' }) {
   return (
     <button type="button" onClick={(event) => { event.stopPropagation(); onClick() }} aria-expanded={open} aria-label={label} className={`shrink-0 rounded-xs ${className}`}>
-      <img src={icon} alt="" width={24} height={24} className={`transition-transform duration-300 ease-out-quint ${open ? 'rotate-180' : ''}`} />
+      {/* tema: ikon aksen (lime) yang ikut warna tema; selain itu ikon biasa */}
+      {tema ? (
+        <IkonTema src={icon} width={24} height={24} className={`text-lime-200 transition-transform duration-300 ease-out-quint ${open ? 'rotate-180' : ''}`} />
+      ) : (
+        <img src={icon} alt="" width={24} height={24} className={`transition-transform duration-300 ease-out-quint ${open ? 'rotate-180' : ''}`} />
+      )}
     </button>
   )
 }
@@ -73,7 +78,7 @@ function DomainBukti({ query = '', filterIndikator = 'semua', verifikator = fals
             aside={
               <p className="flex items-center gap-2.5 font-light text-lime-300">
                 Indikator Terverifikasi : {indikator.filter((i) => levels[i.id]).length} Indikator
-                <Toggle open={open} onClick={toggleDomain} label={`Domain ${d + 1}`} icon={arrowLime} className="bg-grey-300" />
+                <Toggle open={open} onClick={toggleDomain} label={`Domain ${d + 1}`} icon={arrowLime} tema className="bg-grey-300" />
               </p>
             }
             onHeaderClick={toggleDomain}

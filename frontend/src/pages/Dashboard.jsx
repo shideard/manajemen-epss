@@ -3,7 +3,7 @@ import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan, useSkor } from '../lib/store'
 import { ROLES } from '../config/menu'
 import { agendaTerdekat, buktiPerluUnggah, formatTanggal, hitungIps, levelLabel, LEVELS, predikat, PREDIKAT_BATAS, PREDIKAT_TONE, selisihHari, statusOf, toISODate } from '../lib/epss'
-import { ArrowLink, Badge, Collapse, CountUp, Dropdown, Memuat, PageHeader, PeringatanMulai, StatusKegiatan } from '../components/ui'
+import { ArrowLink, Badge, Collapse, CountUp, Dropdown, IkonTema, Memuat, PageHeader, PeringatanMulai, StatusKegiatan } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import arrowDark from '../assets/icons/arrow-long-dark.svg'
 import arrowBlack from '../assets/icons/arrow-long-black.svg'
@@ -493,7 +493,7 @@ function Dashboard() {
                 </button>
               )}
               <button type="button" onClick={() => setSimulasi((rows) => [{ indikatorId: '', level: 1 }, ...rows])} className={`${buttonClass()} max-sm:grow max-sm:px-3`}>
-                <img src={addIcon} alt="" width={19} height={19} />
+                <IkonTema src={addIcon} width={19} height={19} />
                 Tambah indikator
               </button>
             </div>

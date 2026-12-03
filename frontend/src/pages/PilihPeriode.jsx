@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { usePeriode } from '../lib/store'
 import { paginate } from '../lib/epss'
-import { Badge, Memuat, Notice, PageHeader, Pagination } from '../components/ui'
+import { Badge, IkonTema, Memuat, Notice, PageHeader, Pagination } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import { ROLES } from '../config/menu'
 import arrowBlack from '../assets/icons/arrow-long-black.svg'
@@ -81,7 +81,7 @@ function PilihPeriode() {
           </div>
           {user.role === ROLES.VERIFIKATOR && (
             <Link to="/pengaturan-periode" className={buttonClass()}>
-              <img src={addIcon} alt="" width={19} height={19} />
+              <IkonTema src={addIcon} width={19} height={19} />
               Buat Periode Baru
             </Link>
           )}
@@ -157,7 +157,7 @@ function PilihPeriode() {
           </div>
           <Link to="/pelaporan-metadata" className={`justify-between! ${buttonClass('primary')}`}>
             Buka Layanan
-            <img src={arrowLime} alt="" width={29} height={15} />
+            <IkonTema src={arrowLime} width={29} height={15} />
           </Link>
         </article>
       </section>
