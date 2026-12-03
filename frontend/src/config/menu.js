@@ -7,7 +7,6 @@ import downloadIcon from '../assets/sidebar/download-fill.svg'
 import folderSettingsIcon from '../assets/sidebar/folder-settings-fill.svg'
 import userSettingsIcon from '../assets/sidebar/user-settings-fill.svg'
 import fileListIcon from '../assets/sidebar/file-list-3-fill.svg'
-import fileSpreadsheetIcon from '../assets/sidebar/file-spreadsheet-line.svg'
 
 // Role sesuai enum backend: app/Enums/UserRole.php
 export const ROLES = {
@@ -41,7 +40,6 @@ export const menuSections = [
           { label: 'Peta Relasi Kegiatan', path: '/rencana-kegiatan/peta-relasi' },
         ],
       },
-      { label: 'Pelaporan Metadata', path: '/pelaporan-metadata', icon: fileSpreadsheetIcon, roles: [OPERATOR, VERIFIKATOR, SUPER_ADMIN_BIDANG] },
       {
         label: 'Bukti Dukung',
         icon: folderIcon,

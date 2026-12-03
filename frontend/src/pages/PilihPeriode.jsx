@@ -9,6 +9,7 @@ import arrowBlack from '../assets/icons/arrow-long-black.svg'
 import addIcon from '../assets/rencana/add-circle-fill.svg'
 import emptyIcon from '../assets/icons/file-3-fill.svg'
 import calendarIcon from '../assets/rencana/calendar-2-fill-header.svg'
+import metadataIcon from '../assets/sidebar/file-spreadsheet-line.svg'
 import SiluetBogor from '../components/SiluetBogor'
 
 const PAGE_SIZE = 6
@@ -132,6 +133,26 @@ function PilihPeriode() {
           <Pagination page={currentPage} pageCount={pageCount} onChange={setPage} />
         </section>
       )}
+
+      {/* Layanan di luar EPSS dan tidak bergantung periode; kartunya mengikuti kartu periode di atas */}
+      <section aria-labelledby="layanan-lain" className="flex flex-col gap-6 rounded-lg bg-white p-6">
+        <h2 id="layanan-lain" className="text-h3">Layanan Lain</h2>
+        <div className="grid w-full gap-6 md:grid-cols-2 2xl:grid-cols-3">
+          <article className="flex flex-col gap-5 rounded-lg bg-grey-300 p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+            <div className="grid size-12 shrink-0 place-items-center rounded-md bg-lime-300">
+              <img src={metadataIcon} alt="" width={24} height={24} className="brightness-0" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <h3 className="text-h3 text-white">Pelaporan Metadata Statistik Sektoral</h3>
+              <p className="text-small text-grey-50">Isi dan verifikasi formulir metadata kegiatan, variabel, dan indikator. Tidak terikat periode penilaian.</p>
+            </div>
+            <Link to="/pelaporan-metadata" className={`mt-auto justify-between! ${buttonClass('secondary')}`}>
+              Buka Layanan
+              <img src={arrowBlack} alt="" width={29} height={15} />
+            </Link>
+          </article>
+        </div>
+      </section>
 
       {/* Siluet khas Bogor, samar di kiri & kanan bawah; elemen terakhir supaya urutan animasi kartu tidak bergeser */}
       <SiluetBogor />

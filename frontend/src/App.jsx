@@ -42,6 +42,8 @@ function App() {
         <Route path="/verifikasi-email" element={<VerifikasiEmail />} />
         <Route element={<AppLayout bare />}>
           <Route path="/pilih-periode" element={<PilihPeriode />} />
+          {/* Layanan terpisah dari EPSS: dibuka dari Pilih Periode, tanpa sidebar EPSS */}
+          <Route path="/pelaporan-metadata" element={<PelaporanMetadata />} />
         </Route>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
@@ -50,7 +52,6 @@ function App() {
           <Route path="/rencana-kegiatan" element={<RencanaKegiatan />} />
           <Route path="/rencana-kegiatan/peta-relasi" element={<PetaRelasiKegiatan />} />
           <Route path="/rencana-kegiatan/:kegiatanId" element={<RencanaKegiatanDetail />} />
-          <Route path="/pelaporan-metadata" element={<PelaporanMetadata />} />
           <Route path="/repositori-bukti-dukung" element={<RepositoriBukti />} />
           <Route path="/repositori-bukti-dukung/arsip" element={<ArsipBukti />} />
           <Route path="/repositori-bukti-dukung/:kegiatanId" element={<RepositoriDetail />} />

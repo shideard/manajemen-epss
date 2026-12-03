@@ -14,12 +14,12 @@ import { buttonClass } from '../classes'
 import accountIcon from '../../assets/sidebar/account-circle-fill.svg'
 
 // Halaman tanpa menu sidebar yang boleh dibuka semua role
-const COMMON_PATHS = ['/notifikasi', '/pilih-periode']
+const COMMON_PATHS = ['/notifikasi', '/pilih-periode', '/pelaporan-metadata']
 const RINGKAS_KEY = 'epss.sidebar-ringkas'
 // Path yang dibuka aplikasi sendiri setelah login/ganti password/"/", bukan dipilih pengguna
 const TUJUAN_OTOMATIS = ['/dashboard', '/pilih-periode']
 
-// bare = tanpa sidebar & topbar (halaman Pilih Periode)
+// bare = tanpa sidebar & topbar (halaman Pilih Periode & Pelaporan Metadata)
 function AppLayout({ bare = false }) {
   const location = useLocation()
   const auth = useAuth()

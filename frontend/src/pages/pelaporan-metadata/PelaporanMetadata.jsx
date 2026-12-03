@@ -24,6 +24,7 @@ import {
   simpanMetadata,
 } from './data/metadataApi'
 import { ROLES } from '../../config/menu'
+import { PageHeader } from '../../components/ui'
 
 // Entri daftar menyimpan isian lengkap di `form`. Entri lama tanpa `form`
 // (mis. data fitur lain) hanya dipakai ringkasannya.
@@ -377,14 +378,13 @@ function PelaporanMetadata() {
         />
       )}
 
-      {/* Page Title & Subtitle in EPSS Kota Bogor layout */}
-      <div className="flex flex-col gap-2 text-lead">
-        <h1 className="text-h1 font-bold text-grey-300">
-          Pelaporan Metadata Statistik Sektoral
-        </h1>
-        <p className="text-lead font-medium text-grey-200">
-          Kelola formulir pengajuan Metadata Statistik Sektoral (MSB) terintegrasi dengan rekomendasi cerdas.
-        </p>
+      {/* Dibuka dari Pilih Periode (layout tanpa sidebar), jadi Kembali mengarah ke sana */}
+      <div className="rounded-lg bg-white p-6">
+        <PageHeader
+          back="/pilih-periode"
+          title="Pelaporan Metadata Statistik Sektoral"
+          subtitle="Kelola formulir pengajuan Metadata Statistik Sektoral (MSB) terintegrasi dengan rekomendasi cerdas."
+        />
       </div>
 
       {galat && (
