@@ -437,21 +437,19 @@ export const includesText = (values, query) => {
 // Data form periode (hasil Object.fromEntries(FormData)) → { data } atau { error }.
 // periodeLain = periode selain yang sedang diedit; tahunnya tidak boleh beririsan
 export function validasiPeriode(form, periodeLain = []) {
-  if (Number(form.tahun2) !== Number(form.tahun1) + 1) {
-    return {
-      error: 'Tahun kedua harus satu tahun setelah tahun pertama (siklus 2 tahunan).',
-    }
-  }
+  // Siklus 2 tahunan: tahun kedua selalu tahun pertama + 1
+  const tahun1 = Number(form.tahun1)
+  const tahun2 = tahun1 + 1
 
   const bentrok = periodeLain.find(
     (p) =>
-      Number(form.tahun1) <= Number(p.tahun2) &&
-      Number(p.tahun1) <= Number(form.tahun2)
+      tahun1 <= Number(p.tahun2) &&
+      Number(p.tahun1) <= tahun2
   )
 
   if (bentrok) {
     return {
-      error: `Tahun ${form.tahun1}-${form.tahun2} beririsan dengan periode "${bentrok.nama}" (${bentrok.tahun1}-${bentrok.tahun2}).`,
+      error: `Tahun ${tahun1}-${tahun2} beririsan dengan periode "${bentrok.nama}" (${bentrok.tahun1}-${bentrok.tahun2}).`,
     }
   }
 
@@ -466,8 +464,8 @@ export function validasiPeriode(form, periodeLain = []) {
   return {
     data: {
       nama_periode: form.nama.trim(),
-      tahun_mulai: Number(form.tahun1),
-      tahun_selesai: Number(form.tahun2),
+      tahun_mulai: tahun1,
+      tahun_selesai: tahun2,
       versi_instrumen_id: form.versi_instrumen_id,
       target_ips: Number(form.target),
     },
