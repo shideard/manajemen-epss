@@ -594,8 +594,8 @@ const TONES = {
   yellow: 'border-yellow-500 bg-yellow-50 text-yellow-500',
   blue: 'border-blue-500 bg-blue-50 text-blue-500',
   green: 'border-green-500 bg-green-50 text-green-600',
-  // Netral: belum ada data (mis. 0 dari 0), bukan status
-  grey: 'border-grey-75 bg-white text-grey-200',
+  // Netral: draf belum diproses atau belum ada data (mis. 0 dari 0), bukan status
+  grey: 'border-grey-75 bg-grey-50 text-grey-200',
 }
 
 // Contoh berkas satu output yang ditargetkan: bisa diunduh bila berkasnya sudah diunggah, selain itu hanya namanya

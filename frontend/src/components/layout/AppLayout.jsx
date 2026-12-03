@@ -150,7 +150,7 @@ function AppLayout({ bare = false }) {
       <Sidebar user={user} onLogout={logout} ringkas={ringkas} open={menuMobile} onClose={() => setMenuMobile(false)} />
       {/* Laci mobile terbuka → konten di belakangnya tidak bisa difokus/diklik, Tab tetap di laci */}
       <main inert={menuMobile} className={`group/main flex min-w-0 flex-1 flex-col px-4 pt-6.5 pb-24 font-sans transition-[padding] duration-300 ease-out-quint sm:px-6 lg:px-10 ${panelKanan ? 'lg:pr-115' : ''}`}>
-        <div className="flex items-start gap-2">
+        <div data-cetak-sembunyi className="flex items-start gap-2">
           {/* Di bawah lg sidebar disembunyikan dan dibuka sebagai laci lewat tombol ini */}
           <button
             type="button"

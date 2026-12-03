@@ -156,10 +156,10 @@ Tombol ikon di tabel: `grid size-6 place-items-center rounded-xs` dengan `bg-lim
 
 ### Status & pesan
 
-- `Badge tone="red|yellow|blue|green|grey"` (grey = netral, belum ada data) untuk status; `StatusBukti status="..."` untuk status bukti dukung; `StatusKegiatan status="..."` untuk status jadwal kegiatan (sama di tabel, dasbor, detail).
+- `Badge tone="red|yellow|blue|green|grey"` (grey = netral: draf belum diproses atau belum ada data) untuk status; `StatusBukti status="..."` untuk status bukti dukung; `StatusKegiatan status="..."` untuk status jadwal kegiatan (sama di tabel, dasbor, detail).
 - Fokus keyboard diatur global di `index.css` (`:focus-visible`, lime di permukaan gelap); jangan menambah `outline-none` tanpa pengganti.
 - Tabel lebar: di bawah `md` tampilkan daftar kartu (`md:hidden`) dan sembunyikan tabelnya (`max-md:hidden`). Aksi baris: area klik `size-8`.
-  Makna: merah = belum/perlu perbaikan, kuning = menunggu/berjalan, biru = info/diunggah, hijau = selesai/terverifikasi.
+  Makna: merah = belum/perlu perbaikan, kuning = menunggu/berjalan, biru = info/diunggah, hijau = selesai/terverifikasi, abu = netral/draf.
 - `Notice tone="..."` untuk pesan berkotak (periode terkunci, catatan verifikator, error muat).
 - `Memuat dari={[...]}` untuk status muat/error dari hook data.
 - Keadaan kosong: kalimat `text-grey-200` di tengah (`py-10 text-center`), di dalam kartu putih jika daftar berupa kartu.

@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import { TidakDitemukan } from './components/HalamanGalat'
 import { BannerLuring } from './components/ui'
@@ -28,6 +28,7 @@ import RepositoriDetail from './pages/bukti/RepositoriDetail'
 import ArsipBukti from './pages/bukti/ArsipBukti'
 import VerifikasiBukti from './pages/bukti/VerifikasiBukti'
 import VerifikasiDetail from './pages/bukti/VerifikasiDetail'
+import PelaporanMetadata from './pages/pelaporan-metadata/PelaporanMetadata'
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
           <Route path="/rencana-kegiatan" element={<RencanaKegiatan />} />
           <Route path="/rencana-kegiatan/peta-relasi" element={<PetaRelasiKegiatan />} />
           <Route path="/rencana-kegiatan/:kegiatanId" element={<RencanaKegiatanDetail />} />
+          <Route path="/pelaporan-metadata" element={<PelaporanMetadata />} />
           <Route path="/repositori-bukti-dukung" element={<RepositoriBukti />} />
           <Route path="/repositori-bukti-dukung/arsip" element={<ArsipBukti />} />
           <Route path="/repositori-bukti-dukung/:kegiatanId" element={<RepositoriDetail />} />
