@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { usePeriode, useVersiInstrumen } from '../../lib/store'
 import { includesText, paginate, validasiPeriode } from '../../lib/epss'
-import { Badge, Field, FormError, Input, Memuat, Modal, ModalActions, PageHeader, Pagination, SearchBox, Select } from '../../components/ui'
+import { Badge, Field, FormError, IkonTema, Input, Memuat, Modal, ModalActions, PageHeader, Pagination, SearchBox, Select } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
 import addIcon from '../../assets/rencana/add-circle-fill.svg'
@@ -190,7 +190,7 @@ function PengaturanPeriode() {
       <Memuat dari={dataHooks} bentuk="tabel" />
       <PageHeader title="Pengaturan Periode EPSS Biennial" subtitle="Atur siklus penilaian 2 tahunan dan target IPS tiap periode.">
         <button type="button" onClick={() => setTambah(true)} className={buttonClass()}>
-          <img src={addIcon} alt="" width={19} height={19} />
+          <IkonTema src={addIcon} width={19} height={19} />
           Tambah Periode
         </button>
       </PageHeader>

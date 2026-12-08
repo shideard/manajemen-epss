@@ -20,7 +20,6 @@ import checkCircleIcon from '../assets/icons/checkbox-circle-line.svg'
 import logoBogor from '../assets/sidebar/logo-kota-bogor.png'
 import closeCircleIcon from '../assets/icons/close-circle-line.svg'
 import checkOn from '../assets/icons/check-fill.svg'
-import checkOff from '../assets/icons/check-fill-off.svg'
 import { buttonClass, fieldClass } from './classes'
 import { akanMulaiDalam, halamanTerlihat } from '../lib/epss'
 
@@ -705,7 +704,7 @@ export function Pagination({ page, pageCount, onChange }) {
   return (
     <nav aria-label="Halaman" className="mx-auto flex h-[40px] w-[331px] max-w-full items-center justify-between overflow-hidden rounded-lg bg-grey-300">
       <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="Halaman sebelumnya" className="cursor-pointer disabled:opacity-40">
-        <img src={arrowLeft} alt="" width={40} height={40} />
+        <IkonTema src={arrowLeft} width={40} height={40} />
       </button>
       <div className="flex items-center gap-1">
         {numbers.map((n, i) =>
@@ -728,7 +727,7 @@ export function Pagination({ page, pageCount, onChange }) {
         )}
       </div>
       <button type="button" onClick={() => onChange(page + 1)} disabled={page === pageCount} aria-label="Halaman berikutnya" className="cursor-pointer disabled:opacity-40">
-        <img src={arrowLeft} alt="" width={40} height={40} className="-scale-x-100" />
+        <IkonTema src={arrowLeft} width={40} height={40} className="-scale-x-100 text-lime-300" />
       </button>
     </nav>
   )
@@ -763,12 +762,18 @@ export function CountUp({ value, format = String }) {
   )
 }
 
+// Ikon SVG satu warna yang ikut warna tema: SVG jadi mask, warnanya dari class text-* (bawaan aksen lime).
+// <img> tidak bisa karena warna di dalam berkas SVG tertanam dan tidak membaca variabel CSS
+export function IkonTema({ src, width, height, className = 'text-lime-300' }) {
+  return <span aria-hidden className={`inline-block shrink-0 bg-current ${className}`} style={{ width, height, mask: `url("${src}") center / contain no-repeat` }} />
+}
+
 // Tombol gelap "Lihat ..." dengan panah panjang
 export function ArrowLink({ to, children, className = 'w-[211px]' }) {
   return (
     <Link to={to} className={`group justify-between! gap-4! ${buttonClass()} ${className}`}>
       {children}
-      <img src={arrowLime} alt="" width={25} height={15} className="transition-transform duration-300 ease-out-quint group-hover:translate-x-1" />
+      <IkonTema src={arrowLime} width={25} height={15} className="text-lime-300 transition-transform duration-300 ease-out-quint group-hover:translate-x-1" />
     </Link>
   )
 }
@@ -779,7 +784,7 @@ export function ChecklistItem({ checked, onChange, disabled, children }) {
     <label className={`flex min-h-[45px] items-center gap-4 rounded-sm border border-dashed border-grey-500 px-3.5 py-2 ${disabled ? '' : 'cursor-pointer'}`}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} disabled={disabled} className="peer sr-only" />
       <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${checked ? 'bg-grey-300' : 'bg-grey-100'}`}>
-        <img src={checked ? checkOn : checkOff} alt="" width={24} height={24} />
+        {checked && <IkonTema src={checkOn} width={24} height={24} />}
       </span>
       <span className="text-small font-semibold text-grey-500">{children}</span>
     </label>

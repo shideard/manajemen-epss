@@ -3,9 +3,8 @@ import { Link, useOutletContext } from 'react-router-dom'
 import DomainBukti from './DomainBukti'
 import { useBukti, useInstrumen, usePeriode, useSemuaKegiatan } from '../../lib/store'
 import { buktiKey, formatTanggalWaktu, includesText, paginate } from '../../lib/epss'
-import { Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
+import { IkonTema, Memuat, PageHeader, Pagination, SearchBox, StatusBukti } from '../../components/ui'
 import checkOn from '../../assets/icons/check-fill.svg'
-import checkOff from '../../assets/icons/check-fill-off.svg'
 
 const PAGE_SIZE = 10
 const FILTER = [
@@ -95,7 +94,7 @@ function RepositoriBukti() {
               className="peer sr-only"
             />
             <span className={`grid size-6 shrink-0 place-items-center rounded-xs peer-focus-visible:outline-2 peer-focus-visible:outline-grey-500 ${semua ? 'bg-grey-300' : 'bg-grey-100'}`}>
-              <img src={semua ? checkOn : checkOff} alt="" width={24} height={24} />
+              {semua && <IkonTema src={checkOn} width={24} height={24} />}
             </span>
             Tampilkan kegiatan operator lain
           </label>

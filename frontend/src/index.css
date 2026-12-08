@@ -159,6 +159,65 @@
   }
 }
 
+/* Tema warna aksen (menu profil). Semua class lime-* membaca variabel ini, jadi cukup ditimpa per tema.
+   Dipasang di <html data-tema> untuk seluruh aplikasi, dan di contoh warna pemilih tema. Di luar @layer,
+   jadi menang atas nilai bawaan @theme. Hanya warna pastel: teks gelap di atasnya dan teks aksen di atas
+   latar gelap tetap terbaca (warna gelap seperti navy tidak lolos kontras dua arah itu). */
+[data-tema='lime'] {
+  --color-lime-50: #fdfff4;
+  --color-lime-75: #f8fdd3;
+  --color-lime-100: #f5fcc1;
+  --color-lime-200: #f1fba6;
+  --color-lime-300: #eefa94;
+  --color-lime-400: #a7af68;
+  --color-lime-500: #878f52;
+}
+[data-tema='pink'] {
+  --color-lime-50: #fff5fa;
+  --color-lime-75: #ffe3f0;
+  --color-lime-100: #ffd5e8;
+  --color-lime-200: #ffc4df;
+  --color-lime-300: #ffb3d6;
+  --color-lime-400: #b37d96;
+  --color-lime-500: #8f6478;
+}
+[data-tema='biru'] {
+  --color-lime-50: #f4faff;
+  --color-lime-75: #e0f1ff;
+  --color-lime-100: #d0e9ff;
+  --color-lime-200: #bde0ff;
+  --color-lime-300: #aad7ff;
+  --color-lime-400: #7796b3;
+  --color-lime-500: #5f788f;
+}
+[data-tema='hijau'] {
+  --color-lime-50: #f3fff8;
+  --color-lime-75: #dcfaea;
+  --color-lime-100: #ccf7e0;
+  --color-lime-200: #b8f3d4;
+  --color-lime-300: #a4efc8;
+  --color-lime-400: #73a78c;
+  --color-lime-500: #5c8670;
+}
+[data-tema='oranye'] {
+  --color-lime-50: #fff9f3;
+  --color-lime-75: #ffecd9;
+  --color-lime-100: #ffe2c6;
+  --color-lime-200: #ffd6b0;
+  --color-lime-300: #ffca9a;
+  --color-lime-400: #b38d6c;
+  --color-lime-500: #8f7156;
+}
+[data-tema='ungu'] {
+  --color-lime-50: #faf7ff;
+  --color-lime-75: #ede5ff;
+  --color-lime-100: #e3d8ff;
+  --color-lime-200: #d8c9ff;
+  --color-lime-300: #cdbaff;
+  --color-lime-400: #9082b3;
+  --color-lime-500: #73688f;
+}
+
 /* Di layer base supaya class utility (animate-*, scale-*, transition-*) tetap bisa menimpa */
 @layer base {
   /* Ruang scrollbar selalu dipesan: halaman pendek dan panjang sama lebar, topbar tidak bergeser */

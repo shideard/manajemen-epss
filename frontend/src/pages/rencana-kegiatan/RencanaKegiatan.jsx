@@ -9,7 +9,7 @@ import { formatTanggal, statusOf } from '../../lib/epss'
 import { toast } from '../../lib/toast'
 import { matches, PILIHAN_URUTAN, urutkanKegiatan } from './kegiatan'
 import { bolehUbah } from '../../config/menu'
-import { Dropdown, KeadaanKosong, PeringatanMulai, StatusKegiatan, Memuat, PageHeader, Pagination, SearchBox } from '../../components/ui'
+import { Dropdown, IkonTema, KeadaanKosong, Memuat, PageHeader, Pagination, PeringatanMulai, SearchBox, StatusKegiatan } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
 import addIcon from '../../assets/rencana/add-circle-fill.svg'
@@ -220,7 +220,7 @@ function RencanaKegiatan() {
       >
         {kelola && (
           <button type="button" onClick={() => setEditing({})} className={buttonClass()}>
-            <img src={addIcon} alt="" width={19} height={19} />
+            <IkonTema src={addIcon} width={19} height={19} />
             Tambah Rencana Kegiatan
           </button>
         )}

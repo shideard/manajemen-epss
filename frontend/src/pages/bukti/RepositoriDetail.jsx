@@ -6,7 +6,7 @@ import { useBukti, useDetailKegiatan, useDokumenBukti, useInstrumen, usePeriode,
 import { ajuanBerkas, buktiKey, formatTanggal, kelompokOutput, LEVELS, metaBerkas } from '../../lib/epss'
 import { bukaBerkas } from '../../lib/api'
 import { bolehUbah } from '../../config/menu'
-import { Badge, ChecklistItem, ContohOutput, FormError, Memuat, Notice, PageHeader, StatusBukti } from '../../components/ui'
+import { Badge, ChecklistItem, ContohOutput, FormError, IkonTema, Memuat, Notice, PageHeader, StatusBukti } from '../../components/ui'
 import { buttonClass } from '../../components/classes'
 import { useConfirm } from '../../components/useConfirm'
 import PedomanModal from '../../components/PedomanModal'
@@ -554,7 +554,7 @@ function RepositoriDetail() {
               </div>
               {bolehEdit && (
                 <button type="button" onClick={() => setModalIndikator({ mode: 'unggah' })} disabled={k.indikator.length === 0} className={buttonClass()}>
-                  <img src={addIcon} alt="" width={19} height={19} />
+                  <IkonTema src={addIcon} width={19} height={19} />
                   Unggah Berkas Umum
                 </button>
               )}
@@ -617,7 +617,7 @@ function RepositoriDetail() {
       <div className="flex flex-col items-center gap-2">
         <h2 className="text-center text-h2">Indikator Tertaut</h2>
         <span className="flex h-6 items-center gap-2.5 rounded-sm bg-grey-500 px-5 font-medium text-lime-300">
-          <img src={mindMap} alt="" width={21} height={19} />
+          <IkonTema src={mindMap} width={21} height={19} />
           {tertaut.length} Indikator Terpetakan
         </span>
         {tertaut.length === 0 && <p className="mt-3 text-grey-200">Belum ada indikator. Pemetaan indikator diatur verifikator di menu Rencana Kegiatan.</p>}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useUsers } from '../lib/store'
 import { ROLE_LABELS, ROLES } from '../config/menu'
-import { Badge, Field, FormError, Input, Memuat, Modal, ModalActions, Notice, PageHeader, PasswordBaru, PasswordInput, Select } from '../components/ui'
+import { Badge, Field, FormError, IkonTema, Input, Memuat, Modal, ModalActions, Notice, PageHeader, PasswordBaru, PasswordInput, Select } from '../components/ui'
 import { buttonClass } from '../components/classes'
 import { useConfirm } from '../components/useConfirm'
 import { CircleCheck, CircleX, KeyRound, MailCheck, MailX, UserCheck, UserX } from 'lucide-react'
@@ -138,7 +138,7 @@ function Users() {
       <Memuat dari={muat} bentuk="tabel" />
       <PageHeader title="Kelola Pengguna" subtitle="Kelola peran dan akses pengguna sebagai operator atau verifikator.">
         <button type="button" onClick={() => setMembuat(true)} className={buttonClass()}>
-          <img src={addIcon} alt="" width={19} height={19} />
+          <IkonTema src={addIcon} width={19} height={19} />
           Buat Akun Baru
         </button>
       </PageHeader>
